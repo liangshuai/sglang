@@ -42,6 +42,7 @@ function render(title, current, content, pager = '') {
 fs.rmSync(out, {recursive: true, force: true});
 fs.mkdirSync(path.join(out, 'assets'), {recursive: true});
 fs.copyFileSync('assets/book.css', path.join(out, 'assets', 'book.css'));
+fs.cpSync('assets/figures', path.join(out, 'assets', 'figures'), {recursive: true});
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 fs.writeFileSync(path.join(out, 'book-state.json'),
   JSON.stringify({sourceCommit: book.commit, chapters: done.map(ch => ch.id)}, null, 2) + '\n');

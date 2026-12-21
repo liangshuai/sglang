@@ -20,6 +20,12 @@ for (const file of files) {
     }
   }
   if (file === 'index.html') continue;
+  const figures = [...html.matchAll(/<img src="(assets\/figures\/[\w-]+\.svg)" alt="([^"]+)"/g)];
+  assert.ok(figures.length, file + ' lacks a local SVG teaching diagram with alt text');
+  for (const [, src] of figures) {
+    const svg = fs.readFileSync(path.join('dist', src), 'utf8');
+    assert.match(svg, /<svg[^>]+viewBox="[^"]+"/, src + ' needs a responsive viewBox');
+  }
   const anchors = [...html.matchAll(/https:\/\/github\.com\/sgl-project\/sglang\/blob\/([^/]+)\/([^"#]+)#L(\d+)(?:-L(\d+))?/g)];
   assert.ok(anchors.length, file + ' lacks a pinned source anchor');
   for (const [, ref, sourceFile, lo, hi = lo] of anchors) {
