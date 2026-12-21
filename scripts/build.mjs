@@ -28,7 +28,7 @@ const source = 'https://github.com/sgl-project/sglang/tree/' + book.commit;
 function render(title, current, content, pager = '') {
   return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<meta name="description" content="从 Chat Completions 学懂大模型推理与 SGLang 源码。">' +
+    '<meta name="description" content="从传统软件开发出发，学懂大模型推理与 SGLang 源码。">' +
     '<title>' + escape(title) + (current ? ' · ' + escape(book.title) : '') +
     '</title><link rel="stylesheet" href="assets/book.css"></head><body>' +
     '<a class="skip" href="#main">跳到正文</a><header><div class="top"><a class="brand" href="index.html">' +
@@ -47,9 +47,9 @@ fs.writeFileSync(path.join(out, '.nojekyll'), '');
 fs.writeFileSync(path.join(out, 'book-state.json'),
   JSON.stringify({sourceCommit: book.commit, chapters: done.map(ch => ch.id)}, null, 2) + '\n');
 const partNames = ['先认识推理', '深入引擎', '走向生产'];
-const slices = [chapters.slice(0, 9), chapters.slice(9, 17), chapters.slice(17)];
+const slices = [chapters.slice(0, 10), chapters.slice(10, 18), chapters.slice(18)];
 const home = '<section class="hero"><p class="eyebrow">给传统开发者的推理入门</p><h1>' +
-  escape(book.title) + '</h1><p>从一条你已经见过的 Chat Completions 请求出发，跟着数据穿过 HTTP 接口、模型计算、调度器和显存。先把原理算一遍，再打开对应的源码。</p>' +
+  escape(book.title) + '</h1><p>从一个普通的电商客服功能出发：数据库能查订单，语言模型为什么还能写出回复？从这个问题认识推理服务，再一步步读懂模型计算、调度与内存。不需要用过大模型接口。</p>' +
   (done.length ? '<a class="cta" href="' + slug(done[0].id) + '">阅读第 1 章</a>' : '') +
   '<span class="progress">已发布 ' + done.length + ' / ' + chapters.length + ' 章</span></section>' +
   '<section class="toc"><h2>全书目录</h2>' + slices.map((items, i) =>
