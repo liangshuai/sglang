@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 575" width="440" height="575" role="img" aria-labelledby="t d">
+<title id="t">改掉第一步，就改掉下一轮的输入</title>
+<desc id="d">预计后，周五的分数8高于周六的分数3。选周五会去查预计周五这一行并选送达；强制选周六会去查预计周六这一行并选结束。</desc>
+<defs><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#275946"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8a522b"/></marker></defs>
+<rect width="440" height="575" rx="16" fill="#f1f5ee"/>
+<g font-family="system-ui,sans-serif" fill="#23372a">
+<text x="22" y="37" font-size="24" font-weight="700">每次选择，都改变下一轮输入</text>
+<rect x="22" y="60" width="396" height="80" rx="10" stroke="#819787" fill="#fffefa"/>
+<text x="38" y="91" font-size="21" font-weight="700">开始：已有「预计」</text>
+<text x="38" y="120" font-size="18">这一轮给周五 8 分、周六 3 分</text>
+<path d="M42 142V172" stroke="#275946" stroke-width="2.5" marker-end="url(#g)"/>
+<text x="57" y="165" font-size="17" fill="#275946">A　按最高分选「周五」</text>
+<rect x="22" y="179" width="396" height="139" rx="10" stroke="#819787" fill="#fffefa"/>
+<text x="38" y="210" font-size="20" font-weight="700">下一轮输入：预计周五</text>
+<text x="38" y="240" font-size="18">新分数：0, 0, 0, 9, 1</text>
+<text x="38" y="268" font-size="18">选「送达」，再回到下一轮</text>
+<text x="38" y="296" font-size="18">之后选到结束，得到「预计周五送达」</text>
+<path d="M402 142H427V353H408" fill="none" stroke="#8a522b" stroke-width="2.5" marker-end="url(#b)"/>
+<text x="38" y="358" font-size="17" fill="#784522">B　如果第一步手动改选「周六」</text>
+<rect x="22" y="374" width="396" height="122" rx="10" stroke="#b99677" fill="#fffefa"/>
+<text x="38" y="405" font-size="20" font-weight="700">下一轮输入：预计周六</text>
+<text x="38" y="435" font-size="18">新分数：0, 0, 0, 1, 9</text>
+<text x="38" y="465" font-size="18">直接选到结束，得到「预计周六」</text>
+<text x="22" y="530" font-size="16" fill="#3c5143">词表：预计、周五、周六、送达、结束</text>
+<text x="22" y="554" font-size="16" fill="#3c5143">本图分数和词表均为教学用，非模型输出。</text>
+</g>
+</svg>
