@@ -59,14 +59,8 @@
 </ol>
 <p>那些编号是什么？一个 <strong>token</strong> 是模型处理的离散单位，可能对应一个字、词的一部分、标点或特殊标记；<strong>token ID</strong> 是对应编号。把文字转换为编号的过程是分词。真实的切分依模型使用的分词器而定，不能根据中文字数或浏览器字符串长度猜测。下一章先用自造编号解释生成为什么是一步接一步的。</p>
 <p>现在可以给调用链画一条只含本章内容的线：</p>
-<pre><code class="language-text">应用发 JSON
-  → /v1/chat/completions（HTTP 入口）
-  → handle_request（校验，选择响应方式）
-  → _convert_to_internal_request（形成 GenerateReqInput）
-  → tokenizer_manager.generate_request（交给引擎链路）
-  ← 生成结果
-  ← Chat Completions 的 JSON 或流式事件
-</code></pre>
+<p><img src="assets/figures/01-request-path.svg" alt="请求从客户端经 Python 路由和聊天协议适配层进入引擎；生成结果经适配层包装后返回客户端" title="图 1.1 · 请求与响应的责任边界">
+<em>图 1.1　绿线是请求，橙线是返回结果；图中省略引擎内部的调度和执行。</em></p>
 <p>这是一张责任图，不是完整调用栈。例如转换是在选择响应路径之前发生的；底层管理器之后还有队列和执行部件，不是“一个函数调 GPU”那么简单。</p>
 <h2>4. 流式返回的是事件，不是 token 数组</h2>
 <p>在同一份 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/serving_chat.py#L2383-L2403"><code>serving_chat.py</code> 的流式处理</a> 中，响应类型是 <code>text/event-stream</code>。生成结果由 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/serving_chat.py#L2482-L2504"><code>generate_request</code> 迭代取得</a>。默认兼容流的代码末尾有 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/serving_chat.py#L2820-L2829"><code>data: [DONE]</code></a>；非流式则组装一份 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/serving_chat.py#L2844-L2874">完整响应</a>。</p>
@@ -81,6 +75,8 @@ data: [DONE]
 
 </code></pre>
 <p>三种边界要分清：<strong>模型的 token、应用收到的 SSE 事件、客户端一次读到的网络字节</strong>。一个事件可能只告诉你角色或结束原因；一个 UTF-8 字符甚至可能跨两次字节读取。因此不能把事件数当成模型生成的 token 数，也不能把某一次 <code>read()</code> 直接当 JSON。</p>
+<p><img src="assets/figures/01-stream-boundaries.svg" alt="同一段输出的三种边界：模型 token、SSE 事件和网络字节段；汉字海的三个 UTF-8 字节可能分两次读到" title="图 1.2 · 流式输出的三种边界">
+<em>图 1.2　中层沿用上面的 SSE 示例，省略最后的 <code>[DONE]</code>；编号只作示意，不是实际分词结果。</em></p>
 <h2>5. 动手：零模型、零 GPU，复现客户端看到的东西</h2>
 <p>从<a href="https://github.com/liangshuai/sglang/blob/main/examples/01_stream.py">实验源码</a>所在的书稿目录运行：</p>
 <pre><code class="language-sh">python3 examples/01_stream.py --self-test
