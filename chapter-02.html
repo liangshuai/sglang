@@ -12,9 +12,18 @@
 <em>图 2.1　外侧箭头是这段代码最重要的依赖：这一次选出的东西，下一次还要读。</em></p>
 <p><strong>模型不是把一份写完的草稿拆开寄出；对于这条逐步生成路径，是已经生成的部分参与决定后面写什么。</strong> 如果把初始的「预计周五」改成「预计周六」，原来后半句碰巧还能用，不等于程序可以跳过重新计算。逐步依赖也不等于 GPU 一次只能服务一个人；不同请求仍可合起来算，一条请求里已经算过的中间结果也有机会复用。</p>
 <p>现在把眼睛移到 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/layers/sampler.py#L178-L191"><code>sampler.py</code> 读分数的地方</a>。<code>next_token_logits</code> 就是第一步交出来的分数。再往下看 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/layers/sampler.py#L212-L223">贪心分支</a> 里的 <code>sampler_argmax</code>。对一行 <code>[2, 7, 4]</code>，它要的是位置 1，而不是分数 7。取到编号以后才有东西可追加。源码里的多行分数对应多条请求，这并不改变每条回复内部的顺序。</p>
+<h2>选出的编号写到哪里</h2>
+<p>采样器得到的不是一段可以直接显示的字，而是一批请求的候选编号。继续跟到 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/scheduler_components/batch_result_processor.py#L1216-L1236">调度器处理一轮生成结果的代码</a>。这里的 <code>i</code> 是当前请求在这批结果里的位置。注意变量叫 <code>next_token_id</code>，这里实际却是一个列表；普通逐步生成时列表只有一个元素，所以用的是 <code>extend</code>，不是把一个列表当作单个编号存进去。</p>
+<pre><code class="language-python"># 摘取正常提交分支，省略其他分支和统计代码
+next_token_id = next_token_ids[i]
+req.output_ids.extend(next_token_id)
+new_accept_len = len(next_token_id)
+req.update_finish_state(new_accept_len)
+</code></pre>
+<p>先取本条请求的结果，接到 <code>req.output_ids</code>，然后告诉请求对象本轮新接了几个编号。从这一刻起，刚选出的编号就在这条请求的输出记录里了。一次批处理结束时，<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/scheduler_components/batch_result_processor.py#L1281-L1289">结果处理函数把还在本批里的请求交给输出模块</a>，供回传使用。至于调度器怎样为未结束的请求准备下一轮、怎样把编号解成文字，是两条不同的路径，后面单独读。</p>
 <h2>什么时候退出这个循环</h2>
 <p>循环当然不能一直转下去。词表可以有一个特殊的结束单位，表示这一段写完了。服务还可以独立设定最多生成多少个新单位。收到结束单位和用完额度，都是退出循环；对读者来说却是两回事。</p>
-<p>打开 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/schedule_batch.py#L1473-L1493"><code>update_finish_state</code></a>，看它如何先检查停止条件，再比较 <code>output_ids</code> 的长度和 <code>max_new_tokens</code>。这段代码把「到了上限」记成 <code>FINISH_LENGTH</code>，不会把它假装成模型主动结束。</p>
+<p>刚才的 <code>new_accept_len</code> 不是随手记的统计数字。<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/schedule_batch.py#L1457-L1469"><code>update_finish_state</code> 一开始就用它从 <code>output_ids</code> 里取本轮新增的编号</a>，再进入 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/schedule_batch.py#L1473-L1493">停止检查</a>。先检查停止条件，再比较 <code>output_ids</code> 的长度和 <code>max_new_tokens</code>。这段代码把「到了上限」记成 <code>FINISH_LENGTH</code>，不会把它假装成模型主动结束。</p>
 <p>因此，如果客服回复停在「您的订单预计」，应当先看结束原因，而不是先猜模型能力或改写问题。输出用完长度限额，和正常停下来却没答完，需要查的不是同一个地方。只看屏幕上的那几个字，区分不了它们。</p>
 <p>还有一个没解释的接口：模型读的是编号，应用给它的却是字符串。翻到下一章，把这两种表示接起来。</p>
 </article><nav class="pager" aria-label="章节翻页"><a href="chapter-01.html">← 上一章</a><span>下一章：从字符串到 token ID（待写）</span></nav><footer>非官方读码笔记 · 源码固定到 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1">168f85b</a></footer></main></div></body></html>

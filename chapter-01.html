@@ -17,8 +17,27 @@
 <p><img src="assets/figures/01-app-model-serving.svg" alt="业务程序提供问题和订单事实；SGLang 接收请求并安排计算；模型根据输入生成回复" title="图 1.1 · 一次起草请求">
 <em>图 1.1　图中三格分的是职责，不是三台机器。</em></p>
 <p>SGLang 把接收请求、组织计算、回传结果的工作包了起来。它是<strong>推理框架</strong>；由它启动、接收应用请求的程序，是这里所说的<strong>推理服务</strong>。应用不用决定这次该用显存的哪一块，正如它不用在查订单时决定数据库怎么调度查询。反过来，推理服务也不需要知道这家店的退款政策。</p>
-<h2>从启动代码进去</h2>
-<p>现在可以打开源码了。从 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/launch_server.py#L48-L52"><code>launch_server.py</code> 的默认分支</a> 跟到 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L3231-L3269">HTTP 服务的启动函数</a>。读到 <code>Engine._launch_subprocesses</code> 就停一下：外层准备接请求，内层启动承担生成工作的进程。我们刚画的边界在两个函数之间已经能看见，不是为了说明而画出来的。</p>
-<p>这两段是服务启动时走的代码。打开客服页再点一次按钮，走的是已经启动的服务。倘若页面等了很久才显示文字，至少有两处可查：请求有没有等着被处理，轮到它以后又花了多久。仅凭浏览器里那一个总耗时，分不出这两种情况。</p>
-<p>第二章暂时不追 HTTP 请求怎么进来。我们先拿一条已经轮到的请求，看那份回复是怎么长出来的。</p>
+<h2>服务启动时，先把哪些东西接起来</h2>
+<p>看看 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L3254-L3269">HTTP 服务的启动函数</a>。原函数做了不少准备，下面只保留与请求路径有关的名字，并把它们写在一起：</p>
+<pre><code class="language-python"># 简化：省略其余返回值、启动参数和不同部署分支
+tokenizer_manager, ... = Engine._launch_subprocesses(...)
+_setup_and_run_http_server(server_args, tokenizer_manager, ...)
+</code></pre>
+<p>这里的 <code>tokenizer_manager</code> 是启动引擎后拿到的对象，不是 HTTP 每收到一段文字就新建一个。顺着 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/engine.py#L1403-L1435">引擎启动代码</a> 往下读，会看到它启动负责把输出编号还原成文字的进程、建立接收文本请求的管理器，再等待调度进程报告就绪。调度进程带回的 <code>max_req_input_len</code> 被写到这个管理器上。这个值不是网页随便定的：负责接请求的一层，从实际负责计算的一层了解到单个请求能接收多长的输入。然后 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L3305-L3316">HTTP 服务拿着这个管理器开始工作</a>。</p>
+<h2>一条请求怎么走完</h2>
+<p>来看 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L962-L975">SGLang 自己的 <code>/generate</code> 路由</a>。我们的客服程序可以把问题和订单事实整理成一段文字，放进 JSON 的 <code>text</code> 字段。这个字段在 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/io_struct.py#L220-L235"><code>GenerateReqInput</code></a> 里就是一个字符串（批量请求也可传列表）。路由先检查请求有没有违反接口约定，再把解析好的对象交给 <code>serve_generate_request</code>。我们只跟不持续输出的分支，这样可以一次看到完整来回。</p>
+<p><a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L1017-L1025">处理函数最后两步</a> 如下。保留源码关键语句，省略异常处理：</p>
+<pre><code class="language-python">ret = await _global_state.tokenizer_manager.generate_request(
+    obj, request
+).__anext__()
+return orjson_response(ret)
+</code></pre>
+<p><code>obj</code> 是刚解析出来的请求；<code>request</code> 则带着原 HTTP 请求的上下文。HTTP 层在这里等管理器交回一个结果对象，再把它封成 JSON。它没有调用模型函数，也没有自己在这里拼字。</p>
+<p>中间这一段就在 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L1072-L1083">管理器的单条请求分支</a>。按代码顺序看：</p>
+<ul>
+<li><code>_tokenize_one_request(obj)</code> 把文本请求整理成引擎使用的请求，输入编号存在 <code>input_ids</code>。</li>
+<li><code>_send_one_request(tokenized_obj)</code> 把这份对象交出去。<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L1998-L2010">实际发送处</a> 调用 <code>_dispatch_to_scheduler</code>。调度器负责安排计算；这里不是直接在 HTTP 处理函数里跑模型。</li>
+<li><code>_wait_one_response(obj, request)</code> 等待请求结果，并由 <code>yield response</code> 交回调用者。不持续输出时，前面那段 HTTP 代码取到结果后才回 JSON。</li>
+</ul>
+<p>这条路走完，才知道开头的 <code>writeReply</code> 可以接在哪里：包装请求、取回结果是应用的工作，分词后派发和等待是服务的工作。现在顺着中间最陌生的一步往下看：调度器接到编号之后，模型要怎么把一句话写出来？</p>
 </article><nav class="pager" aria-label="章节翻页"><a href="index.html">全书目录</a><a href="chapter-02.html">下一章 →</a></nav><footer>非官方读码笔记 · 源码固定到 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1">168f85b</a></footer></main></div></body></html>
