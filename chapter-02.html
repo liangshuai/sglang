@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="从传统软件开发出发，学懂大模型推理与 SGLang 源码。"><title>模型为什么一次只猜下一个 token · SGLang 源码解析</title><link rel="stylesheet" href="assets/book.css"></head><body><a class="skip" href="#main">跳到正文</a><header><div class="top"><a class="brand" href="index.html">SGLang 源码解析</a><a class="ref" href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1">源码基线 v1.0.0</a><a class="ref" href="https://github.com/liangshuai/sglang">书稿仓库</a></div></header><div class="layout"><aside><nav aria-label="已发布章节"><h2>连载目录</h2><a href="index.html">全书导览</a><ol class="chapters"><li><span class="num">01</span><div><a href="chapter-01.html">从一个普通应用开始：什么是推理服务</a></div></li><li><span class="num">02</span><div><a href="chapter-02.html" aria-current="page">模型为什么一次只猜下一个 token</a></div></li></ol></nav></aside><main id="main" tabindex="-1"><article><p class="eyebrow">第 2 章</p><h1>模型为什么一次只猜下一个 token</h1>
+<p>客服没有改订单。它已经拿到了「包裹预计周五送达」这条事实，正在起草回复。假设屏幕上刚出现两个字：「预计」。接下来，它为什么可能写「周五」，又为什么也可能写出错误的「周六」？</p>
+<p>这章先不接接口、不训练模型。我们把生成过程缩成一张能手算的表，再去源码里找：<strong>谁给分，谁做选择，又是谁决定停下？</strong></p>
+<h2>1. 先把一句话拆成连续的小选择</h2>
+<p>上一章把模型处理的文本单位叫 <strong>token</strong>。为了只看生成过程，先发明一小套单位，叫作这个实验的<strong>词表</strong>。数组的位置就是编号，下面从 0 数起：</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实验单位</td>
+<td>预计</td>
+<td>周五</td>
+<td>周六</td>
+<td>送达</td>
+<td>⟨结束⟩</td>
+</tr>
+</tbody>
+</table>
+<p>真正的模型有大得多的词表，「周五」也未必是一个 token；下一章解释真实文字如何被切分。这里特意把词表做小，方便读者在纸上把每一轮都数一遍。</p>
+<p>当已有内容是「预计」，玩具模型为每个候选给一个分数：<code>[0, 8, 3, 0, 0]</code>。读数组就能知道：编号 1 的分数最高。<strong>这是分数，不是概率。</strong> 8 不等于 80%，也不代表模型核对过订单。</p>
+<p>接下来还需要一条<strong>选择规则</strong>。最容易演算的规则是「总选当前分数最高的候选」，叫<strong>贪心选择</strong>。这一轮选出编号 1，也就是「周五」。不是每个推理请求都使用这条规则；别的规则会在第 9 章介绍。</p>
+<h2>2. 选出来的东西，会变成下一轮的输入</h2>
+<p>把「周五」追加到已有内容，再求下一组分数。这一轮看见的是「预计周五」，不是刚才的「预计」。前面已经有的内容常叫<strong>前缀</strong>。它既可以包含最开始送来的文本，也可以包含已经生成的内容；为了画得清楚，实验只显示正在续写的部分，省略固定的客服指令和订单材料。</p>
+<table>
+<thead>
+<tr>
+<th>当前前缀</th>
+<th>5 个候选的分数，按词表顺序</th>
+<th>这一轮选择</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预计</td>
+<td>0, <strong>8</strong>, 3, 0, 0</td>
+<td>周五</td>
+</tr>
+<tr>
+<td>预计周五</td>
+<td>0, 0, 0, <strong>9</strong>, 1</td>
+<td>送达</td>
+</tr>
+<tr>
+<td>预计周五送达</td>
+<td>0, 0, 0, 0, <strong>9</strong></td>
+<td>⟨结束⟩，不追加到正文</td>
+</tr>
+</tbody>
+</table>
+<p>如果你手动把第一轮选成「周六」，模型下一轮见到的前缀就变成了「预计周六」。在我们的表里，这时的分数是 <code>[0, 0, 0, 1, 9]</code>，于是直接结束。<strong>改变的不是最后一个字而已：后续计算的输入变了，后面的选择也可能一起变。</strong></p>
+<p><img src="assets/figures/02-next-token-loop.svg" alt="从预计出发，选周五会形成预计周五并继续选送达；手动选周六会形成另一条前缀并立即选结束" title="图 2.1 · 不同选择改变后续输入">
+<em>图 2.1　绿色是正常选最高分，棕色是手动改第一步；两条路径的下一轮分数不同。</em></p>
+<p>每一轮根据已有内容选出下一个单位、再把结果接回前缀，这种生成方式叫<strong>自回归生成</strong>。这里的「一次一个」说的是：这条序列的下一次选择依赖已经选出的内容；不是说机器每次只干一件事，也不是说每个 token 必然对应一次硬件操作。真实框架可以同时处理多位用户，后面也会讲怎样先提出多个候选、再成批验证。</p>
+<h2>3. 停止有两种不同的原因</h2>
+<ul>
+<li><strong>模型选到一个专门的结束单位。</strong> 例子里的「预计周五送达」之后选到 ⟨结束⟩，正文不再增长。</li>
+<li><strong>服务到了外部上限。</strong> 如果只让它生成 1 个新单位，「预计周五」就会结束。这次还没选到 ⟨结束⟩，是预算不许再走下一轮。</li>
+</ul>
+<p>更完整的服务还有其他结束条件，但这两类已经足够说明：「不再输出」不一定是「回答已经自然写完」。同样，生成得流畅也不意味着事实正确。实验里的「周六」和订单记录不同；应用仍然要把正确订单信息送进来，并对关键日期、金额或权限做独立核对。</p>
+<h2>4. 读一眼 SGLang：算出分数不等于做选择</h2>
+<p>打开固定版本的 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/layers/sampler.py#L178-L191"><code>sampler.py</code>：取入下一单位的分数</a> 和 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/layers/sampler.py#L212-L223">贪心选择分支</a>。</p>
+<p>先认两个名字就够了：<code>next_token_logits</code> 是候选的原始分数；<code>argmax</code> 不是最大分数本身，而是<strong>最大分数所在的位置</strong>。对于 <code>[0,8,3,0,0]</code>，最大分数是 8，它的位置是 1，模型接下来使用的是编号 1，而不是把数字 8 写给顾客。实际框架可一次拿到多条请求的分数，这里展示的是整批请求都用贪心规则且走 sampler_argmax 的分支，按每条请求各选一个候选。其他选择分支、分数的变换和加速细节先跳过。</p>
+<h2>5. 自己跑三次</h2>
+<p>在书稿仓库运行下面的命令。Node.js 只负责查一张手写表，没有请求模型、网络或 GPU。显示结果包含初始的「预计」。</p>
+<pre><code class="language-sh">node examples/02_next_token.mjs
+node examples/02_next_token.mjs --self-test
+</code></pre>
+<p>正常选最高分得到「预计周五送达」，手动改第一步得到「预计周六」，只走一步得到「预计周五」。试着把第一行的 8 改成 2：不改选择规则，哪个词会先被选中？提示：看编号 1 和 2 的分数，下一轮还得查更新后的那一行。修改文件后，原来的自检应当失败，因为它在保护原例的预期。</p>
+<p>我们这章假装输入已经是一组编号。下一章把这个假装去掉：<strong>原本的字符串，怎么变成词表中的编号，又怎么变回文字？</strong></p>
+</article><nav class="pager" aria-label="章节翻页"><a href="chapter-01.html">← 上一章</a><span>下一章：从字符串到 token ID（待写）</span></nav><footer>非官方读码笔记 · 源码固定到 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1">168f85b</a></footer></main></div></body></html>
