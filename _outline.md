@@ -20,8 +20,8 @@
 ::: {.outline}
 7. [顺读一个模型类：Qwen3.5 的前向](chapters/07.md)  
    <small>models/qwen3_5.py 自上而下：多模态外壳与文本主干；线性注意力层与全注意力层的排列；词嵌入、带门的全注意力与部分旋转位置编码、Gated DeltaNet 的投影与固定大小的状态、MLP、GemmaRMSNorm 与残差边界；共享权重的输出层</small>
-8. RadixAttention：注意力怎样读写 KV[待写]{.pending}  
-   <small>Q/K/V、缩放、softmax 与因果遮罩；layers/radix_attention.py 把 K、V 写进显存池再交给后端；AttentionBackend 的 init_forward_metadata、forward_extend、forward_decode 接口</small>
+8. [RadixAttention：注意力怎样读写 KV](chapters/08.md)  
+   <small>Q/K/V、缩放、softmax 与因果遮罩；layers/radix_attention.py 把计算交给后端，后端先把 K、V 写进显存池再按请求读回；AttentionBackend 的 init_forward_metadata、forward_extend、forward_decode 接口；逐块 softmax</small>
 9. 模型加载：从权重文件到 GPU 参数[待写]{.pending}  
    <small>model_loader/loader.py 的加载器选择；safetensors 的遍历与 weight_utils；模型类的 load_weights 与合并投影的参数映射；post_load、GGUF 与远程权重</small>
 10. ModelRunner 与 ForwardBatch[待写]{.pending}  
