@@ -1,11 +1,11 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="从传统软件开发出发，学懂大模型推理与 SGLang 源码。"><title>聊天模板：消息怎样变成一段输入 · SGLang 源码解析</title><link rel="stylesheet" href="assets/book.css"></head><body><a class="skip" href="#main">跳到正文</a><header><div class="top"><a class="brand" href="index.html">SGLang 源码解析</a><a class="ref" href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1">源码基线 v1.0.0</a><a class="ref" href="https://github.com/liangshuai/sglang">书稿仓库</a></div></header><div class="layout"><aside><nav aria-label="已发布章节"><h2>连载目录</h2><a href="index.html">全书导览</a><ol class="chapters"><li><span class="num">01</span><div><a href="chapter-01.html">认识 SGLang：从大模型推理到第一个请求</a></div></li><li><span class="num">02</span><div><a href="chapter-02.html">一次只写一个 token</a></div></li><li><span class="num">03</span><div><a href="chapter-03.html">从字符串到 token ID</a></div></li><li><span class="num">04</span><div><a href="chapter-04.html" aria-current="page">聊天模板：消息怎样变成一段输入</a></div></li><li><span class="num">05</span><div><a href="chapter-05.html">一条请求的完整旅程</a></div></li><li><span class="num">06</span><div><a href="chapter-06.html">OpenAI 兼容接口与流式输出</a></div></li></ol></nav></aside><main id="main" tabindex="-1"><article><p class="eyebrow">第 4 章</p><h1>聊天模板：消息怎样变成一段输入</h1>
-<p>前三章的请求都只有一段 <code>text</code>，模型拿到的就是这段文字本身。实际的聊天应用不这样组织输入。它们发送的是一组消息，每条消息带一个角色：</p>
+<p><code>/generate</code> 请求只有一段 <code>text</code>，模型拿到的就是这段文字本身。实际的聊天应用不这样组织输入。它们发送的是一组消息，每条消息带一个角色：</p>
 <pre><code class="language-json">[
   {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;用一句话回答。&quot;},
   {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;法国的首都是哪里？&quot;}
 ]
 </code></pre>
-<p><code>system</code> 消息是给模型的背景设定，<code>user</code> 消息是用户说的话；多轮对话里还会有 <code>assistant</code> 消息，记录模型之前的回答。可是第 2 章已经看到，模型的输入只有一串编号，没有“角色”这样的结构。角色信息必须以某种方式写进这串编号里。这一章讲的就是这一步：消息列表怎样被排成一段文本，再经过分词交给模型。</p>
+<p><code>system</code> 消息是给模型的背景设定，<code>user</code> 消息是用户说的话；多轮对话里还会有 <code>assistant</code> 消息，记录模型之前的回答。可是第 2 章已经看到，模型的输入只有一串编号，没有“角色”这样的结构。角色信息必须以某种方式写进这串编号里，具体做法是先把消息列表排成一段文本，再分词。</p>
 <h2>为什么不能直接拼接</h2>
 <p>最省事的办法是把各条消息的内容首尾相连：“用一句话回答。法国的首都是哪里？”。这样做至少丢掉了两样东西。</p>
 <p>一是边界。模型看不出哪一句是给它的设定、哪一句是用户的提问。到了多轮对话，模型自己之前说过的话和用户说的话混在一起，它更无从分辨。</p>
@@ -92,5 +92,4 @@ adapted_request = GenerateReqInput(
 )
 </code></pre>
 <p>这个 <code>GenerateReqInput</code> 随后交给 TokenizerManager 的 <code>generate_request</code>，也就是第 1 章那条路径。到了 <code>_tokenize_one_request</code>，它走的是第 3 章提到的 <code>obj.input_ids is not None</code> 分支，不会再分一次词。第 3 章看那个分支时，它像是为特殊场合准备的；现在可以看到，聊天接口这条最常用的路径恰恰依赖它。</p>
-<p>到这里，一条请求从进入服务到交给调度器所需的各个环节都已经出现过了：HTTP 路由、模板、分词、内部请求对象、进程间的消息、调度循环、反分词和唤醒。不过它们分散在四章里，每章只看了与本章主题有关的那一段。下一章把它们按时间顺序串起来，完整地跟一条请求走一遍，并补上前面略过的部分：请求编号怎样分配，客户端断开时怎样中止，出错时怎样返回。</p>
 </article><nav class="pager" aria-label="章节翻页"><a href="chapter-03.html">← 上一章</a><a href="chapter-05.html">下一章 →</a></nav><footer>非官方读码笔记 · 源码固定到 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1">168f85b</a></footer></main></div></body></html>

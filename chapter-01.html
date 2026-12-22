@@ -1,26 +1,23 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="从传统软件开发出发，学懂大模型推理与 SGLang 源码。"><title>认识 SGLang：从大模型推理到第一个请求 · SGLang 源码解析</title><link rel="stylesheet" href="assets/book.css"></head><body><a class="skip" href="#main">跳到正文</a><header><div class="top"><a class="brand" href="index.html">SGLang 源码解析</a><a class="ref" href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1">源码基线 v1.0.0</a><a class="ref" href="https://github.com/liangshuai/sglang">书稿仓库</a></div></header><div class="layout"><aside><nav aria-label="已发布章节"><h2>连载目录</h2><a href="index.html">全书导览</a><ol class="chapters"><li><span class="num">01</span><div><a href="chapter-01.html" aria-current="page">认识 SGLang：从大模型推理到第一个请求</a></div></li><li><span class="num">02</span><div><a href="chapter-02.html">一次只写一个 token</a></div></li><li><span class="num">03</span><div><a href="chapter-03.html">从字符串到 token ID</a></div></li><li><span class="num">04</span><div><a href="chapter-04.html">聊天模板：消息怎样变成一段输入</a></div></li><li><span class="num">05</span><div><a href="chapter-05.html">一条请求的完整旅程</a></div></li><li><span class="num">06</span><div><a href="chapter-06.html">OpenAI 兼容接口与流式输出</a></div></li></ol></nav></aside><main id="main" tabindex="-1"><article><p class="eyebrow">第 1 章</p><h1>认识 SGLang：从大模型推理到第一个请求</h1>
-<p>这一章做三件事。先交代背景：大语言模型在做什么，推理指的是什么，为什么推理需要专门的系统，SGLang 又是怎样出现和演变的。然后把 SGLang 装好、跑起来，发出第一个请求。最后从启动函数读起，看服务内部由哪几部分组成，这个请求在它们之间怎样往返。读完这一章，读者手里会有一张源码地图，本书后面的章节都是在这张地图上逐块放大。</p>
-<p>本书面向写过后端服务、熟悉进程、HTTP 和异步编程的开发者，不要求机器学习背景。模型内部的数学会在用到时从头讲起，比如第二部分会手算矩阵乘法和注意力；Python 的特殊写法第一次出现时会说明。全书的源码引用都固定在 SGLang v1.0.0，提交号 <code>168f85b</code>。</p>
-<h2>大语言模型在做什么</h2>
-<p>从使用者的角度看，大语言模型做的事情可以概括成一句话：给它一段文字，它接着往下写。问它一个问题，它写出的“下文”就是回答；给它一段代码的开头，它写出的下文就是补全的代码。聊天、翻译、写代码这些看起来不同的用法，在模型那里都是同一个动作，区别只在于输入的文字怎样组织，第 4 章会专门讲聊天消息是怎样排成一段输入的。</p>
-<p>模型之所以能写出合理的下文，是因为它在大量文本上训练过。训练的结果是一组数值参数，叫做<strong>权重</strong>。一个模型由两部分组成：描述计算步骤的代码，也就是模型结构；以及填进这些步骤里的权重。结构的代码量通常不大，SGLang 里一个模型类往往只有几百行，第 9 章会顺读一个；权重则动辄数十亿个数，模型的能力几乎全部来自它们。Qwen、Llama 这类“开放权重”的模型，把结构和权重一起公开发布，最常见的发布地点是 Hugging Face，任何人都可以下载下来自己运行。本书用作示例的 Qwen2.5-0.5B-Instruct 就是其中一个，它有大约 5 亿个参数。</p>
-<p>“接着往下写”在模型内部是一步一步进行的：每一步根据已有的文字，算出下一小段应该是什么，把它接上，再算下一步。这一点对推理系统的设计影响极大，第 2 章会详细讲。</p>
-<h2>训练与推理</h2>
-<p>权重训练好以后就固定下来，随模型一起发布。拿着固定的权重，对一次具体的输入进行计算、得到输出，这个过程叫做<strong>推理</strong>。训练要在海量数据上反复调整权重，通常只由模型的发布方做一次；推理则发生在每一次使用模型的时候。SGLang 只做推理，不做训练，处理请求时不会改变任何权重。</p>
-<p>从调用方的角度看，推理和调用一个只读的函数没有本质区别，区别在于这个函数非常重。一个 70 亿参数的模型，每个参数用 2 字节存储，光权重就是 14 GB。要让计算足够快，这些权重必须放在 GPU 的显存里，而从磁盘读出、搬进显存往往要几十秒甚至更久。所以推理通常以常驻服务的形式运行：启动时加载一次权重，之后持续接受请求。</p>
-<h2>为什么推理需要专门的系统</h2>
-<p>如果一次只处理一个请求，写一个推理程序并不难：加载模型，读入输入，按上面说的方式一步一步生成，直到写完为止。很多机器学习库都提供这样的函数。但 GPU 很贵，一个推理服务往往要同时应付许多调用方，这时就会遇到几个和一般 Web 服务很不一样的问题。本书后面的大部分章节都围绕它们展开。</p>
-<p>首先，一次生成要计算很多轮。模型每算一轮只产生很小一段输出，一段几百字的回复要算上百轮。于是一个请求会在服务里停留几秒乃至几十秒，期间一直占着资源。普通的 Web 请求通常在毫秒级就结束了，推理请求的生命周期要长得多。</p>
-<p>其次，GPU 擅长成批计算。把 8 条请求放在一起算一次，耗时远小于逐条算 8 次。服务如果只让请求排成一队、一条处理完再处理下一条，GPU 的大部分算力会闲着。而请求又是陆续到来、陆续结束的，怎样在这种情况下持续把它们凑成批次，是推理系统最核心的问题。</p>
-<p>再次，每一条正在进行的请求都要在显存里保存中间结果，并且这些结果会随着输出变长而增长。显存有限，服务必须随时知道自己还能接纳多少请求，在不够用的时候做出取舍。</p>
-<p>最后，调用方往往不想等整段回复写完。聊天界面希望文字边生成边出现，这要求服务能把同一个请求的结果分多次推送出去。</p>
+<p>SGLang 是一个大语言模型的推理框架。它把模型加载到 GPU 上，对外提供 HTTP 接口，接收生成文字的请求，并设法让同一块 GPU 同时服务尽可能多的请求。它的源码在 <code>python/sglang/</code> 下，其中真正承担推理工作的是 <code>srt/</code> 目录。要看懂这个目录为什么分成现在这些部分，需要先知道推理在做什么。</p>
+<h2>模型：结构代码与权重</h2>
+<p>大语言模型做的事情，可以概括为根据已有的文字写出下文。在 SGLang 里，一个模型由两样东西组成。一样是描述计算步骤的代码，叫做模型结构，放在 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/models"><code>srt/models/</code></a> 下，大体上每个模型家族一个文件；书中示例用的 Qwen2.5-0.5B-Instruct 对应其中的 <code>qwen2.py</code>，第 9 章会顺读它。另一样是这些计算步骤里用到的大量数值参数，叫做<strong>权重</strong>。权重由模型的发布方事先在大量文本上训练好，和模型配置一起放在一个目录里，常见的发布地点是 Hugging Face。服务启动时，<a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/model_loader"><code>srt/model_loader/</code></a> 从这个目录把权重读进来。Qwen2.5-0.5B-Instruct 有大约 5 亿个参数。</p>
+<p>拿着固定的权重，对一次具体的输入进行计算，叫做<strong>推理</strong>。SGLang 只做推理，处理请求时不会改变权重，所以权重加载一次就可以一直用下去。权重又很大：一个 70 亿参数的模型，按每个参数 2 字节计算就是 14 GB，必须放进 GPU 的显存才能算得快，而从磁盘读出、搬进显存往往要几十秒甚至更久。因此推理以常驻服务的形式运行：启动时加载一次，之后持续接受请求。后文读启动代码时会看到，SGLang 最先拉起的正是负责加载模型的那个进程。</p>
+<h2>生成：以 token 为单位的循环</h2>
+<p>模型写下文不是一次完成的。它每算一次只产出下一个很小的单位，叫做 token，可能是一个字、一个词或一个标点；把它接到已有内容后面，再算下一个，直到写出表示结束的标记，或者达到调用方规定的长度上限。为什么必须这样一个一个地算，第 2 章会讲清楚。</p>
+<p>对源码来说，这意味着生成天然是一个循环。SGLang 的调度器进程里有一个不停转动的事件循环，每转一圈，让一批请求各自往前走一个 token，后文会读到它的代码。一段几百个 token 的回答要转几百圈，请求因此会在服务里停留几秒到几十秒。普通的 Web 请求通常在毫秒级就结束了，推理请求占用资源的时间要长得多。</p>
+<h2>共享一块 GPU 带来的问题</h2>
+<p>如果服务一次只处理一个请求，上面这个循环就够了。但 GPU 很贵，一个服务往往要同时应付许多调用方，于是有了几个 <code>srt/</code> 里专门有代码来对付的问题。</p>
+<p>第一是批处理。GPU 擅长成批计算，把 8 条请求放在一起算一圈，耗时远小于逐条算 8 次。可请求是陆续到来、陆续结束的，调度器每转一圈都要重新决定这一轮把哪些请求放在一起，批次的组成每一轮都可能不同。这项工作由调度器的 <code>get_next_batch_to_run</code> 负责，第 12 章和第 15 章会详细讲。</p>
+<p>第二是显存。生成后面的 token 时，模型要用到前面每个 token 算出的一部分中间结果。这些中间结果叫做 KV Cache，具体是什么第 11 章解释；这里只需要知道，每条进行中的请求都要在显存里保留一份，并且随着输出变长不断增长。显存有限，服务必须知道还能接纳多少请求、该把空间分给谁。整个 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/mem_cache"><code>srt/mem_cache/</code></a> 目录都是为这件事写的，它的说明文件第一段就写明，这里管理的是谁来分配槽位、谁在设备上持有这些字节、谁把它们镜像到主机内存和磁盘，以及由哪棵基数树决定保留什么（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/mem_cache/README.md#L3-L5">mem_cache/README.md 第 3–5 行</a>）。第 13 章读它的分配逻辑。</p>
+<p>第三是复用。很多请求的开头是相同的，比如同一个应用的所有请求都带着同一段系统设定。相同开头的中间结果只需要算一次，后来的请求可以直接复用。负责找出共同开头的是 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/mem_cache/radix_cache.py"><code>mem_cache/radix_cache.py</code></a> 里的前缀树，启动时可以用 <code>--disable-radix-cache</code> 关掉它，第 14 章专门讲它。下一节会看到，这正是 SGLang 最早提出的技术。</p>
+<p>第四是流式输出。调用方往往希望文字边生成边出现，服务就得把同一个请求的结果分多次推送出去。为此，把编号还原成文字的工作被单独放进一个进程，结果由 HTTP 层以事件流的形式推送，第 6 章会读到这部分代码。</p>
 <p>加载模型、接收请求、决定每一轮把哪些请求放在一起计算、管理显存、再把结果送回各自的调用方，这些工作合起来就是<strong>推理框架</strong>要做的事。用推理框架启动、对外提供接口的那个进程，本书称为<strong>推理服务</strong>。</p>
-<p>这一类系统在 2023 年前后集中出现。其中影响很大的一个是加州大学伯克利分校团队的 vLLM，它的论文发表于 2023 年的 SOSP 会议，提出了 PagedAttention：借鉴操作系统虚拟内存的分页思想管理上面说的那些中间结果，论文报告的吞吐量是当时同类系统的 2 到 4 倍（<a href="https://arxiv.org/abs/2309.06180">arXiv:2309.06180</a>）。显存管理是第 13 章的主题，届时会看到 SGLang 也采用了分页的方式。</p>
 <h2>SGLang 的由来</h2>
-<p>SGLang 最早出现在 2023 年 12 月发布的论文《SGLang: Efficient Execution of Structured Language Model Programs》里，作者包括 Lianmin Zheng、Ying Sheng、Ion Stoica、Joseph E. Gonzalez 等十二人（<a href="https://arxiv.org/abs/2312.07104">arXiv:2312.07104</a>），论文后来发表于 NeurIPS 2024（<a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/724be4472168f31ba1c9ac630f15dec8-Abstract.html">会议论文页</a>）。当时的 SGLang 由两部分组成：一门嵌入在 Python 里的前端语言，用来编写需要多次调用模型、带有并行和控制流的“语言模型程序”；以及一个运行这些程序的后端运行时。论文为运行时提出了两项技术。一是 RadixAttention，把请求的中间结果按前缀组织成一棵基数树，前缀相同的请求可以直接复用已经算过的部分；二是压缩有限状态机，用来加速必须符合特定格式（例如 JSON）的输出。论文报告的吞吐量最高是当时同类系统的 6.4 倍。</p>
-<p>2024 年 1 月 17 日，LMSYS 在博客上正式介绍了 SGLang，对比对象包括 vLLM、Guidance 和 Hugging Face TGI（<a href="https://lmsys.org/blog/2024-01-17-sglang">LMSYS 博客</a>）；同月，SGLang 第一次发布到 PyPI（<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1/">v1.0 发布公告</a>）。</p>
-<p>此后几年，SGLang 的重心逐渐从前端语言转向运行时。在 v1.0.0 的源码里，包目录的说明写得很清楚：<code>lang/</code> 是“已弃用、不再积极维护的前端语言”，<code>srt/</code> 是“自回归语言模型的核心运行时”，SRT 即 SGLang Runtime（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/README.md#L7-L10">python/sglang/README.md 第 7–10 行</a>）。今天人们说起 SGLang，指的基本就是这个运行时，它也是本书要读的部分。RadixAttention 仍是它的核心机制之一，第 14 章会专门讲；结构化输出则在第 18 章。</p>
-<p>2026 年 12 月 4 日，SGLang 发布了 v1.0.0。按发布公告的说法，这时距首次发布到 PyPI 已经过去 150 多个版本，累计有 2300 多人贡献过代码，项目在生产环境中运行在数十万块 GPU 上。v1.0 的重点是稳定性：删除了弃用的参数，对不支持的配置在启动时直接报错，并承诺在 v1.x 期间，文档中列出的参数、环境变量、HTTP 路由和 <code>Engine</code> 接口不会在没有弃用警告的情况下被删除或改名（<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1/">v1.0 发布公告</a>）。这也是本书选择 v1.0.0 作为源码基线的原因。</p>
+<p>上面说 <code>srt/</code> 承担推理工作，<code>python/sglang/</code> 下其实还有一个 <code>lang/</code> 目录。两者并存，要从 SGLang 的起源说起。</p>
+<p>SGLang 最早出现在 2023 年 12 月发布的论文《SGLang: Efficient Execution of Structured Language Model Programs》里，作者包括 Lianmin Zheng、Ying Sheng、Ion Stoica、Joseph E. Gonzalez 等十二人（<a href="https://arxiv.org/abs/2312.07104">arXiv:2312.07104</a>），论文后来发表于 NeurIPS 2024（<a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/724be4472168f31ba1c9ac630f15dec8-Abstract.html">会议论文页</a>）。名字里的 “Lang” 指的是一门嵌入在 Python 里的前端语言，用来编写需要多次调用模型、带有并行和控制流的程序；论文同时给出了运行这些程序的后端运行时，并为它提出两项技术：RadixAttention，把请求的中间结果按前缀组织成一棵基数树，让前缀相同的请求复用已经算过的部分；以及压缩有限状态机，用来加速必须符合特定格式（例如 JSON）的输出。2024 年 1 月 17 日，LMSYS 在博客上正式介绍了 SGLang（<a href="https://lmsys.org/blog/2024-01-17-sglang">LMSYS 博客</a>），同月它第一次发布到 PyPI（<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1/">v1.0 发布公告</a>）。</p>
+<p>此后，SGLang 的重心从前端语言转向了运行时。在 v1.0.0 的源码里，包目录的说明写得很直接：<code>lang/</code> 是“已弃用、不再积极维护的前端语言”，<code>srt/</code> 是“自回归语言模型的核心运行时”，SRT 即 SGLang Runtime（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/README.md#L7-L10">python/sglang/README.md 第 7–10 行</a>）。这就是为什么本书只读 <code>srt/</code>，也是为什么后面读启动代码时，注释里称这个服务为 “SRT server”。论文里的两项技术也都留在了运行时里：RadixAttention 演变成了上一节提到的 <code>radix_cache.py</code>；结构化输出则集中在 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/constrained"><code>srt/constrained/</code></a> 下，由 xgrammar、outlines、llguidance 等语法后端实现，第 18 章会讲。</p>
+<p>2026 年 12 月 4 日，SGLang 发布了 v1.0.0。发布公告把稳定性作为这个版本的重点：删除了弃用的参数，对不支持的配置在启动时直接报错，并承诺在 v1.x 期间，文档中列出的参数、环境变量、HTTP 路由和 <code>Engine</code> 接口不会在没有弃用警告的情况下被删除或改名（<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1/">v1.0 发布公告</a>）。对一本逐行引用源码的书来说，接口稳定很重要，所以本书的源码固定在 v1.0.0，提交号 <code>168f85b</code>。</p>
 <h2>安装</h2>
 <p>SGLang 主要运行在 Linux 和 NVIDIA GPU 上。v1.0 的 PyPI 安装包要求 CUDA 13 的驱动和 13.0 以上的 CUDA 工具包；Docker 镜像自带运行时，宿主机只需要安装驱动。AMD GPU、Intel GPU 和 CPU 等平台另有镜像，列在发布说明里（<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1/">v1.0 发布公告</a>）。Python 版本要求是 3.11 及以上（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/pyproject.toml#L16">pyproject.toml 第 16 行</a>）。默认的注意力计算库 FlashInfer 支持计算能力 sm75 及以上的 GPU，例如 T4、A10、L4、A100 和 H100（<a href="https://docs.sglang.io/docs/get-started/install.md">安装文档</a>）。本书示例的 0.5B 模型很小，按每个参数 2 字节计算，权重只有约 1 GB。</p>
 <p>官方推荐用 uv 管理环境。为了和本书的源码一致，安装时固定到 1.0.0：</p>
@@ -38,7 +35,7 @@ uv pip install -U &quot;sglang==1.0.0.*&quot;
   --ipc=host \
   lmsysorg/sglang:v1.0.0 bash
 </code></pre>
-<p><code>-v</code> 把宿主机的 Hugging Face 缓存目录挂进容器，模型只需下载一次；<code>--shm-size</code> 和 <code>--ipc=host</code> 给进程间通信留出足够的共享内存，本章后面会看到 SGLang 的几个进程之间要频繁传递消息。</p>
+<p><code>-v</code> 把宿主机的 Hugging Face 缓存目录挂进容器，模型只需下载一次；<code>--shm-size</code> 和 <code>--ipc=host</code> 给进程间通信留出足够的共享内存，因为 SGLang 的几个进程之间要频繁传递消息。</p>
 <p>模型不需要单独安装。启动服务时把 Hugging Face 上的模型名传给 <code>--model-path</code>，SGLang 会在第一次启动时自动下载到本地缓存；也可以传一个已经下载好的本地目录。需要登录才能下载的模型，要先设置环境变量 <code>HF_TOKEN</code>。</p>
 <p>读源码时，建议另外检出与本书一致的版本，以便对照行号：</p>
 <pre><code class="language-sh">git clone https://github.com/sgl-project/sglang.git
@@ -50,7 +47,7 @@ git checkout 168f85b3a1d85935da845cef2dd7fdd777329db1
 <p>安装完成后，用 <code>sglang serve</code> 命令启动服务：</p>
 <pre><code class="language-sh">sglang serve --model-path Qwen/Qwen2.5-0.5B-Instruct
 </code></pre>
-<p>不指定端口时，服务监听 30000 端口（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/arg_groups/arg_utils.py#L24">arg_utils.py 第 24 行</a>）。这条命令最终调用的是 <code>launch_server.py</code> 里的 <code>run_server</code>，在默认的 HTTP 模式下，它又转交给 <code>srt/entrypoints/http_server.py</code> 里的同名函数 <code>launch_server</code>（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/launch_server.py#L48-L51">launch_server.py 第 48–51 行</a>）。本章后面会从这个函数读起。</p>
+<p>不指定端口时，服务监听 30000 端口（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/arg_groups/arg_utils.py#L24">arg_utils.py 第 24 行</a>）。这条命令最终调用的是 <code>launch_server.py</code> 里的 <code>run_server</code>，在默认的 HTTP 模式下，它又转交给 <code>srt/entrypoints/http_server.py</code> 里的同名函数 <code>launch_server</code>（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/launch_server.py#L48-L51">launch_server.py 第 48–51 行</a>）。服务的结构要从这个函数读起。</p>
 <p>服务就绪后，向它的 <code>/generate</code> 接口发一个请求：</p>
 <pre><code class="language-sh">curl http://localhost:30000/generate \
   -H 'Content-Type: application/json' \
@@ -64,7 +61,7 @@ git checkout 168f85b3a1d85935da845cef2dd7fdd777329db1
                  &quot;prompt_tokens&quot;: 输入的长度, &quot;completion_tokens&quot;: 输出的长度, ……}
 }
 </code></pre>
-<p>这里只列出字段的含义，没有写出具体的值，因为续写的内容取决于模型。这些字段在 <code>tokenizer_manager.py</code> 的 <code>_handle_batch_output</code> 中组装，<code>meta_info</code> 在<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L2882-L2888">第 2882–2888 行</a>，<code>text</code> 与 <code>output_ids</code> 在<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L3005-L3015">第 3005–3015 行</a>。有三处值得先留意。<code>output_ids</code> 说明模型实际产出的不是文字，而是一串编号，<code>text</code> 是由编号还原出来的。<code>prompt_tokens</code> 和 <code>completion_tokens</code> 计量长度用的也是这种编号的个数，而不是字数。<code>finish_reason</code> 说明生成会因为不同的原因停下来，服务需要把原因告诉调用方。前两点是第 3 章的主题，第三点在第 2 章讲。</p>
+<p>具体的值取决于模型。这些字段在 <code>tokenizer_manager.py</code> 的 <code>_handle_batch_output</code> 中组装，<code>meta_info</code> 在<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L2882-L2888">第 2882–2888 行</a>，<code>text</code> 与 <code>output_ids</code> 在<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L3005-L3015">第 3005–3015 行</a>。其中三处值得留意。<code>output_ids</code> 说明模型实际产出的不是文字，而是一串编号，<code>text</code> 是由编号还原出来的。<code>prompt_tokens</code> 和 <code>completion_tokens</code> 计量长度用的也是这种编号的个数，而不是字数。<code>finish_reason</code> 说明生成会因为不同的原因停下来，服务需要把原因告诉调用方。前两点是第 3 章的主题，第三点在第 2 章讲。</p>
 <h2>SGLang 的三个组件</h2>
 <p>读一个陌生的服务，可以先找它的启动函数，看启动时创建了哪些东西。SGLang 的 HTTP 服务从 <code>launch_server</code> 开始，函数开头的注释已经把整体结构说清楚了（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L3239-L3253">http_server.py 第 3239–3253 行</a>）：</p>
 <pre><code class="language-python">&quot;&quot;&quot;
@@ -110,7 +107,7 @@ tokenizer_manager.max_req_input_len = scheduler_init_result.scheduler_infos[
 <p>调度器最先启动，因为它要加载模型，这是整个启动过程中最慢的一步，越早开始越好。<code>port_args</code> 在这几个调用之间一路传递，里面装着各条 ZMQ 管道的地址，三个组件正是靠这些地址找到彼此的。</p>
 <p>最后一行值得多看一眼。单个请求最多能带多长的输入，是调度器在加载完模型、清点过显存之后告诉 TokenizerManager 的。这个上限由实际负责计算的一方给出，接收请求的一方照此执行。接收请求的组件不越过负责计算的组件去做判断，这种边界在后面的源码里会反复看到。</p>
 <h2>一条请求的往返</h2>
-<p>结构清楚了，接下来跟着开头那条 <code>curl</code> 请求走一遍。选 <code>/generate</code> 接口是因为它比 OpenAI 兼容接口少一层格式转换，便于看清主干，兼容接口留到第 6 章再讲。</p>
+<p>开头那条 <code>curl</code> 请求访问的是 SGLang 自己的 <code>/generate</code> 接口。它比 OpenAI 兼容接口少一层格式转换，主干更清楚；兼容接口在第 6 章。</p>
 <p>路由函数在 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L962-L975">http_server.py 第 962–975 行</a>：</p>
 <pre><code class="language-python">@app.api_route(
     &quot;/generate&quot;,
@@ -157,7 +154,7 @@ return orjson_response(ret)
         self.on_idle()
     self.last_batch = batch
 </code></pre>
-<p>每转一圈，调度器先用 <code>ingest_requests</code> 收下新到的请求，再由 <code>get_next_batch_to_run</code> 决定这一轮计算哪些请求，<code>run_batch</code> 在 GPU 上把这批请求算一步，<code>process_batch_result</code> 记录结果并把新产生的编号发出去。循环里找不到“先把请求 A 处理完，再处理请求 B”这样的结构。每一轮都从所有在场的请求里挑出一批，算完一步就回到开头，看看有没有新请求要加进来。我们的请求会在这个循环里出现很多轮，每一轮只往前推进一小步。这个循环是本书后半部分的主线，第 12 章起会把它逐段拆开。</p>
+<p>每转一圈，调度器先用 <code>ingest_requests</code> 收下新到的请求，再由 <code>get_next_batch_to_run</code> 决定这一轮计算哪些请求，<code>run_batch</code> 在 GPU 上把这批请求算一步，<code>process_batch_result</code> 记录结果并把新产生的编号发出去。循环里找不到“先把请求 A 处理完，再处理请求 B”这样的结构。每一轮都从所有在场的请求里挑出一批，算完一步就回到开头，看看有没有新请求要加进来。我们的请求会在这个循环里出现很多轮，每一轮只往前推进一小步。第 12 章会逐段拆开这个循环。</p>
 <p>每一轮产生的新编号，由调度器的输出模块（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/scheduler_components/output_streamer.py#L232-L238"><code>output_streamer.py</code> 中的 <code>stream_output</code></a>）打包成 <code>BatchTokenIDOutput</code>，发给反分词进程。DetokenizerManager 的主循环更简单（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/detokenizer_manager.py#L164-L172">detokenizer_manager.py 第 164–172 行</a>）：</p>
 <pre><code class="language-python">while True:
     with self.soft_watchdog.disable():
@@ -172,8 +169,5 @@ return orjson_response(ret)
 <p>事件一旦触发，前面停在 <code>await</code> 上的那段代码就被事件循环唤醒。它取出 <code>out_list</code> 里的内容，检查请求是否已经结束。对非流式请求来说，没有结束就继续等下一次唤醒；结束了，才把最终结果交给 HTTP 层。HTTP 层把结果序列化成 JSON，返回给 <code>curl</code>。图 1.1 把这一圈画了出来。</p>
 <p><img src="assets/figures/01-engine-processes.svg" alt="主进程中的 HTTP 层与 TokenizerManager，经 ZMQ 把编号后的请求交给调度器子进程；调度器把每轮新编号发给反分词子进程；反分词子进程把文字发回 TokenizerManager" title="图 1.1 · 一条请求经过的三个进程">
 <em>图 1.1　箭头旁标的是管道里传递的消息类型。一条请求只进入调度器一次，却会沿着下半圈的环路走很多轮。</em></p>
-<h2>本书的路线</h2>
-<p>到这里，开头那条请求经过了哪些代码已经大致清楚：HTTP 层只管协议；TokenizerManager 负责文字与编号之间的转换，并记住每个请求属于哪个连接；调度器负责计算；反分词进程把编号变回文字。每一段只做自己的事，彼此交接的都是类型明确的消息。</p>
-<p>本书的五个部分大体沿着这张地图展开。第一部分（第 1 至 6 章）留在调度器之外，把这条路径上的每一段读透：生成为什么要一轮一轮地进行，文字和编号怎样互相转换，聊天消息怎样变成模型的输入，以及请求的完整生命周期和流式输出。第二部分（第 7 至 10 章）进入 <code>run_batch</code> 内部，讲模型本身怎样计算。第三部分（第 11 至 17 章）回到调度器，讲它怎样管理显存、组织批次、复用计算，以及怎样把 GPU 用满。第四部分（第 18、19 章）讨论建立在生成循环之上的功能，比如结构化输出、工具调用和推测解码。第五部分（第 20 至 23 章）讲量化、多卡并行和分布式部署。</p>
-<p>第一步从调度器循环里最关键的那一行开始。<code>run_batch</code> 算的究竟是什么？为什么一个请求要在循环里转那么多轮？每一轮产生的编号代表什么，又为什么一轮只能产生这么一点？下一章回答这些问题。</p>
+<p>调度器循环里的 <code>run_batch</code> 是这条链路上唯一还没有打开的环节。它算的究竟是什么？一条请求为什么要在循环里转那么多轮，每一轮产生的编号又代表什么？</p>
 </article><nav class="pager" aria-label="章节翻页"><a href="index.html">全书目录</a><a href="chapter-02.html">下一章 →</a></nav><footer>非官方读码笔记 · 源码固定到 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1">168f85b</a></footer></main></div></body></html>
