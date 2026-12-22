@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 800" width="460" height="800" role="img" aria-labelledby="t d">
+<title id="t">Qwen2 的一次前向</title>
+<desc id="d">三个 token 的编号经词嵌入查表变成三行、每行 896 个数的隐藏状态，沿左侧的残差主干穿过 24 个解码层。每层先做 RMSNorm，再做注意力，结果加回主干；再做 RMSNorm 和 MLP，结果再加回主干。24 层之后做最终的 RMSNorm，输出层与词嵌入共享权重，只为每条请求最后一个位置算出 151936 个分数。</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#365b46"/></marker></defs>
+<rect width="460" height="800" rx="18" fill="#f1f5ee"/>
+<g font-family="system-ui,sans-serif" fill="#23372a">
+  <text x="25" y="43" font-size="24" font-weight="700">Qwen2 的一次前向</text>
+  <text x="25" y="66" font-size="13" fill="#4f6656">以三个 token 为例；方括号里是张量形状</text>
+
+  <g fill="#fffefa" stroke="#819787">
+    <rect x="70" y="84" width="365" height="44" rx="10"/>
+    <rect x="70" y="142" width="365" height="48" rx="10"/>
+    <rect x="70" y="672" width="365" height="40" rx="10"/>
+    <rect x="70" y="726" width="365" height="52" rx="10"/>
+  </g>
+  <rect x="40" y="206" width="405" height="450" rx="12" fill="none" stroke="#819787" stroke-dasharray="6 5"/>
+  <g fill="#fffefa" stroke="#819787">
+    <rect x="100" y="238" width="335" height="34" rx="8"/>
+    <rect x="100" y="284" width="335" height="118" rx="8"/>
+    <rect x="100" y="444" width="335" height="34" rx="8"/>
+    <rect x="100" y="490" width="335" height="102" rx="8"/>
+  </g>
+
+  <g font-size="15" font-weight="700">
+    <text x="84" y="111">input_ids　[3]</text>
+    <text x="84" y="163">embed_tokens 查表</text>
+    <text x="114" y="260">input_layernorm（RMSNorm）</text>
+    <text x="114" y="305">self_attn</text>
+    <text x="114" y="466">post_attention_layernorm</text>
+    <text x="114" y="511">mlp</text>
+    <text x="84" y="697">norm（最终的 RMSNorm）</text>
+    <text x="84" y="747">lm_head 算分数</text>
+  </g>
+  <g font-size="13" fill="#4f6656">
+    <text x="220" y="111">三个编号，位置 0、1、2</text>
+    <text x="84" y="181">表 [151936, 896]，取出三行 → [3, 896]</text>
+    <text x="100" y="645" fill="#23372a" font-weight="700">解码层 × 24</text>
+    <text x="114" y="326">qkv_proj　[3, 896] → [3, 1152]</text>
+    <text x="114" y="345">拆成 q [3, 896]、k [3, 128]、v [3, 128]</text>
+    <text x="114" y="364">rotary_emb：按位置旋转 q 和 k</text>
+    <text x="114" y="383">attn（RadixAttention，第 8 章）</text>
+    <text x="114" y="398">o_proj　→ [3, 896]</text>
+    <text x="114" y="532">gate_up_proj　[3, 896] → [3, 9728]</text>
+    <text x="114" y="551">SiluAndMul　→ [3, 4864]</text>
+    <text x="114" y="570">down_proj　→ [3, 896]</text>
+    <text x="84" y="767">与 embed_tokens 共享权重；只取每条请求最后一行</text>
+  </g>
+
+  <g fill="none" stroke="#365b46" stroke-width="2.4">
+    <path d="M267 128V140" marker-end="url(#a)"/>
+    <path d="M267 190V236" marker-end="url(#a)"/>
+    <path d="M267 272V282" marker-end="url(#a)"/>
+    <path d="M267 402V412"/>
+    <path d="M267 434V442" marker-end="url(#a)"/>
+    <path d="M267 478V488" marker-end="url(#a)"/>
+    <path d="M267 592V606"/>
+    <path d="M267 628V670" marker-end="url(#a)"/>
+    <path d="M267 712V724" marker-end="url(#a)"/>
+  </g>
+  <g fill="none" stroke="#8a522b" stroke-width="2.4">
+    <path d="M267 220H60V423H256"/>
+    <path d="M267 437H80V617H256"/>
+  </g>
+  <g fill="#fffefa" stroke="#8a522b" stroke-width="2.2">
+    <circle cx="267" cy="423" r="11"/>
+    <circle cx="267" cy="617" r="11"/>
+  </g>
+  <g stroke="#8a522b" stroke-width="2.2"><path d="M261 423H273M267 417V429M261 617H273M267 611V623"/></g>
+  <g font-size="12.5" fill="#8a522b">
+    <text x="286" y="427">加回残差主干</text>
+    <text x="286" y="621">加回残差主干</text>
+  </g>
+</g>
+</svg>

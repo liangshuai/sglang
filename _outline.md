@@ -18,7 +18,7 @@
 ### 第 2 部 · 模型怎样在 SGLang 里执行 {.unnumbered .outline-part}
 
 ::: {.outline}
-7. 顺读一个模型类：Qwen2 的前向[待写]{.pending}  
+7. [顺读一个模型类：Qwen2 的前向](chapters/07.md)  
    <small>models/qwen2.py 自上而下：词嵌入、解码层、RMSNorm、旋转位置编码、MLP 与输出层；张量形状在代码用到时讲；层的实现在 layers/ 下的位置</small>
 8. RadixAttention：注意力怎样读写 KV[待写]{.pending}  
    <small>Q/K/V、缩放、softmax 与因果遮罩；layers/radix_attention.py 把 K、V 写进显存池再交给后端；AttentionBackend 的 init_forward_metadata、forward_extend、forward_decode 接口</small>

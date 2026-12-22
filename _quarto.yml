@@ -26,6 +26,9 @@ book:
         - chapters/04.md
         - chapters/05.md
         - chapters/06.md
+    - part: "模型怎样在 SGLang 里执行"
+      chapters:
+        - chapters/07.md
 
 crossref:
   fig-prefix: 图
