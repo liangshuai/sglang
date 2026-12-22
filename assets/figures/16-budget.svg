@@ -1,35 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-labelledby="t d">
 <title id="t">一轮准入的两份预算</title>
 <desc id="d">显存预算 20000 个槽位：运行中的 4 条请求预留 4200，A 预留输入 3000 和输出 1000，B 本轮的块预留 1096，其余约 10700 未使用。本轮 token 预算 4096：A 用 3000，B 用 1096，正好用完，C 没有轮到。</desc>
-<rect width="640" height="400" rx="18" fill="#f1f5ee"/>
-<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#23372a">
+<rect width="640" height="400" fill="#f6f7f8"/>
+<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#1d1d1f">
   <text x="25" y="43" font-size="24" font-weight="700">一轮准入的两份预算</text>
-  <text x="25" y="66" font-size="13" fill="#4f6656">A 要算 3000，B 要算 4000，C 要算 800；比例 0.7，分块长度 4096</text>
-  <text x="25.0" y="102" font-size="15" text-anchor="start" fill="#23372a" font-weight="700">显存：空闲 + 可逐出 = 20000 个槽位</text>
-  <rect x="25.0" y="114" width="123.9" height="50" fill="#dfe5dc" stroke="#819787"/>
-  <text x="86.9" y="136" font-size="13" text-anchor="middle" fill="#23372a">运行中 4 条</text>
-  <text x="86.9" y="154" font-size="13" text-anchor="middle" fill="#4f6656">4200</text>
-  <rect x="148.9" y="114" width="88.5" height="50" fill="#bcd6c3" stroke="#819787"/>
-  <text x="193.1" y="136" font-size="13" text-anchor="middle" fill="#23372a">A 输入</text>
-  <text x="193.1" y="154" font-size="13" text-anchor="middle" fill="#4f6656">3000</text>
-  <rect x="237.4" y="114" width="29.5" height="50" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/>
-  <path d="M252.1 166v14" stroke="#8a522b"/>
-  <text x="248.1" y="196" font-size="13" text-anchor="end" fill="#8a522b">A 输出 1000</text>
-  <rect x="266.9" y="114" width="32.3" height="50" fill="#f0d9b8" stroke="#819787"/>
-  <path d="M283.1 166v14" stroke="#8a522b"/>
-  <text x="277.1" y="196" font-size="13" text-anchor="start" fill="#8a522b">B 这一块 1096</text>
-  <rect x="299.2" y="114" width="315.8" height="50" fill="#fffefa" stroke="#819787"/>
-  <text x="457.1" y="136" font-size="13" text-anchor="middle" fill="#23372a">还没有许诺出去</text>
-  <text x="457.1" y="154" font-size="13" text-anchor="middle" fill="#4f6656">约 10700</text>
-  <text x="25.0" y="246" font-size="15" text-anchor="start" fill="#23372a" font-weight="700">计算：本轮最多预填充 4096 个 token</text>
-  <rect x="25.0" y="258" width="432.1" height="50" fill="#bcd6c3" stroke="#819787"/>
-  <text x="241.1" y="280" font-size="13" text-anchor="middle" fill="#23372a">A，整条</text>
-  <text x="241.1" y="298" font-size="13" text-anchor="middle" fill="#4f6656">3000</text>
-  <rect x="457.1" y="258" width="157.9" height="50" fill="#f0d9b8" stroke="#819787"/>
-  <text x="536.1" y="280" font-size="13" text-anchor="middle" fill="#23372a">B，前一块</text>
-  <text x="536.1" y="298" font-size="13" text-anchor="middle" fill="#4f6656">1096</text>
-  <text x="25.0" y="338" font-size="13" text-anchor="start" fill="#8a522b">计算预算先用完，C 没有轮到。B 还剩 2904 个，下一轮排在队列之前。</text>
-  <text x="25.0" y="366" font-size="13" text-anchor="start" fill="#4f6656">A 按 max_new_tokens 留足输出；B 还不会输出，这一轮只记输入。</text>
-  <text x="25.0" y="386" font-size="13" text-anchor="start" fill="#4f6656">每条请求另加 1 个 token 的余量，没有画出。</text>
+  <text x="25" y="66" font-size="13" fill="#5f5f65">A 要算 3000，B 要算 4000，C 要算 800；比例 0.7，分块长度 4096</text>
+  <text x="25.0" y="102" font-size="15" text-anchor="start" fill="#1d1d1f" font-weight="700">显存：空闲 + 可逐出 = 20000 个槽位</text>
+  <rect x="25.0" y="114" width="123.9" height="50" fill="#e5e5ea" stroke="#a7a7ae"/>
+  <text x="86.9" y="136" font-size="13" text-anchor="middle" fill="#1d1d1f">运行中 4 条</text>
+  <text x="86.9" y="154" font-size="13" text-anchor="middle" fill="#5f5f65">4200</text>
+  <rect x="148.9" y="114" width="88.5" height="50" fill="#cbe5d8" stroke="#a7a7ae"/>
+  <text x="193.1" y="136" font-size="13" text-anchor="middle" fill="#1d1d1f">A 输入</text>
+  <text x="193.1" y="154" font-size="13" text-anchor="middle" fill="#5f5f65">3000</text>
+  <rect x="237.4" y="114" width="29.5" height="50" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="4 3"/>
+  <path d="M252.1 166v14" stroke="#b83c0a"/>
+  <text x="248.1" y="196" font-size="13" text-anchor="end" fill="#b83c0a">A 输出 1000</text>
+  <rect x="266.9" y="114" width="32.3" height="50" fill="#ffd2bd" stroke="#a7a7ae"/>
+  <path d="M283.1 166v14" stroke="#b83c0a"/>
+  <text x="277.1" y="196" font-size="13" text-anchor="start" fill="#b83c0a">B 这一块 1096</text>
+  <rect x="299.2" y="114" width="315.8" height="50" fill="#ffffff" stroke="#a7a7ae"/>
+  <text x="457.1" y="136" font-size="13" text-anchor="middle" fill="#1d1d1f">还没有许诺出去</text>
+  <text x="457.1" y="154" font-size="13" text-anchor="middle" fill="#5f5f65">约 10700</text>
+  <text x="25.0" y="246" font-size="15" text-anchor="start" fill="#1d1d1f" font-weight="700">计算：本轮最多预填充 4096 个 token</text>
+  <rect x="25.0" y="258" width="432.1" height="50" fill="#cbe5d8" stroke="#a7a7ae"/>
+  <text x="241.1" y="280" font-size="13" text-anchor="middle" fill="#1d1d1f">A，整条</text>
+  <text x="241.1" y="298" font-size="13" text-anchor="middle" fill="#5f5f65">3000</text>
+  <rect x="457.1" y="258" width="157.9" height="50" fill="#ffd2bd" stroke="#a7a7ae"/>
+  <text x="536.1" y="280" font-size="13" text-anchor="middle" fill="#1d1d1f">B，前一块</text>
+  <text x="536.1" y="298" font-size="13" text-anchor="middle" fill="#5f5f65">1096</text>
+  <text x="25.0" y="338" font-size="13" text-anchor="start" fill="#b83c0a">计算预算先用完，C 没有轮到。B 还剩 2904 个，下一轮排在队列之前。</text>
+  <text x="25.0" y="366" font-size="13" text-anchor="start" fill="#5f5f65">A 按 max_new_tokens 留足输出；B 还不会输出，这一轮只记输入。</text>
+  <text x="25.0" y="386" font-size="13" text-anchor="start" fill="#5f5f65">每条请求另加 1 个 token 的余量，没有画出。</text>
 </g>
 </svg>

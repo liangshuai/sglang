@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" width="640" height="800" role="img" aria-labelledby="t d">
 <title id="t">从一行分数到一个编号</title>
 <desc id="d">自上而下的步骤：惩罚先做加法再做乘除，然后是语法约束的词表掩码，然后加 logit_bias，然后是自定义 logits 处理器。再除以温度做 softmax 得到概率，对数概率从这里取。之后按 top-k、top-p、min-p 去掉候选，最后从剩下的候选里抽一个。示例中巴黎 0.5254、里昂 0.3893、句号 0.0320、结束 0.0289，top_p 为 0.9 时留下巴黎和里昂。</desc>
-<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#365b46"/></marker></defs>
-<rect width="640" height="800" rx="18" fill="#f1f5ee"/>
-<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#23372a">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker></defs>
+<rect width="640" height="800" fill="#f6f7f8"/>
+<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#1d1d1f">
   <text x="25" y="43" font-size="24" font-weight="700">从一行分数到一个编号</text>
-  <text x="25" y="66" font-size="13" fill="#4f6656">分数沿用第 2 章的 8 项演示词表；温度 1.0，top_p 0.9，没有惩罚、约束和偏置</text>
-  <g fill="#fffefa" stroke="#819787">
+  <text x="25" y="66" font-size="13" fill="#5f5f65">分数沿用第 2 章的 8 项演示词表；温度 1.0，top_p 0.9，没有惩罚、约束和偏置</text>
+  <g fill="#ffffff" stroke="#a7a7ae">
     <rect x="25" y="84" width="590" height="52" rx="10"/>
     <rect x="25" y="164" width="590" height="152" rx="10"/>
     <rect x="25" y="344" width="590" height="132" rx="10"/>
@@ -26,9 +26,9 @@
     <text x="210" y="220">2　语法约束的词表掩码</text>
     <text x="210" y="248">3　logit_bias</text>
     <text x="210" y="276">4　自定义 logits 处理器</text>
-    <text x="210" y="300" fill="#4f6656">全部在同一张分数表上原地修改</text>
+    <text x="210" y="300" fill="#5f5f65">全部在同一张分数表上原地修改</text>
   </g>
-  <g fill="#4f6656" font-size="13">
+  <g fill="#5f5f65" font-size="13">
     <text x="41" y="212">1–3：apply_logits_bias</text>
     <text x="41" y="232">4：Sampler</text>
     <text x="41" y="392">softmax(分数 / T)</text>
@@ -37,17 +37,17 @@
   </g>
   <!-- 概率条 -->
   <g font-size="13" text-anchor="end"><text x="262" y="374">巴黎</text><text x="262" y="400">里昂</text><text x="262" y="426">。</text><text x="262" y="452">&lt;结束&gt;</text></g>
-  <g fill="#bcd6c3" stroke="#819787"><rect x="272" y="361" width="210" height="16"/><rect x="272" y="387" width="156" height="16"/><rect x="272" y="413" width="13" height="16"/><rect x="272" y="439" width="12" height="16"/></g>
+  <g fill="#cbe5d8" stroke="#a7a7ae"><rect x="272" y="361" width="210" height="16"/><rect x="272" y="387" width="156" height="16"/><rect x="272" y="413" width="13" height="16"/><rect x="272" y="439" width="12" height="16"/></g>
   <g font-size="13"><text x="492" y="374">0.5254</text><text x="438" y="400">0.3893</text><text x="295" y="426">0.0320</text><text x="294" y="452">0.0289</text></g>
-  <g font-size="13" text-anchor="end"><text x="262" y="534">巴黎</text><text x="262" y="560">里昂</text><text x="262" y="586" fill="#8d978f">。</text><text x="262" y="612" fill="#8d978f">&lt;结束&gt;</text></g>
-  <g fill="#bcd6c3" stroke="#819787"><rect x="272" y="521" width="210" height="16"/><rect x="272" y="547" width="156" height="16"/></g>
-  <g fill="none" stroke="#a9b5ab" stroke-dasharray="3 3"><rect x="272" y="573" width="13" height="16"/><rect x="272" y="599" width="12" height="16"/></g>
-  <g font-size="13"><text x="492" y="534">留下</text><text x="438" y="560">之前累计 0.5254，留下</text><text x="295" y="586" fill="#6d7a70">之前累计 0.9147，去掉</text><text x="294" y="612" fill="#6d7a70">去掉</text></g>
-  <g font-size="13"><text x="210" y="692">按留下的权重抽中“巴黎”或“里昂”</text><text x="210" y="712" fill="#4f6656">带种子时，噪声由种子、位置和列号算出</text></g>
-  <g fill="none" stroke="#365b46" stroke-width="2.2">
+  <g font-size="13" text-anchor="end"><text x="262" y="534">巴黎</text><text x="262" y="560">里昂</text><text x="262" y="586" fill="#8e8e93">。</text><text x="262" y="612" fill="#8e8e93">&lt;结束&gt;</text></g>
+  <g fill="#cbe5d8" stroke="#a7a7ae"><rect x="272" y="521" width="210" height="16"/><rect x="272" y="547" width="156" height="16"/></g>
+  <g fill="none" stroke="#b5b5bb" stroke-dasharray="3 3"><rect x="272" y="573" width="13" height="16"/><rect x="272" y="599" width="12" height="16"/></g>
+  <g font-size="13"><text x="492" y="534">留下</text><text x="438" y="560">之前累计 0.5254，留下</text><text x="295" y="586" fill="#6e6e73">之前累计 0.9147，去掉</text><text x="294" y="612" fill="#6e6e73">去掉</text></g>
+  <g font-size="13"><text x="210" y="692">按留下的权重抽中“巴黎”或“里昂”</text><text x="210" y="712" fill="#5f5f65">带种子时，噪声由种子、位置和列号算出</text></g>
+  <g fill="none" stroke="#3a3a3c" stroke-width="2.2">
     <path d="M320 136V160" marker-end="url(#a)"/><path d="M320 316V340" marker-end="url(#a)"/><path d="M320 476V500" marker-end="url(#a)"/><path d="M320 636V660" marker-end="url(#a)"/>
   </g>
-  <g font-size="13" fill="#8a522b">
+  <g font-size="13" fill="#b83c0a">
     <text x="336" y="494">对数概率取自这里：ln 0.5254 = -0.6435</text>
     <text x="25" y="760">SGLANG_RETURN_ORIGINAL_LOGPROB 打开时，对数概率改在除以温度之前取。</text>
     <text x="25" y="782">整批都是贪心时，改完分数直接取最大值，跳过后面几步。</text>

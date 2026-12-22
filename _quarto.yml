@@ -16,6 +16,9 @@ book:
   downloads: [pdf, epub]
   search: true
   page-navigation: true
+  sidebar:
+    style: floating
+    collapse-level: 1
   chapters:
     - index.qmd
     - part: "从外面看一条请求"
@@ -67,19 +70,22 @@ fig-align: center
 
 format:
   html:
-    theme: [default, assets/book.scss]
+    # 主题说明写在 assets/book.scss 开头；深色跟随系统，也可以在导航里切换。
+    theme:
+      light: [default, assets/book.scss]
+      dark: [default, assets/book.scss, assets/book-dark.scss]
+    respect-user-color-scheme: true
+    filters: [assets/web/reader.lua]
+    include-after-body: assets/web/reader.html
+    # 公式用浏览器自带的 MathML 排版，不从外部 CDN 加载脚本。
+    html-math-method: mathml
     language:
       search-text-placeholder: 搜索全书
       tools-download: 下载
-    grid:
-      sidebar-width: 344px
-      body-width: 1100px
-      margin-width: 264px
-      gutter-width: 2rem
     toc: true
     toc-title: 本章内容
     code-copy: true
-    code-overflow: wrap
+    code-overflow: scroll
     fig-responsive: true
     link-external-newwindow: false
     footnotes-hover: true

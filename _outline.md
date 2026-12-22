@@ -1,4 +1,4 @@
-### 第 1 部 · 从外面看一条请求 {.unnumbered .outline-part}
+### [第 1 部]{.part-number} 从外面看一条请求 {.unnumbered .outline-part}
 
 ::: {.outline}
 1. [认识 SGLang：从大模型推理到第一个请求](chapters/01.md)  
@@ -15,7 +15,7 @@
    <small>Chat Completions 的协议适配；SSE 事件；增量反分词；token、事件与字节三种边界</small>
 :::
 
-### 第 2 部 · 模型怎样在 SGLang 里执行 {.unnumbered .outline-part}
+### [第 2 部]{.part-number} 模型怎样在 SGLang 里执行 {.unnumbered .outline-part}
 
 ::: {.outline}
 7. [顺读一个模型类：Qwen3.5 的前向](chapters/07.md)  
@@ -30,7 +30,7 @@
    <small>温度、top-k、top-p、min-p 的数学与实现；SamplingBatchInfo 怎样把一批请求的参数变成张量；penaltylib 的频率、存在、重复惩罚与 min_new_tokens；自定义 logits 处理器、停止正则与 logprob 的返回</small>
 :::
 
-### 第 3 部 · 调度与显存 {.unnumbered .outline-part}
+### [第 3 部]{.part-number} 调度与显存 {.unnumbered .outline-part}
 
 ::: {.outline}
 12. [Prefill、Decode 与 KV Cache](chapters/12.md)  
@@ -53,7 +53,7 @@
    <small>SWA 只保留最近窗口的 KV；Mamba 类层保存的是状态而非逐 token KV；swa/mamba 分配器、HybridReqToTokenPool 与 unified_cache 怎样让一棵前缀树管理几种缓存</small>
 :::
 
-### 第 4 部 · GPU 执行 {.unnumbered .outline-part}
+### [第 4 部]{.part-number} GPU 执行 {.unnumbered .outline-part}
 
 ::: {.outline}
 21. [注意力后端](chapters/21.md)  
@@ -62,7 +62,7 @@
    <small>为什么小批 decode 受 CPU 启动开销限制；DecodeCudaGraphRunner 的 capture 与 replay、批大小分档与填充；full、breakable、piecewise 三种图后端；compilation/ 的分段编译</small>
 :::
 
-### 第 5 部 · 控制输出与加速生成 {.unnumbered .outline-part}
+### [第 5 部]{.part-number} 控制输出与加速生成 {.unnumbered .outline-part}
 
 ::: {.outline}
 23. [结构化输出：语法约束解码](chapters/23.md)  
@@ -77,7 +77,7 @@
    <small>n>1 怎样共享 prompt 的 KV；beam_search/ 的分支、打分与裁剪；session/ 的多轮续写</small>
 :::
 
-### 第 6 部 · 扩展能力 {.unnumbered .outline-part}
+### [第 6 部]{.part-number} 扩展能力 {.unnumbered .outline-part}
 
 ::: {.outline}
 28. 量化：权重、激活与 KV Cache[待写]{.pending}  
@@ -90,7 +90,7 @@
    <small>entrypoints/engine.py 的离线引擎；在线更新权重与刷新缓存（强化学习训练的用法）；embedding、rerank 与打分接口</small>
 :::
 
-### 第 7 部 · 分布式与生产 {.unnumbered .outline-part}
+### [第 7 部]{.part-number} 分布式与生产 {.unnumbered .outline-part}
 
 ::: {.outline}
 32. 张量并行与集合通信[待写]{.pending}  

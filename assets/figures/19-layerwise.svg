@@ -1,37 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380" role="img" aria-labelledby="t d">
 <title id="t">逐层装载，逐层计算</title>
 <desc id="d">先装完再算共 12 个单位，逐层交错共 9 个单位。</desc>
-<rect width="640" height="380" rx="18" fill="#f1f5ee"/>
-<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#23372a">
+<rect width="640" height="380" fill="#f6f7f8"/>
+<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#1d1d1f">
   <text x="25" y="43" font-size="24" font-weight="700">逐层装载，逐层计算</text>
-  <text x="25" y="66" font-size="13" fill="#4f6656">4 层；每层装载 1 个单位、计算 2 个单位；数字是层号</text>
-  <text x="25" y="100" font-size="16" font-weight="700">先装完再算</text><text x="615" y="100" font-size="13" text-anchor="end" fill="#8a522b">算完：12</text>
+  <text x="25" y="66" font-size="13" fill="#5f5f65">4 层；每层装载 1 个单位、计算 2 个单位；数字是层号</text>
+  <text x="25" y="100" font-size="16" font-weight="700">先装完再算</text><text x="615" y="100" font-size="13" text-anchor="end" fill="#b83c0a">算完：12</text>
   <text x="25" y="138" font-size="13">装载</text><text x="25" y="180" font-size="13">前向</text>
-  <rect x="85" y="116" width="43" height="34" fill="#c9d3ea" stroke="#819787"/><text x="106.5" y="138" font-size="13" text-anchor="middle">0</text>
-  <rect x="257" y="158" width="86" height="34" fill="#bcd6c3" stroke="#819787"/><text x="300.0" y="180" font-size="13" text-anchor="middle">0</text>
-  <rect x="128" y="116" width="43" height="34" fill="#c9d3ea" stroke="#819787"/><text x="149.5" y="138" font-size="13" text-anchor="middle">1</text>
-  <rect x="343" y="158" width="86" height="34" fill="#bcd6c3" stroke="#819787"/><text x="386.0" y="180" font-size="13" text-anchor="middle">1</text>
-  <rect x="171" y="116" width="43" height="34" fill="#c9d3ea" stroke="#819787"/><text x="192.5" y="138" font-size="13" text-anchor="middle">2</text>
-  <rect x="429" y="158" width="86" height="34" fill="#bcd6c3" stroke="#819787"/><text x="472.0" y="180" font-size="13" text-anchor="middle">2</text>
-  <rect x="214" y="116" width="43" height="34" fill="#c9d3ea" stroke="#819787"/><text x="235.5" y="138" font-size="13" text-anchor="middle">3</text>
-  <rect x="515" y="158" width="86" height="34" fill="#bcd6c3" stroke="#819787"/><text x="558.0" y="180" font-size="13" text-anchor="middle">3</text>
-  <text x="25" y="220" font-size="16" font-weight="700">逐层交错</text><text x="615" y="220" font-size="13" text-anchor="end" fill="#8a522b">算完：9</text>
+  <rect x="85" y="116" width="43" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="106.5" y="138" font-size="13" text-anchor="middle">0</text>
+  <rect x="257" y="158" width="86" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="300.0" y="180" font-size="13" text-anchor="middle">0</text>
+  <rect x="128" y="116" width="43" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="149.5" y="138" font-size="13" text-anchor="middle">1</text>
+  <rect x="343" y="158" width="86" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="386.0" y="180" font-size="13" text-anchor="middle">1</text>
+  <rect x="171" y="116" width="43" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="192.5" y="138" font-size="13" text-anchor="middle">2</text>
+  <rect x="429" y="158" width="86" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="472.0" y="180" font-size="13" text-anchor="middle">2</text>
+  <rect x="214" y="116" width="43" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="235.5" y="138" font-size="13" text-anchor="middle">3</text>
+  <rect x="515" y="158" width="86" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="558.0" y="180" font-size="13" text-anchor="middle">3</text>
+  <text x="25" y="220" font-size="16" font-weight="700">逐层交错</text><text x="615" y="220" font-size="13" text-anchor="end" fill="#b83c0a">算完：9</text>
   <text x="25" y="258" font-size="13">装载</text><text x="25" y="300" font-size="13">前向</text>
-  <rect x="85" y="236" width="43" height="34" fill="#c9d3ea" stroke="#819787"/><text x="106.5" y="258" font-size="13" text-anchor="middle">0</text>
-  <rect x="128" y="278" width="86" height="34" fill="#bcd6c3" stroke="#819787"/><text x="171.0" y="300" font-size="13" text-anchor="middle">0</text>
-  <rect x="128" y="236" width="43" height="34" fill="#c9d3ea" stroke="#819787"/><text x="149.5" y="258" font-size="13" text-anchor="middle">1</text>
-  <rect x="214" y="278" width="86" height="34" fill="#bcd6c3" stroke="#819787"/><text x="257.0" y="300" font-size="13" text-anchor="middle">1</text>
-  <rect x="171" y="236" width="43" height="34" fill="#c9d3ea" stroke="#819787"/><text x="192.5" y="258" font-size="13" text-anchor="middle">2</text>
-  <rect x="300" y="278" width="86" height="34" fill="#bcd6c3" stroke="#819787"/><text x="343.0" y="300" font-size="13" text-anchor="middle">2</text>
-  <rect x="214" y="236" width="43" height="34" fill="#c9d3ea" stroke="#819787"/><text x="235.5" y="258" font-size="13" text-anchor="middle">3</text>
-  <rect x="386" y="278" width="86" height="34" fill="#bcd6c3" stroke="#819787"/><text x="429.0" y="300" font-size="13" text-anchor="middle">3</text>
-  <path d="M85 330H601" stroke="#819787"/>
-  <path d="M85 330v6" stroke="#819787"/><text x="85" y="352" font-size="13" text-anchor="middle" fill="#4f6656">0</text>
-  <path d="M171 330v6" stroke="#819787"/><text x="171" y="352" font-size="13" text-anchor="middle" fill="#4f6656">2</text>
-  <path d="M257 330v6" stroke="#819787"/><text x="257" y="352" font-size="13" text-anchor="middle" fill="#4f6656">4</text>
-  <path d="M343 330v6" stroke="#819787"/><text x="343" y="352" font-size="13" text-anchor="middle" fill="#4f6656">6</text>
-  <path d="M429 330v6" stroke="#819787"/><text x="429" y="352" font-size="13" text-anchor="middle" fill="#4f6656">8</text>
-  <path d="M515 330v6" stroke="#819787"/><text x="515" y="352" font-size="13" text-anchor="middle" fill="#4f6656">10</text>
-  <path d="M601 330v6" stroke="#819787"/><text x="601" y="352" font-size="13" text-anchor="middle" fill="#4f6656">12</text>
+  <rect x="85" y="236" width="43" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="106.5" y="258" font-size="13" text-anchor="middle">0</text>
+  <rect x="128" y="278" width="86" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="171.0" y="300" font-size="13" text-anchor="middle">0</text>
+  <rect x="128" y="236" width="43" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="149.5" y="258" font-size="13" text-anchor="middle">1</text>
+  <rect x="214" y="278" width="86" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="257.0" y="300" font-size="13" text-anchor="middle">1</text>
+  <rect x="171" y="236" width="43" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="192.5" y="258" font-size="13" text-anchor="middle">2</text>
+  <rect x="300" y="278" width="86" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="343.0" y="300" font-size="13" text-anchor="middle">2</text>
+  <rect x="214" y="236" width="43" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="235.5" y="258" font-size="13" text-anchor="middle">3</text>
+  <rect x="386" y="278" width="86" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="429.0" y="300" font-size="13" text-anchor="middle">3</text>
+  <path d="M85 330H601" stroke="#a7a7ae"/>
+  <path d="M85 330v6" stroke="#a7a7ae"/><text x="85" y="352" font-size="13" text-anchor="middle" fill="#5f5f65">0</text>
+  <path d="M171 330v6" stroke="#a7a7ae"/><text x="171" y="352" font-size="13" text-anchor="middle" fill="#5f5f65">2</text>
+  <path d="M257 330v6" stroke="#a7a7ae"/><text x="257" y="352" font-size="13" text-anchor="middle" fill="#5f5f65">4</text>
+  <path d="M343 330v6" stroke="#a7a7ae"/><text x="343" y="352" font-size="13" text-anchor="middle" fill="#5f5f65">6</text>
+  <path d="M429 330v6" stroke="#a7a7ae"/><text x="429" y="352" font-size="13" text-anchor="middle" fill="#5f5f65">8</text>
+  <path d="M515 330v6" stroke="#a7a7ae"/><text x="515" y="352" font-size="13" text-anchor="middle" fill="#5f5f65">10</text>
+  <path d="M601 330v6" stroke="#a7a7ae"/><text x="601" y="352" font-size="13" text-anchor="middle" fill="#5f5f65">12</text>
 </g>
 </svg>
