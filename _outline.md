@@ -35,7 +35,7 @@
 ::: {.outline}
 12. [Prefill、Decode 与 KV Cache](chapters/12.md)  
    <small>重复计算如何消失；extend 与 decode 两种前向；按层、头数、头维和精度计算每个 token 的 KV 字节数；启动时怎样决定 KV 池的容量</small>
-13. 调度主循环[待写]{.pending}  
+13. [调度主循环](chapters/13.md)  
    <small>event_loop_normal 逐段：收请求、组批、执行、处理结果；Req 与 ScheduleBatch 的生命周期；running_batch 的合并与过滤；完成、流式输出与资源回收；循环的不变量</small>
 14. KV 显存池与分配器[待写]{.pending}  
    <small>ReqToTokenPool 与 TokenToKVPool 的两级映射；TokenToKVPoolAllocator 与 PagedTokenToKVPoolAllocator 的空闲链表；page_size 的取舍；分配失败时的路径</small>
