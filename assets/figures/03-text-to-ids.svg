@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 350" width="440" height="350" role="img" aria-labelledby="t d">
-<title id="t">从客服回复的文字到输入编号</title><desc id="d">预计周五送达切成预计、周五和送达，得到三个编号 102042、110183 和 113737。</desc>
+<title id="t">从一段文字到输入编号</title><desc id="d">预计周五送达切成预计、周五和送达，得到三个编号 102042、110183 和 113737。</desc>
 <rect width="440" height="350" rx="16" fill="#f1f5ee"/>
 <g font-family="system-ui,sans-serif" fill="#23372a">
 <text x="24" y="42" font-size="26" font-weight="700">一串文字，三个编号</text>

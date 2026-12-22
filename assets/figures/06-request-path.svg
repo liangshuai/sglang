@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 620" width="460" height="620" role="img" aria-labelledby="t d">
+<title id="t">Chat Completions 请求：从应用 JSON 到推理引擎</title>
+<desc id="d">聊天应用发送带 messages 的 JSON。Python HTTP 路由接入；协议适配层校验并转换成 GenerateReqInput。引擎接收生成请求。生成结果经协议适配层重新包装后回到客户端。</desc>
+<defs>
+  <marker id="down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#365b46"/></marker>
+  <marker id="back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8a522b"/></marker>
+</defs>
+<rect width="460" height="620" rx="18" fill="#f1f5ee"/>
+<g font-family="system-ui, sans-serif" fill="#23372a">
+  <text x="26" y="39" font-size="25" font-weight="700">一条请求，四站往返</text>
+  <text x="26" y="68" font-size="17" fill="#3c5143">以「法国的首都是哪里？」为例</text>
+  <g stroke="#819787">
+    <rect x="24" y="92" width="344" height="82" rx="12" fill="#fffefa"/>
+    <rect x="24" y="213" width="344" height="82" rx="12" fill="#fffefa"/>
+    <rect x="24" y="334" width="344" height="104" rx="12" fill="#fffefa"/>
+    <rect x="24" y="477" width="344" height="82" rx="12" fill="#fffefa"/>
+  </g>
+  <g font-size="20" font-weight="700">
+    <text x="42" y="123">01　客户端</text><text x="42" y="244">02　Python HTTP 路由</text>
+    <text x="42" y="366">03　聊天协议适配层</text><text x="42" y="508">04　推理引擎链路</text>
+  </g>
+  <g font-size="17">
+    <text x="42" y="151">发送带角色的 messages</text>
+    <text x="42" y="272">POST /v1/chat/completions</text>
+    <text x="42" y="394">校验请求、处理聊天消息</text>
+    <text x="42" y="419">组装 GenerateReqInput</text>
+    <text x="42" y="536">接收生成请求、产生输出</text>
+  </g>
+  <g fill="none" stroke="#365b46" stroke-width="2.5" marker-end="url(#down)">
+    <path d="M193 175 V208"/><path d="M193 296 V329"/><path d="M193 439 V472"/>
+  </g>
+  <g fill="none" stroke="#8a522b" stroke-width="2.5" marker-end="url(#back)">
+    <path d="M368 514 H406 Q416 514 416 504 V399 Q416 386 405 386 H373"/>
+    <path d="M368 370 H415 Q426 370 426 359 V144 Q426 133 415 133 H373"/>
+  </g>
+  <text x="26" y="592" font-size="17" fill="#784522">橙线：生成结果 → 包成 JSON 或事件 → 客户端</text>
+</g>
+</svg>

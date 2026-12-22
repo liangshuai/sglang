@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="从传统软件开发出发，学懂大模型推理与 SGLang 源码。"><title>OpenAI 兼容接口与流式输出 · SGLang 源码解析</title><link rel="stylesheet" href="assets/book.css"></head><body><a class="skip" href="#main">跳到正文</a><header><div class="top"><a class="brand" href="index.html">SGLang 源码解析</a><a class="ref" href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1">源码基线 v1.0.0</a><a class="ref" href="https://github.com/liangshuai/sglang">书稿仓库</a></div></header><div class="layout"><aside><nav aria-label="已发布章节"><h2>连载目录</h2><a href="index.html">全书导览</a><ol class="chapters"><li><span class="num">01</span><div><a href="chapter-01.html">认识 SGLang：从大模型推理到第一个请求</a></div></li><li><span class="num">02</span><div><a href="chapter-02.html">一次只写一个 token</a></div></li><li><span class="num">03</span><div><a href="chapter-03.html">从字符串到 token ID</a></div></li><li><span class="num">04</span><div><a href="chapter-04.html">聊天模板：消息怎样变成一段输入</a></div></li><li><span class="num">05</span><div><a href="chapter-05.html">一条请求的完整旅程</a></div></li><li><span class="num">06</span><div><a href="chapter-06.html" aria-current="page">OpenAI 兼容接口与流式输出</a></div></li></ol></nav></aside><main id="main" tabindex="-1"><article><p class="eyebrow">第 6 章</p><h1>OpenAI 兼容接口与流式输出</h1>
+<p>前五章一直使用 SGLang 自己的 <code>/generate</code> 接口。实际的调用方大多不这样用。OpenAI 的 Chat Completions 接口已经成了事实上的标准格式，各种 SDK、Agent 框架和聊天前端都按它来发请求。SGLang 提供了同样格式的 <code>/v1/chat/completions</code>，现成的客户端只要把地址指向 SGLang 服务就能使用。</p>
+<p>这一章看两件事。一是兼容接口在第 5 章那条路径的前后各加了什么：请求进来时怎样翻译成 <code>GenerateReqInput</code>，结果出去时怎样包装成 OpenAI 的格式。二是流式输出：文字怎样一段一段地送到客户端，以及这个过程中有哪些边界需要小心处理。</p>
+<h2>一个兼容请求</h2>
+<p>沿用第 4 章的消息，一个要求流式返回的请求是这样的：</p>
+<pre><code class="language-json">{
+  &quot;model&quot;: &quot;Qwen/Qwen2.5-0.5B-Instruct&quot;,
+  &quot;messages&quot;: [
+    {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;用一句话回答。&quot;},
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;法国的首都是哪里？&quot;}
+  ],
+  &quot;max_tokens&quot;: 32,
+  &quot;stream&quot;: true
+}
+</code></pre>
+<p>和 <code>/generate</code> 相比，有三处不同。输入是带角色的 <code>messages</code>，而不是一段 <code>text</code>，第 4 章已经讲过它们怎样经过聊天模板变成编号。生成参数直接写在顶层，名字也换成了 OpenAI 的叫法，比如 <code>max_tokens</code>。<code>stream</code> 为真时，返回的不是一个 JSON，而是一串事件。</p>
+<p>需要说明的是，“兼容”指的是接口格式相同，同一个客户端可以对接 SGLang 服务。SGLang 不会把请求转发给 OpenAI，计算全部在本地的推理引擎里完成；各个参数的效果也取决于所部署的模型，不保证与其他服务的行为逐项一致。</p>
+<h2>协议适配层</h2>
+<p>路由函数很短（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L1873-L1882">http_server.py 第 1873–1882 行</a>）：</p>
+<pre><code class="language-python">@app.post(&quot;/v1/chat/completions&quot;, dependencies=[Depends(validate_json_request)])
+async def openai_v1_chat_completions(
+    request: ChatCompletionRequest, raw_request: Request
+):
+    &quot;&quot;&quot;OpenAI-compatible chat completion endpoint.&quot;&quot;&quot;
+    return model_json_response(
+        await raw_request.app.state.openai_serving_chat.handle_request(
+            request, raw_request
+        )
+    )
+</code></pre>
+<p>请求体被解析成 <code>ChatCompletionRequest</code>，它是按 OpenAI 接口定义的数据类；<code>raw_request</code> 是原始 HTTP 请求，和第 1 章 <code>/generate</code> 路由里的 <code>request</code> 作用相同，用来检测连接。真正的处理交给 <code>OpenAIServingChat</code> 对象，它的 <code>handle_request</code> 继承自基类 <code>OpenAIServingBase</code>（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/serving_base.py#L80-L120">serving_base.py 第 80–120 行</a>），去掉日志后的主干是：</p>
+<pre><code class="language-python">error_msg = self._validate_request(request)
+if error_msg:
+    return self.create_error_response(error_msg)
+
+loop = asyncio.get_running_loop()
+adapted_request, processed_request = await loop.run_in_executor(
+    None, self._convert_to_internal_request, request, raw_request
+)
+
+if hasattr(request, &quot;stream&quot;) and request.stream:
+    return await self._handle_streaming_request(
+        adapted_request, processed_request, raw_request
+    )
+else:
+    return await self._handle_non_streaming_request(
+        adapted_request, processed_request, raw_request
+    )
+</code></pre>
+<p>三步：校验，转换，按是否流式分流。中间那一步用了 <code>run_in_executor</code>，把转换工作放到线程池里执行。源码注释说明了原因：转换包括渲染聊天模板和对整段输入分词，输入很长时会占用不少 CPU 时间；第 1 章说过，主进程里所有请求共用一个事件循环，如果在事件循环上直接做这些事，其他请求都得等着。分词器的 Rust 实现在工作时会释放 Python 的全局解释器锁，放进线程池以后，它可以和事件循环真正并行。</p>
+<p><code>_convert_to_internal_request</code> 第 4 章已经读过一部分：渲染模板、分词，把编号装进 <code>GenerateReqInput</code> 的 <code>input_ids</code>。生成参数的翻译由 <code>ChatCompletionRequest.to_sampling_params</code> 完成（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/protocol.py#L1313-L1325">protocol.py 第 1313–1325 行</a>，节选）：</p>
+<pre><code class="language-python">sampling_params = {
+    &quot;temperature&quot;: get_param(&quot;temperature&quot;),
+    &quot;max_new_tokens&quot;: self.effective_max_tokens,
+    &quot;min_new_tokens&quot;: self.min_tokens,
+    &quot;stop&quot;: stop,
+    &quot;stop_token_ids&quot;: self.stop_token_ids,
+    &quot;top_p&quot;: get_param(&quot;top_p&quot;),
+    &quot;top_k&quot;: get_param(&quot;top_k&quot;),
+    # ……
+}
+</code></pre>
+<p>OpenAI 的 <code>max_tokens</code>（或者较新的 <code>max_completion_tokens</code>，两者都给时以后者为准）变成了 SGLang 的 <code>max_new_tokens</code>，也就是第 2 章停止条件里比较的那个上限。<code>temperature</code>、<code>top_p</code> 这几项通过 <code>get_param</code> 取值：请求里没有给出时，先看模型自带的生成配置文件 <code>generation_config.json</code>，再退回 SGLang 的默认值（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/protocol.py#L1298-L1304">第 1298–1304 行</a>）。所以同一个不带采样参数的请求，换一个模型，生成方式可能不同，因为不同模型的发布者给出的默认值不同。</p>
+<p>转换完成以后，<code>GenerateReqInput</code> 交给 <code>tokenizer_manager.generate_request</code>，此后的旅程和第 5 章完全一样。兼容接口没有自己的生成逻辑，它只是一层翻译。</p>
+<h2>流式响应怎样开始</h2>
+<p>流式请求进入 <code>_handle_streaming_request</code>（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/serving_chat.py#L2369-L2403">serving_chat.py 第 2369–2403 行</a>）：</p>
+<pre><code class="language-python">generator = self._generate_chat_stream(
+    adapted_request, request, raw_request, wire=wire_response
+)
+
+# Kick-start the generator to trigger validation before HTTP 200 is sent.
+try:
+    first_chunk = await generator.__anext__()
+except ValueError as e:
+    return self.create_error_response(str(e))
+
+async def prepend_first_chunk():
+    try:
+        yield first_chunk
+        async for chunk in generator:
+            yield chunk
+    finally:
+        await generator.aclose()
+
+return _ClosingStreamingResponse(
+    prepend_first_chunk(),
+    media_type=&quot;text/event-stream&quot;,
+    headers=wire_response.headers() or None,
+    background=self.tokenizer_manager.create_abort_task(adapted_request),
+)
+</code></pre>
+<p>这里有一个细节体现了对 HTTP 协议的照顾。流式响应一旦开始，状态码 200 和响应头就已经发出去了，之后再发现错误，只能把错误信息放进事件流里，客户端拿到的仍然是一个“成功”的响应。而像输入超长这样的错误，要等请求进入 TokenizerManager 分词之后才会发现。所以代码先手动从生成器里取出第一个事件，这一步会驱动请求走完分词和校验；如果抛出 <code>ValueError</code>，此时响应还没开始，可以正常返回 400。取到第一个事件之后，再用 <code>prepend_first_chunk</code> 把它和后续事件接成一个完整的流交给 <code>StreamingResponse</code>。</p>
+<p>最后一行的 <code>create_abort_task</code> 第 5 章已经读过：响应结束后检查请求是否还在进行，还在就说明客户端提前断开了，于是中止它。</p>
+<h2>SSE：事件怎样分隔</h2>
+<p><code>text/event-stream</code> 是 SSE（Server-Sent Events）的媒体类型。SSE 是一种在 HTTP 响应体里连续发送事件的文本格式：每个事件以 <code>data: </code> 开头，以一个空行结束。上面那个请求返回的事件流，去掉 <code>id</code>、<code>created</code> 等字段后，形状如下：</p>
+<pre><code class="language-text">data: {&quot;choices&quot;:[{&quot;index&quot;:0,&quot;delta&quot;:{&quot;role&quot;:&quot;assistant&quot;,&quot;content&quot;:&quot;&quot;}}]}
+
+data: {&quot;choices&quot;:[{&quot;index&quot;:0,&quot;delta&quot;:{&quot;content&quot;:&quot;法国的首都是&quot;}}]}
+
+data: {&quot;choices&quot;:[{&quot;index&quot;:0,&quot;delta&quot;:{&quot;content&quot;:&quot;巴黎。&quot;}}]}
+
+data: {&quot;choices&quot;:[{&quot;index&quot;:0,&quot;delta&quot;:{},&quot;finish_reason&quot;:&quot;stop&quot;}]}
+
+data: [DONE]
+
+</code></pre>
+<p>第一个事件只说明角色，内容为空。这是 <code>_generate_chat_stream</code> 在每个回答的第一次输出时专门插入的（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/serving_chat.py#L2596-L2614">第 2596–2614 行</a>）。中间的事件携带文字增量 <code>delta.content</code>，客户端把它们依次拼接起来，就是完整的回答。倒数第二个事件给出结束原因，最后的 <code>data: [DONE]</code> 表示事件流到此为止（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/serving_chat.py#L2825">第 2825 行</a>）。</p>
+<p>增量是怎样算出来的？默认配置下，TokenizerManager 交给兼容层的 <code>text</code> 是到目前为止的全部文字，兼容层记住上次发到了哪里，只发新增的部分（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/serving_chat.py#L849-L854">第 849–854 行</a>）：</p>
+<pre><code class="language-python">offset = stream_offsets.get(index, 0)
+if get_serving().incremental_streaming_output:
+    delta = content[&quot;text&quot;]
+else:
+    delta = content[&quot;text&quot;][offset:]
+    stream_offsets[index] = len(content[&quot;text&quot;])
+</code></pre>
+<p><code>index</code> 区分同一个请求里的多个回答（OpenAI 接口允许用参数 <code>n</code> 一次要多个回答），<code>stream_offsets</code> 为每个回答记录已发送的长度。开启 <code>incremental_streaming_output</code> 时，上游直接给出增量，这里就不必再切。</p>
+<p><img src="assets/figures/06-request-path.svg" alt="请求从客户端经 Python 路由和聊天协议适配层进入引擎；生成结果经适配层包装后返回客户端" title="图 6.1 · 兼容接口在引擎前后加的一层">
+<em>图 6.1　绿线是请求，橙线是返回。协议适配层只做翻译，引擎内部的路径与第 5 章相同。</em></p>
+<h2>反分词为什么要“增量”</h2>
+<p>上面的事件里，文字是按“法国的首都是”“巴黎。”这样的片段到达的。这些片段从哪里来？第 1 章说过，调度器每一轮把新编号发给反分词进程，由它还原成文字。最直接的做法是每来一个编号就单独解码一次，把结果追加到已有文字后面。第 3 章已经指出这样做行不通：在字节级 BPE 中，一个 token 可能只覆盖一个汉字的一部分字节，单独解码得到的是无法显示的半个字符。还有一个不那么明显的问题：有些分词器解码一个 token 时，结果取决于它前面是什么，例如是否在词首加空格，单独解码和放在上下文中解码，得到的文字可能不同。</p>
+<p>DetokenizeState 用两个偏移量解决这两个问题（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/incremental_detokenize.py#L125-L135">incremental_detokenize.py 第 125–135 行</a>）。<code>decode_ids</code> 保存这个请求到目前为止的编号，<code>read_offset</code> 之前的部分已经转换成文字并发了出去，<code>surr_offset</code> 到 <code>read_offset</code> 之间的一小段则留作上下文。每来一批新编号，反分词进程把两段分别解码（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/detokenizer_manager.py#L330-L333">detokenizer_manager.py 第 330–333 行</a>）：<code>surr_ids</code> 是上下文那一段，<code>read_ids</code> 是从上下文起点一直到最新编号。然后在 <code>step</code> 方法里比较两次解码的结果（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/incremental_detokenize.py#L207-L246">incremental_detokenize.py 第 207–246 行</a>，只保留生成过程中的分支）：</p>
+<pre><code class="language-python">new_text = read_text[len(surr_text) :]
+if finished_reason is None:
+    pending = self.sent_offset - self.decoded_text_len
+    if new_text and not new_text.endswith(&quot;�&quot;):
+        self.append_decoded_text(new_text)
+        self.surr_offset = self.read_offset
+        self.read_offset = len(self.decode_ids)
+        self.sent_offset = self.decoded_text_len
+        return new_text[pending:] if pending else new_text
+    else:
+        printable = find_printable_text(new_text)
+        self.sent_offset = self.decoded_text_len + len(printable)
+        return printable[pending:] if pending else printable
+</code></pre>
+<p><code>read_text</code> 和 <code>surr_text</code> 都从同一个起点开始解码，所以 <code>read_text</code> 去掉 <code>surr_text</code> 那么长的前缀，剩下的就是新编号带来的文字，而且这段文字是在有上下文的情况下解码出来的。</p>
+<p>接下来看它末尾是不是 <code>�</code>。这个字符是 Unicode 的替换字符，解码器遇到不完整的 UTF-8 字节序列时就输出它。如果末尾没有 <code>�</code>，说明新文字是完整的，于是把它记入已解码文本，两个偏移量一起前移：旧的 <code>read_offset</code> 成为新的上下文起点，最新位置成为新的 <code>read_offset</code>。如果末尾是 <code>�</code>，说明最后一个汉字的字节还没到齐，这时偏移量保持不动，下一批编号到来时会从同一个起点重新解码；当前只发出 <code>find_printable_text</code> 判断为可以安全显示的前缀（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/incremental_detokenize.py#L52-L75">第 52–75 行</a>）。<code>sent_offset</code> 和 <code>pending</code> 记录这部分“已经发出但还没正式记入”的文字，保证下一次不会重复发送。</p>
+<p>请求结束时走另一个分支：把全部文字一次性拼好，按需要去掉命中的停止字符串，发出剩余的部分。</p>
+<p>这套机制的结果是，调度器每一轮产出一个 token，客户端却不一定每一轮都收到文字。字节没到齐时，反分词进程会暂时扣下最后几个字节；英文文本里，<code>find_printable_text</code> 还会等到一个单词完整之后才放行。</p>
+<h2>三种边界</h2>
+<p>把整条链路连起来看，同一段输出上存在三种互不对应的边界。</p>
+<p>第一种是 token 的边界，由分词器决定，模型每一轮产生一个。第二种是 SSE 事件的边界，由服务端决定：一个事件可能只携带角色或结束原因而没有文字，也可能一次携带好几个 token 的文字，因为反分词进程可能扣下过一部分，TokenizerManager 也可能在一次唤醒时取到多轮的输出。第三种是客户端每次从网络读到的字节段，由 TCP 和 HTTP 客户端的缓冲决定，它可能把一个事件切成两半，甚至把一个汉字的三个字节分在两次读取里。</p>
+<p><img src="assets/figures/06-stream-boundaries.svg" alt="同一段输出的三种边界：模型 token、SSE 事件和网络字节段；汉字巴的三个 UTF-8 字节可能分两次读到" title="图 6.2 · 流式输出的三种边界">
+<em>图 6.2　中层沿用上面的事件示例，省略了最后的 <code>[DONE]</code>；上层的编号只是示意，不对应真实的分词结果。</em></p>
+<p>这三种边界不能互相换算。统计生成了多少 token，要看响应里的 <code>usage</code> 字段（流式请求需要在 <code>stream_options</code> 里打开 <code>include_usage</code>），而不是数事件；判断请求是否正常结束，要看是否收到了带 <code>finish_reason</code> 的事件和 <code>[DONE]</code>，而不是“收到过文字”。客户端读取事件流时，也要先把字节缓冲起来、做增量的 UTF-8 解码，凑齐一个以空行结尾的完整事件，才能解析其中的 JSON。</p>
+<p>本书仓库里的 <a href="https://github.com/liangshuai/sglang/blob/main/examples/06_stream.py"><code>examples/06_stream.py</code></a> 用一段固定的事件流演示了最后这一点。它不连接 SGLang，只在内存里把上面那段事件流按 1 字节、2 字节直到整段的各种长度切开，逐段交给一个最小的解析器，检查每种切法都能还原出同一句话，并且在缺少 <code>[DONE]</code> 时报错：</p>
+<pre><code class="language-sh">python3 examples/06_stream.py --self-test
+python3 examples/06_stream.py
+</code></pre>
+<p>第一条命令运行自检，第二条打印事件流的原文。</p>
+<h2>非流式响应</h2>
+<p>非流式请求走 <code>_handle_non_streaming_request</code>（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/serving_chat.py#L2827-L2844">第 2827–2844 行</a>）。它等待 <code>generate_request</code> 返回最终结果，和第 1 章 <code>/generate</code> 的非流式分支一样只取一次，然后把 <code>text</code>、结束原因和长度统计组装成一个完整的 <code>ChatCompletionResponse</code>。回答放在 <code>choices[0].message.content</code> 里，token 数放在 <code>usage</code> 里，正是 OpenAI 客户端期望的格式。</p>
+<p>到这里，本书第一部分的路径已经走完。从 HTTP 请求进入，经过模板、分词、进程间消息、调度、反分词，再以 JSON 或事件流的形式回到客户端，每一段代码都读过了。只有一处始终被当作黑盒：调度器循环里的 <code>run_batch</code>。第 2 章只说它“算出一排分数”，没有说这排分数是怎么算出来的。第二部分打开这个黑盒，从最基本的数据结构讲起：向量、张量和矩阵乘法。</p>
+</article><nav class="pager" aria-label="章节翻页"><a href="chapter-05.html">← 上一章</a><span>下一章：向量、张量与矩阵乘法（待写）</span></nav><footer>非官方读码笔记 · 源码固定到 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1">168f85b</a></footer></main></div></body></html>
