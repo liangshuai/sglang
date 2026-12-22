@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" width="640" height="470" role="img" aria-labelledby="t d">
+<title id="t">全部重算与使用 KV Cache</title>
+<desc id="d">左侧全部重算：四轮分别送入 4、5、6、7 行，共 22 行。右侧使用 KV Cache：第一轮预填充送入 4 行，之后三轮解码各送入 1 行，共 7 行，灰色格子表示从 KV Cache 读取、不再计算的 token。最后选出的 token 不再送入模型。</desc>
+<rect width="640" height="470" rx="18" fill="#f1f5ee"/>
+<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#23372a">
+  <text x="25" y="43" font-size="24" font-weight="700">每一轮送进模型的 token</text>
+  <text x="25" y="66" font-size="13" fill="#4f6656">prompt 是 p1–p4，依次生成 t1–t4；每格是一个 token</text>
+  <g fill="#fffefa" stroke="#819787"><rect x="25" y="84" width="285" height="320" rx="10"/><rect x="330" y="84" width="285" height="320" rx="10"/></g>
+  <g font-size="15" font-weight="700"><text x="41" y="110">全部重算</text><text x="346" y="110">使用 KV Cache</text></g>
+  <g id="labels" font-size="13" fill="#4f6656">
+    <text x="41" y="138">第 1 轮，选出 t1</text><text x="41" y="202">第 2 轮，选出 t2</text><text x="41" y="266">第 3 轮，选出 t3</text><text x="41" y="330">第 4 轮，选出 t4</text>
+    <text x="346" y="138">预填充，选出 t1</text><text x="346" y="202">解码，选出 t2</text><text x="346" y="266">解码，选出 t3</text><text x="346" y="330">解码，选出 t4</text>
+  </g>
+  <g stroke="#819787" fill="#bcd6c3">
+    <path d="M41 146h36v28h-36zM77 146h36v28h-36zM113 146h36v28h-36zM149 146h36v28h-36z"/>
+    <path d="M41 210h36v28h-36zM77 210h36v28h-36zM113 210h36v28h-36zM149 210h36v28h-36zM185 210h36v28h-36z"/>
+    <path d="M41 274h36v28h-36zM77 274h36v28h-36zM113 274h36v28h-36zM149 274h36v28h-36zM185 274h36v28h-36zM221 274h36v28h-36z"/>
+    <path d="M41 338h36v28h-36zM77 338h36v28h-36zM113 338h36v28h-36zM149 338h36v28h-36zM185 338h36v28h-36zM221 338h36v28h-36zM257 338h36v28h-36z"/>
+    <path d="M346 146h36v28h-36zM382 146h36v28h-36zM418 146h36v28h-36zM454 146h36v28h-36z"/>
+    <path d="M490 210h36v28h-36z"/><path d="M526 274h36v28h-36z"/><path d="M562 338h36v28h-36z"/>
+  </g>
+  <g stroke="#a9b5ab" stroke-dasharray="3 3" fill="#eceee9">
+    <path d="M346 210h36v28h-36zM382 210h36v28h-36zM418 210h36v28h-36zM454 210h36v28h-36z"/>
+    <path d="M346 274h36v28h-36zM382 274h36v28h-36zM418 274h36v28h-36zM454 274h36v28h-36zM490 274h36v28h-36z"/>
+    <path d="M346 338h36v28h-36zM382 338h36v28h-36zM418 338h36v28h-36zM454 338h36v28h-36zM490 338h36v28h-36zM526 338h36v28h-36z"/>
+  </g>
+  <g font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">
+    <text x="59" y="165">p1</text>
+    <text x="95" y="165">p2</text>
+    <text x="131" y="165">p3</text>
+    <text x="167" y="165">p4</text>
+    <text x="364" y="165">p1</text>
+    <text x="400" y="165">p2</text>
+    <text x="436" y="165">p3</text>
+    <text x="472" y="165">p4</text>
+    <text x="59" y="229">p1</text>
+    <text x="95" y="229">p2</text>
+    <text x="131" y="229">p3</text>
+    <text x="167" y="229">p4</text>
+    <text x="203" y="229">t1</text>
+    <text x="364" y="229" fill="#8d978f">p1</text>
+    <text x="400" y="229" fill="#8d978f">p2</text>
+    <text x="436" y="229" fill="#8d978f">p3</text>
+    <text x="472" y="229" fill="#8d978f">p4</text>
+    <text x="508" y="229">t1</text>
+    <text x="59" y="293">p1</text>
+    <text x="95" y="293">p2</text>
+    <text x="131" y="293">p3</text>
+    <text x="167" y="293">p4</text>
+    <text x="203" y="293">t1</text>
+    <text x="239" y="293">t2</text>
+    <text x="364" y="293" fill="#8d978f">p1</text>
+    <text x="400" y="293" fill="#8d978f">p2</text>
+    <text x="436" y="293" fill="#8d978f">p3</text>
+    <text x="472" y="293" fill="#8d978f">p4</text>
+    <text x="508" y="293" fill="#8d978f">t1</text>
+    <text x="544" y="293">t2</text>
+    <text x="59" y="357">p1</text>
+    <text x="95" y="357">p2</text>
+    <text x="131" y="357">p3</text>
+    <text x="167" y="357">p4</text>
+    <text x="203" y="357">t1</text>
+    <text x="239" y="357">t2</text>
+    <text x="275" y="357">t3</text>
+    <text x="364" y="357" fill="#8d978f">p1</text>
+    <text x="400" y="357" fill="#8d978f">p2</text>
+    <text x="436" y="357" fill="#8d978f">p3</text>
+    <text x="472" y="357" fill="#8d978f">p4</text>
+    <text x="508" y="357" fill="#8d978f">t1</text>
+    <text x="544" y="357" fill="#8d978f">t2</text>
+    <text x="580" y="357">t3</text>
+  </g>
+  <g font-size="14" font-weight="700"><text x="41" y="391">共 4 + 5 + 6 + 7 = 22 行</text><text x="346" y="391">共 4 + 1 + 1 + 1 = 7 行</text></g>
+  <g><rect x="25" y="418" width="20" height="16" fill="#bcd6c3" stroke="#819787"/><rect x="170" y="418" width="20" height="16" fill="#eceee9" stroke="#a9b5ab" stroke-dasharray="3 3"/></g>
+  <g font-size="13"><text x="53" y="431">送进模型计算</text><text x="198" y="431">不再计算，只读取它留在全注意力层的 K、V</text></g>
+  <text x="25" y="456" font-size="13" fill="#8a522b">最后选出的 t4 不再送进模型，所以写入 KV 的是 4 + 4 − 1 = 7 个 token。</text>
+</g>
+</svg>
