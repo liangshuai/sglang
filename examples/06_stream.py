@@ -42,6 +42,10 @@ def self_test():
     for step in range(1, len(WIRE) + 1):
         result = read_fixture(WIRE[i:i + step] for i in range(0, len(WIRE), step))
         assert result == (ANSWER, "stop"), (step, result)
+    # Figure 6's exact two-piece split crosses the UTF-8 bytes for 巴.
+    assert len(WIRE) == 206
+    assert WIRE[115:118] == "巴".encode("utf-8")
+    assert read_fixture([WIRE[:117], WIRE[117:]]) == (ANSWER, "stop")
     try:
         read_fixture([WIRE.removesuffix(b"data: [DONE]\n\n")])
     except ValueError:
