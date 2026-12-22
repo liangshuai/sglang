@@ -47,6 +47,7 @@ book:
     - part: "GPU 执行"
       chapters:
         - chapters/21.md
+        - chapters/22.md
 
 crossref:
   fig-prefix: 图
