@@ -46,10 +46,10 @@ fs.cpSync('assets/figures', path.join(out, 'assets', 'figures'), {recursive: tru
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 fs.writeFileSync(path.join(out, 'book-state.json'),
   JSON.stringify({sourceCommit: book.commit, chapters: done.map(ch => ch.id)}, null, 2) + '\n');
-const partNames = ['从外面看一条请求', '模型如何计算', '引擎：让许多请求共享一块 GPU', '生成之上', '走向生产'];
-const slices = [chapters.slice(0, 6), chapters.slice(6, 10), chapters.slice(10, 17), chapters.slice(17, 19), chapters.slice(19)];
+const partNames = ['从外面看一条请求', '模型怎样在 SGLang 里执行', '调度与显存', 'GPU 执行', '控制输出与加速生成', '扩展能力', '分布式与生产'];
+const slices = [chapters.slice(0, 6), chapters.slice(6, 11), chapters.slice(11, 20), chapters.slice(20, 22), chapters.slice(22, 27), chapters.slice(27, 31), chapters.slice(31)];
 const home = '<section class="hero"><p class="eyebrow">给传统开发者的推理入门</p><h1>' +
-  escape(book.title) + '</h1><p>从启动一个 SGLang 服务、发出一个请求开始，沿着这条请求的路径读懂推理引擎：请求入口、生成循环、模型计算、调度与显存管理，直到分布式部署。不需要机器学习背景。</p>' +
+  escape(book.title) + '</h1><p>从启动一个 SGLang 服务、发出一个请求开始，沿着这条请求的路径读懂推理引擎：请求入口、模型执行、调度与显存、GPU 执行优化、约束解码与推测解码、量化与 LoRA、多模态，直到多卡并行、PD 分离与路由。不需要机器学习背景。</p>' +
   (done.length ? '<a class="cta" href="' + slug(done[0].id) + '">阅读第 1 章</a>' : '') +
   '<span class="progress">已发布 ' + done.length + ' / ' + chapters.length + ' 章</span></section>' +
   '<section class="toc"><h2>全书目录</h2>' + slices.map((items, i) =>
