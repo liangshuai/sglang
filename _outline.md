@@ -26,7 +26,7 @@
    <small>DefaultModelLoader 怎样被选中；先在 GPU 上建空模型，再找 safetensors 文件、逐个读出张量；模型类的 load_weights 改写名字，合并投影的 weight_loader 按 shard_id 写进对应行段；加载后的处理与其他加载格式</small>
 10. [ModelRunner 与 ForwardBatch](chapters/10.md)  
    <small>调度侧的 ScheduleBatch 怎样变成执行侧的 ForwardBatch：编号、位置与槽位首尾相接；预填充与解码两轮的字段；ForwardMode；ModelRunner 怎样选执行器，EagerRunner 怎样调用模型；LogitsProcessor 只取需要的行；新编号怎样回到请求</small>
-11. 采样、惩罚与 logprob[待写]{.pending}  
+11. [采样、惩罚与 logprob](chapters/11.md)  
    <small>温度、top-k、top-p、min-p 的数学与实现；SamplingBatchInfo 怎样把一批请求的参数变成张量；penaltylib 的频率、存在、重复惩罚与 min_new_tokens；自定义 logits 处理器、停止正则与 logprob 的返回</small>
 :::
 
