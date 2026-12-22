@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 700" width="460" height="700" role="img" aria-labelledby="t d">
+<title id="t">一条请求的完整旅程</title>
+<desc id="d">按时间顺序排列的八个阶段：分配请求编号并登记状态，分词与校验，经 ZMQ 发送，调度器无阻塞地收取，按消息类型分派并建成 Req，进入等待队列，逐轮计算并回传，结束后唤醒等待者并删除状态。左侧标出每个阶段所在的进程。</desc>
+<rect width="460" height="700" rx="18" fill="#f1f5ee"/>
+<g font-family="system-ui,sans-serif" fill="#23372a">
+  <text x="25" y="43" font-size="24" font-weight="700">一条请求的完整旅程</text>
+  <g fill="none" stroke="#365b46" stroke-width="2.6"><path d="M104 76V664"/></g>
+  <g font-size="13" fill="#4f6656">
+    <text x="25" y="100">主进程</text>
+    <text x="25" y="356">调度器</text>
+    <text x="25" y="612">主进程</text>
+  </g>
+  <g fill="#fffefa" stroke="#819787">
+    <rect x="124" y="74" width="311" height="58" rx="10"/>
+    <rect x="124" y="144" width="311" height="58" rx="10"/>
+    <rect x="124" y="214" width="311" height="58" rx="10"/>
+    <rect x="124" y="300" width="311" height="58" rx="10"/>
+    <rect x="124" y="370" width="311" height="58" rx="10"/>
+    <rect x="124" y="440" width="311" height="58" rx="10"/>
+    <rect x="124" y="510" width="311" height="58" rx="10"/>
+    <rect x="124" y="596" width="311" height="58" rx="10"/>
+  </g>
+  <g fill="#365b46"><circle cx="104" cy="103" r="7"/><circle cx="104" cy="173" r="7"/><circle cx="104" cy="243" r="7"/><circle cx="104" cy="329" r="7"/><circle cx="104" cy="399" r="7"/><circle cx="104" cy="469" r="7"/><circle cx="104" cy="539" r="7"/><circle cx="104" cy="625" r="7"/></g>
+  <g font-size="16" font-weight="700">
+    <text x="138" y="98">1 分配 rid，登记 ReqState</text>
+    <text x="138" y="168">2 分词，按 token 校验长度</text>
+    <text x="138" y="238">3 经 ZMQ 发出请求对象</text>
+    <text x="138" y="324">4 无阻塞地收下新消息</text>
+    <text x="138" y="394">5 按类型分派，建成 Req</text>
+    <text x="138" y="464">6 再次校验，进入等待队列</text>
+    <text x="138" y="534">7 逐轮计算，新编号回传</text>
+    <text x="138" y="620">8 唤醒等待者，删除状态</text>
+  </g>
+  <g font-size="13" fill="#4f6656">
+    <text x="138" y="120">uuid4；重复的 rid 直接拒绝</text>
+    <text x="138" y="190">context_len 与 max_new_tokens</text>
+    <text x="138" y="260">默认用 pickle 序列化</text>
+    <text x="138" y="346">ingest_requests，一轮可收多条</text>
+    <text x="138" y="416">TypeBasedDispatcher</text>
+    <text x="138" y="486">max_req_input_len；不合格者标记中止</text>
+    <text x="138" y="556">经反分词进程回到主进程</text>
+    <text x="138" y="642">非流式请求只在这时交给 HTTP 层</text>
+  </g>
+  <text x="25" y="688" font-size="13" fill="#8a522b">任一阶段都可能被中止：客户端断开时发出 AbortReq。</text>
+</g>
+</svg>

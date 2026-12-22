@@ -8,9 +8,9 @@
 <rect x="24" y="67" width="340" height="70" rx="10"/><rect x="24" y="168" width="340" height="70" rx="10"/><rect x="24" y="269" width="340" height="70" rx="10"/><rect x="24" y="370" width="340" height="70" rx="10"/>
 </g>
 <g font-size="20" font-weight="700"><text x="41" y="96">已有内容</text><text x="41" y="197">模型：给候选打分</text><text x="41" y="298">采样器：选一个编号</text><text x="41" y="399">追加到已有内容</text></g>
-<g font-size="17"><text x="41" y="122">输入里已经有「修复」</text><text x="41" y="223">输出是一排分数，不是文字</text><text x="41" y="324">例如选到了「登录」对应的编号</text><text x="41" y="425">下一轮按「修复登录」往下算</text></g>
+<g font-size="17"><text x="41" y="122">输入是「法国的首都是」</text><text x="41" y="223">输出是一排分数，不是文字</text><text x="41" y="324">例如选到了「巴黎」对应的编号</text><text x="41" y="425">下一轮按「…首都是巴黎」往下算</text></g>
 <g stroke="#275946" stroke-width="2.5" fill="none" marker-end="url(#a)"><path d="M86 138v26"/><path d="M86 239v26"/><path d="M86 340v26"/><path d="M367 404h35V102h-34"/></g>
-<text x="24" y="482" font-size="17">换成「注册」，下一轮输入就变了。</text>
+<text x="24" y="482" font-size="17">换成「里昂」，下一轮输入就变了。</text>
 <text x="24" y="507" font-size="16" fill="#526052">图中用文字示意，不代表真实的词表切分。</text>
 </g>
 </svg>
