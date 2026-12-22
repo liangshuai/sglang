@@ -1,91 +1,91 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 500" font-family="system-ui,'Noto Sans CJK SC',sans-serif">
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#365b46"/></marker></defs>
-<rect width="640" height="500" rx="18" fill="#f1f5ee"/>
-<text x="28" y="43" font-size="24" fill="#23372a" text-anchor="start" font-weight="700">语法换算成 token 级的状态</text>
-<text x="28" y="66" font-size="13" fill="#4f6656" text-anchor="start" font-weight="400">正则 (巴黎|里昂)。 与 11 项的演示词表</text>
-<rect x="28" y="170" width="96" height="56" rx="8" fill="#bcd6c3" stroke="#819787"/>
-<text x="76.0" y="193.0" font-size="13.5" fill="#23372a" text-anchor="middle" font-weight="600">状态 0</text>
-<text x="76.0" y="213.0" font-size="12.5" fill="#4f6656" text-anchor="middle" font-weight="400">什么都没写</text>
-<rect x="196" y="250" width="96" height="56" rx="8" fill="#fffefa" stroke="#819787"/>
-<text x="244.0" y="273.0" font-size="13.5" fill="#23372a" text-anchor="middle" font-weight="600">状态 1</text>
-<text x="244.0" y="293.0" font-size="12.5" fill="#4f6656" text-anchor="middle" font-weight="400">写了“巴”</text>
-<rect x="320" y="170" width="96" height="56" rx="8" fill="#fffefa" stroke="#819787"/>
-<text x="368.0" y="193.0" font-size="13.5" fill="#23372a" text-anchor="middle" font-weight="600">状态 2</text>
-<text x="368.0" y="213.0" font-size="12.5" fill="#4f6656" text-anchor="middle" font-weight="400">写完城市名</text>
-<rect x="488" y="170" width="124" height="56" rx="8" fill="#fffefa" stroke="#819787"/>
-<text x="550.0" y="193.0" font-size="13.5" fill="#23372a" text-anchor="middle" font-weight="600">状态 3</text>
-<text x="550.0" y="213.0" font-size="12.5" fill="#4f6656" text-anchor="middle" font-weight="400">写完句号</text>
-<path d="M124 192L318 192" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<text x="221" y="184" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">巴黎、里昂</text>
-<path d="M100 226 C 110 278 150 278 194 278" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<text x="112" y="290" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">巴</text>
-<path d="M292 278 C 340 278 362 262 366 228" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<text x="362" y="280" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">黎</text>
-<path d="M416 198L486 198" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<text x="450" y="190" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">。</text>
-<path d="M76 170 C 100 90 510 90 546 168" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<text x="311" y="103" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">巴黎。</text>
-<path d="M550 226L550 258" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<rect x="488" y="260" width="124" height="30" rx="8" fill="#dfe5dc" stroke="#819787"/>
-<text x="550.0" y="280.0" font-size="13.5" fill="#23372a" text-anchor="middle" font-weight="600">终止</text>
-<text x="560" y="247" font-size="13" fill="#23372a" text-anchor="start" font-weight="400">&lt;结束&gt;</text>
-<text x="28" y="346" font-size="15" fill="#23372a" text-anchor="start" font-weight="600">状态 0 的掩码盖到分数上</text>
-<text x="98" y="372" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">&lt;结束&gt;</text>
-<rect x="74" y="380" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="98" y="398" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<rect x="74" y="414" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="98" y="432" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<text x="147" y="372" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">法国</text>
-<rect x="123" y="380" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="147" y="398" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<rect x="123" y="414" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="147" y="432" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<text x="196" y="372" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">的</text>
-<rect x="172" y="380" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="196" y="398" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<rect x="172" y="414" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="196" y="432" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<text x="245" y="372" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">首都</text>
-<rect x="221" y="380" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="245" y="398" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<rect x="221" y="414" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="245" y="432" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<text x="294" y="372" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">是</text>
-<rect x="270" y="380" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="294" y="398" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<rect x="270" y="414" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="294" y="432" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<text x="343" y="372" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">巴黎</text>
-<rect x="319" y="380" width="49" height="26" rx="0" fill="#bcd6c3" stroke="#819787"/>
-<text x="343" y="398" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">1</text>
-<rect x="319" y="414" width="49" height="26" rx="0" fill="#f0d9b8" stroke="#819787"/>
-<text x="343" y="432" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">0.5272</text>
-<text x="392" y="372" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">。</text>
-<rect x="368" y="380" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="392" y="398" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<rect x="368" y="414" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="392" y="432" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<text x="441" y="372" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">里昂</text>
-<rect x="417" y="380" width="49" height="26" rx="0" fill="#bcd6c3" stroke="#819787"/>
-<text x="441" y="398" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">1</text>
-<rect x="417" y="414" width="49" height="26" rx="0" fill="#f0d9b8" stroke="#819787"/>
-<text x="441" y="432" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">0.3906</text>
-<text x="490" y="372" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">巴</text>
-<rect x="466" y="380" width="49" height="26" rx="0" fill="#bcd6c3" stroke="#819787"/>
-<text x="490" y="398" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">1</text>
-<rect x="466" y="414" width="49" height="26" rx="0" fill="#f0d9b8" stroke="#819787"/>
-<text x="490" y="432" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">0.0238</text>
-<text x="539" y="372" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">黎</text>
-<rect x="515" y="380" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="539" y="398" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<rect x="515" y="414" width="49" height="26" rx="0" fill="#dfe5dc" stroke="#819787"/>
-<text x="539" y="432" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">0</text>
-<text x="588" y="372" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">巴黎。</text>
-<rect x="564" y="380" width="49" height="26" rx="0" fill="#bcd6c3" stroke="#819787"/>
-<text x="588" y="398" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">1</text>
-<rect x="564" y="414" width="49" height="26" rx="0" fill="#f0d9b8" stroke="#819787"/>
-<text x="588" y="432" font-size="12" fill="#23372a" text-anchor="middle" font-weight="400">0.0584</text>
-<text x="28" y="398" font-size="13" fill="#23372a" text-anchor="start" font-weight="400">掩码</text>
-<text x="28" y="432" font-size="13" fill="#23372a" text-anchor="start" font-weight="400">概率</text>
-<text x="28" y="468" font-size="12.5" fill="#8a522b" text-anchor="start" font-weight="400">掩码为 0 的位置，分数写成负无穷，概率就是 0。正文把掩码写成二进制，编号 0 在最右边。</text>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker></defs>
+<rect width="640" height="500" fill="#f6f7f8"/>
+<text x="28" y="43" font-size="24" fill="#1d1d1f" text-anchor="start" font-weight="700">语法换算成 token 级的状态</text>
+<text x="28" y="66" font-size="13" fill="#5f5f65" text-anchor="start" font-weight="400">正则 (巴黎|里昂)。 与 11 项的演示词表</text>
+<rect x="28" y="170" width="96" height="56" rx="8" fill="#cbe5d8" stroke="#a7a7ae"/>
+<text x="76.0" y="193.0" font-size="13.5" fill="#1d1d1f" text-anchor="middle" font-weight="600">状态 0</text>
+<text x="76.0" y="213.0" font-size="12.5" fill="#5f5f65" text-anchor="middle" font-weight="400">什么都没写</text>
+<rect x="196" y="250" width="96" height="56" rx="8" fill="#ffffff" stroke="#a7a7ae"/>
+<text x="244.0" y="273.0" font-size="13.5" fill="#1d1d1f" text-anchor="middle" font-weight="600">状态 1</text>
+<text x="244.0" y="293.0" font-size="12.5" fill="#5f5f65" text-anchor="middle" font-weight="400">写了“巴”</text>
+<rect x="320" y="170" width="96" height="56" rx="8" fill="#ffffff" stroke="#a7a7ae"/>
+<text x="368.0" y="193.0" font-size="13.5" fill="#1d1d1f" text-anchor="middle" font-weight="600">状态 2</text>
+<text x="368.0" y="213.0" font-size="12.5" fill="#5f5f65" text-anchor="middle" font-weight="400">写完城市名</text>
+<rect x="488" y="170" width="124" height="56" rx="8" fill="#ffffff" stroke="#a7a7ae"/>
+<text x="550.0" y="193.0" font-size="13.5" fill="#1d1d1f" text-anchor="middle" font-weight="600">状态 3</text>
+<text x="550.0" y="213.0" font-size="12.5" fill="#5f5f65" text-anchor="middle" font-weight="400">写完句号</text>
+<path d="M124 192L318 192" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="221" y="184" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">巴黎、里昂</text>
+<path d="M100 226 C 110 278 150 278 194 278" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="112" y="290" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">巴</text>
+<path d="M292 278 C 340 278 362 262 366 228" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="362" y="280" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">黎</text>
+<path d="M416 198L486 198" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="450" y="190" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">。</text>
+<path d="M76 170 C 100 90 510 90 546 168" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="311" y="103" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">巴黎。</text>
+<path d="M550 226L550 258" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="488" y="260" width="124" height="30" rx="8" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="550.0" y="280.0" font-size="13.5" fill="#1d1d1f" text-anchor="middle" font-weight="600">终止</text>
+<text x="560" y="247" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">&lt;结束&gt;</text>
+<text x="28" y="346" font-size="15" fill="#1d1d1f" text-anchor="start" font-weight="600">状态 0 的掩码盖到分数上</text>
+<text x="98" y="372" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">&lt;结束&gt;</text>
+<rect x="74" y="380" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="98" y="398" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<rect x="74" y="414" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="98" y="432" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<text x="147" y="372" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">法国</text>
+<rect x="123" y="380" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="147" y="398" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<rect x="123" y="414" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="147" y="432" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<text x="196" y="372" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">的</text>
+<rect x="172" y="380" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="196" y="398" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<rect x="172" y="414" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="196" y="432" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<text x="245" y="372" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">首都</text>
+<rect x="221" y="380" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="245" y="398" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<rect x="221" y="414" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="245" y="432" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<text x="294" y="372" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">是</text>
+<rect x="270" y="380" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="294" y="398" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<rect x="270" y="414" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="294" y="432" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<text x="343" y="372" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">巴黎</text>
+<rect x="319" y="380" width="49" height="26" rx="0" fill="#cbe5d8" stroke="#a7a7ae"/>
+<text x="343" y="398" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">1</text>
+<rect x="319" y="414" width="49" height="26" rx="0" fill="#ffd2bd" stroke="#a7a7ae"/>
+<text x="343" y="432" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">0.5272</text>
+<text x="392" y="372" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">。</text>
+<rect x="368" y="380" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="392" y="398" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<rect x="368" y="414" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="392" y="432" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<text x="441" y="372" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">里昂</text>
+<rect x="417" y="380" width="49" height="26" rx="0" fill="#cbe5d8" stroke="#a7a7ae"/>
+<text x="441" y="398" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">1</text>
+<rect x="417" y="414" width="49" height="26" rx="0" fill="#ffd2bd" stroke="#a7a7ae"/>
+<text x="441" y="432" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">0.3906</text>
+<text x="490" y="372" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">巴</text>
+<rect x="466" y="380" width="49" height="26" rx="0" fill="#cbe5d8" stroke="#a7a7ae"/>
+<text x="490" y="398" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">1</text>
+<rect x="466" y="414" width="49" height="26" rx="0" fill="#ffd2bd" stroke="#a7a7ae"/>
+<text x="490" y="432" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">0.0238</text>
+<text x="539" y="372" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">黎</text>
+<rect x="515" y="380" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="539" y="398" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<rect x="515" y="414" width="49" height="26" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="539" y="432" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">0</text>
+<text x="588" y="372" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">巴黎。</text>
+<rect x="564" y="380" width="49" height="26" rx="0" fill="#cbe5d8" stroke="#a7a7ae"/>
+<text x="588" y="398" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">1</text>
+<rect x="564" y="414" width="49" height="26" rx="0" fill="#ffd2bd" stroke="#a7a7ae"/>
+<text x="588" y="432" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="400">0.0584</text>
+<text x="28" y="398" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">掩码</text>
+<text x="28" y="432" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">概率</text>
+<text x="28" y="468" font-size="12.5" fill="#b83c0a" text-anchor="start" font-weight="400">掩码为 0 的位置，分数写成负无穷，概率就是 0。正文把掩码写成二进制，编号 0 在最右边。</text>
 </svg>

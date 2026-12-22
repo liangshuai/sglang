@@ -384,7 +384,7 @@ main.content :not(pre) > code {
 }
 main.content td code { overflow-wrap: break-word; } // 表格里的标识符不从中间断开
 main.content .nowrap { white-space: nowrap; }
-main.content .code-copy-outer-scaffold, main.content section > pre {
+main.content .code-copy-outer-scaffold, main.content section > pre, main.content > pre {
   position: relative;
   margin: 1.6em 0;
   border-radius: .75rem;
@@ -579,8 +579,9 @@ main.content blockquote { margin: 1.6em 0; padding: 0 0 0 1.2em; border-left: 2p
   // 代码、图贴到屏幕两边，多出来的宽度全给内容
   main.content .source-listing,
   main.content .quarto-float > figure > div:first-child,
-  main.content :not(.source-listing) > .code-copy-outer-scaffold,
-  main.content section > pre { margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
+  main.content .code-copy-outer-scaffold:not(.source-listing > *),
+  main.content section > pre,
+  main.content > pre { margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
   main.content .quarto-float img { border-radius: 0; }
   main.content pre { padding: 1em var(--gutter); font-size: .765em; }
   main.content .source-listing > p { padding-left: var(--gutter); }
@@ -595,7 +596,7 @@ main.content blockquote { margin: 1.6em 0; padding: 0 0 0 1.2em; border-left: 2p
     overflow-wrap: anywhere;
   }
   main.content pre .indent { position: absolute; } // 行首空格不占位，缩进由上面的内边距给出
-  main.content :not(.source-listing) > .code-copy-outer-scaffold pre { padding-right: 3.25rem; }
+  main.content .code-copy-outer-scaffold:not(.source-listing > *) pre { padding-right: 3.25rem; }
   main.content .table-scroll { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
   main.content table :is(th, td) { min-width: 5.5em; }
   body.book-home #title-block-header .quarto-title-meta p { flex: 1 0 100%; margin-top: .25rem; }
