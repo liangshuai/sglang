@@ -1,0 +1,11 @@
+% 中文排版：章节标题用“第 N 章”，代码块自动折行。
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+\renewcommand*{\chapterformat}{\mbox{第\,\thechapter\,章\hspace{1em}}}
+\renewcommand*{\partformat}{第\,\thepart\,部\hspace{1em}}
+\renewcommand*{\contentsname}{目录}
+\renewcommand*{\figurename}{图}
+\renewcommand*{\tablename}{表}
+\addtokomafont{chapter}{\Huge}
+\renewcommand*{\thepart}{\arabic{part}}
+\AtBeginDocument{\captionsetup{labelsep=quad}}

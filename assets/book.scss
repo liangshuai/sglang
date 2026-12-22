@@ -1,0 +1,22 @@
+/*-- scss:defaults --*/
+$body-bg: #fffefa;
+$body-color: #232822;
+$link-color: #275946;
+$primary: #275946;
+$font-family-sans-serif: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+$font-family-monospace: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+$font-size-root: 16px;
+$line-height-base: 1.8;
+$code-color: #275946;
+
+/*-- scss:rules --*/
+main.content p, main.content li { overflow-wrap: anywhere; }
+h1.title, .chapter-title { line-height: 1.35; }
+main.content h2 { margin-top: 1.9em; font-size: 1.35rem; }
+.quarto-figure img { max-width: 460px; width: 100%; height: auto; }
+figcaption { color: #526052; font-size: .875rem; text-align: left; max-width: 54ch; margin: .4rem auto 0; }
+blockquote { border-inline-start: 4px solid #275946; background: #eaf0e8; padding: .8em 1.1em; border-radius: 0 8px 8px 0; color: inherit; }
+blockquote p { margin: 0; }
+.outline-part { margin-top: 1.5em; }
+.outline li small { color: #526052; }
+.outline .pending { color: #8a948a; font-size: .85em; margin-left: .5em; }
