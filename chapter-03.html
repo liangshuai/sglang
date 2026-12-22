@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="从传统软件开发出发，学懂大模型推理与 SGLang 源码。"><title>从字符串到 token ID · SGLang 源码解析</title><link rel="stylesheet" href="assets/book.css"></head><body><a class="skip" href="#main">跳到正文</a><header><div class="top"><a class="brand" href="index.html">SGLang 源码解析</a><a class="ref" href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1">源码基线 v1.0.0</a><a class="ref" href="https://github.com/liangshuai/sglang">书稿仓库</a></div></header><div class="layout"><aside><nav aria-label="已发布章节"><h2>连载目录</h2><a href="index.html">全书导览</a><ol class="chapters"><li><span class="num">01</span><div><a href="chapter-01.html">从一个普通应用开始：什么是推理服务</a></div></li><li><span class="num">02</span><div><a href="chapter-02.html">模型为什么一次只猜下一个 token</a></div></li><li><span class="num">03</span><div><a href="chapter-03.html" aria-current="page">从字符串到 token ID</a></div></li></ol></nav></aside><main id="main" tabindex="-1"><article><p class="eyebrow">第 3 章</p><h1>从字符串到 token ID</h1>
+<p>上一章的循环从一列编号开始。客服程序却没有编号，它传来的是字符串。要接上这两段代码，我们得先回答一个问题：看到「预计周五送达」，程序凭什么知道要在哪里切开？</p>
+<p>用 <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/tokenizer.json">Qwen2.5-0.5B-Instruct 的分词文件</a> 编码这六个字，结果只有三个编号：</p>
+<pre><code class="language-text">预计         周五         送达
+102042      110183      113737
+</code></pre>
+<p>但「周」单独编码是 <code>40542</code>，「五」单独编码是 <code>75108</code>。把两个编号拼起来，是 <code>[40542, 75108]</code>；把两个字拼起来再编码，却是 <code>[110183]</code>。<strong>逐字查表再拼，得不到整句话的分词结果。</strong> 这也解释了上一章为什么不让我们从一个编号直接猜它对应几个汉字。</p>
+<h2>词表知道编号，分词器决定边界</h2>
+<p>词表里可以同时有「周」「五」「周五」。这本表告诉程序它们分别叫什么号，却不能单凭这些条目决定本次用哪一项。决定切法的是分词器。这个配置采用 BPE（字节对编码）：从较小的单位出发，按已经确定的合并规则组合相邻单位。规则和词表随模型的分词文件一起提供；处理新请求时使用现成的规则，并不现场从这条消息学习新的切法。也不能把它想成「每次找最长的词」：已有的预处理和合并规则会影响最后的边界。</p>
+<p><img src="assets/figures/03-text-to-ids.svg" alt="Qwen 的分词器将预计周五送达切成预计、周五和送达，对应 102042、110183 和 113737 三个编号" title="图 3.1 · 六个汉字得到三个编号">
+<em>图 3.1　编号和切分来自这一版 Qwen 分词文件，不适用于所有模型。</em></p>
+<p>反方向也可以做：把 <code>[102042, 110183, 113737]</code> 交给同一个分词器解码，得到原句。我们的样例能完整往返，不意味着每种分词配置都逐字保留原文；文本规范化和省略特殊标记都可能改变可见结果。有些分词方式的一个编号只覆盖字符里的一部分字节，所以也不该默认「每次单独解一个编号，再拼字符串」等价于解一整串编号。</p>
+<p>如果想复现刚才的结果，只需下载分词文件，不用装模型：</p>
+<pre><code class="language-sh">python -m pip install 'tokenizers==0.22.2'
+curl -fL 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775/tokenizer.json' -o tokenizer.json
+python examples/03_tokenize.py tokenizer.json
+</code></pre>
+<p><a href="https://github.com/liangshuai/sglang/blob/main/examples/03_tokenize.py">配套脚本</a>调用的是真实分词器，关闭额外特殊标记，只测原始文本的编码和解码。上面的输出来自这段程序，不是启动 SGLang 实测的接口输出。填上不同文字时要重新编码，不能把图里的编号照抄给另一个模型。</p>
+<h2>在 SGLang 里，这三个编号交给谁</h2>
+<p>回到第 1 章的 <code>/generate</code>：HTTP 已经把请求里的字符串放进 <code>obj.text</code>。对一条普通、只有文本的请求，<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L1227-L1279">管理器先决定要不要重新分词</a>。下面把这个分支写成几行简化代码，省略了图像、音频等其他输入：</p>
+<pre><code class="language-python">input_text = obj.text
+if obj.input_ids is not None:
+    input_ids = obj.input_ids
+else:
+    input_ids, token_type_ids = await self._tokenize_texts(input_text)
+</code></pre>
+<p>如果调用方已经传来 <code>input_ids</code>，就不用再把字符串切一遍。否则，<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L1192-L1203">_tokenize_texts 的普通快分词器路径</a> 调用 <code>self.tokenizer(...)</code>，读出结果中的 <code>input_ids</code>；它先以一批输入的形式处理，随后按原输入的形状<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L1222-L1225">取回单条结果</a>。这里的「快分词器」是实现分支，不是另一套词表。</p>
+<p>接下来不是把一串数字直接扔给 GPU。<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L1403-L1408">管理器先校验这条请求</a>，再<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L1788-L1803">构造内部请求对象</a>。以刚才那句为例，三项编号装进对象的 <code>input_ids</code>，请求编号装进 <code>rid</code>，生成规则装进 <code>sampling_params</code>。源码还把编号表从 Python 列表<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L1731-L1743">转换为整数数组</a>；数据的容器变了，编号的值和顺序没变。</p>
+<p>单条请求分支<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L1075-L1083">调用 <code>_send_one_request</code></a>，后者<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L1998-L2010">派发内部对象</a>。<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L812-L815">_dispatch_to_scheduler</a> 通过进程间通信把整个对象交给调度器。调度器接到普通文本请求后，<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/scheduler.py#L3379-L3393">把 <code>recv_req.input_ids</code> 作为参数传给 <code>_create_generation_req</code></a>。到这一行，HTTP 里的六个字才真正接上上一章的那列编号，而不仅仅是一次单独的分词演示。</p>
+<p>这里走的是原始字符串的路径。客服应用如果改传一组带角色的消息，角色和消息边界也是输入的一部分，不能简单把正文接起来就算完。下一章看这些边界是在<strong>分词之前</strong>怎样放进输入的。</p>
+</article><nav class="pager" aria-label="章节翻页"><a href="chapter-02.html">← 上一章</a><span>下一章：聊天模板：谁给 messages 加上角色边界（待写）</span></nav><footer>非官方读码笔记 · 源码固定到 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1">168f85b</a></footer></main></div></body></html>
