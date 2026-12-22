@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 860" width="640" height="860" role="img" aria-labelledby="t d">
+<title id="t">Qwen3.5-0.8B 的一次前向</title>
+<desc id="d">n 个 token 的编号经词嵌入查表变成 n 行、每行 1024 个数的隐藏状态，沿左侧的残差主干穿过 24 个解码层。24 层按六组排列，每组前三层是线性注意力层，第四层是全注意力层。线性注意力层把输入投影成 q、k、v、z 和两组每头一个数的 a、b，经短卷积和递推得到输出，再用 z 做门控归一化并投影回 1024 维；它为每条请求保存一份大小固定的状态。全注意力层把输入投影成查询加门、键、值，对 q 和 k 做逐头归一化和只覆盖前 64 维的旋转位置编码，经 RadixAttention 读写 KV Cache，输出乘以 sigmoid(门) 后投影回 1024 维。两种层的后半都是 GemmaRMSNorm 加 MLP。每个计算块的输出都加回残差主干。24 层之后做最终的 GemmaRMSNorm，输出层与词嵌入共享权重，只为每条请求最后一个位置算出 248320 个分数。</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#365b46"/></marker></defs>
+<rect width="640" height="860" rx="18" fill="#f1f5ee"/>
+<g font-family="system-ui,sans-serif" fill="#23372a">
+  <text x="25" y="43" font-size="24" font-weight="700">Qwen3.5-0.8B 的一次前向</text>
+  <text x="25" y="66" font-size="13" fill="#4f6656">n 是这一批首尾相接的 token 总数；方括号里是单卡时的张量形状</text>
+
+  <g fill="#fffefa" stroke="#819787">
+    <rect x="70" y="84" width="545" height="40" rx="10"/>
+    <rect x="70" y="136" width="545" height="44" rx="10"/>
+    <rect x="70" y="736" width="545" height="38" rx="10"/>
+    <rect x="70" y="786" width="545" height="52" rx="10"/>
+  </g>
+  <rect x="40" y="196" width="590" height="524" rx="12" fill="none" stroke="#819787" stroke-dasharray="6 5"/>
+  <g fill="#fffefa" stroke="#819787">
+    <rect x="70" y="230" width="270" height="300" rx="8"/>
+    <rect x="352" y="230" width="263" height="300" rx="8"/>
+    <rect x="70" y="566" width="545" height="110" rx="8"/>
+  </g>
+
+  <g font-size="15" font-weight="700">
+    <text x="84" y="109">input_ids　[n]</text>
+    <text x="84" y="157">embed_tokens 查表</text>
+    <text x="84" y="252">线性注意力层（L）</text>
+    <text x="366" y="252">全注意力层（A）</text>
+    <text x="84" y="588">两种层的后半：post_attention_layernorm 与 mlp</text>
+    <text x="84" y="760">norm（最终的 GemmaRMSNorm）</text>
+    <text x="84" y="807">lm_head 算分数</text>
+  </g>
+  <g font-size="13" fill="#4f6656">
+    <text x="230" y="109">文本请求的位置在三行里相同</text>
+    <text x="84" y="174">表 [248320, 1024]，取出 n 行 → [n, 1024]</text>
+    <text x="252" y="226" fill="#23372a" font-weight="700">24 层 = 6 组 × (L L L A)</text>
+    <text x="84" y="272">input_layernorm（GemmaRMSNorm）</text>
+    <text x="84" y="296">in_proj_qkvz　→ [n, 8192]</text>
+    <text x="84" y="314">　q、k、v 各 2048，z 2048</text>
+    <text x="84" y="334">in_proj_ba　→ [n, 32]</text>
+    <text x="84" y="352">　a、b 每头一个数，16 头</text>
+    <text x="84" y="376">attn（RadixLinearAttention）</text>
+    <text x="84" y="394">　短卷积与递推，第 20、21 章</text>
+    <text x="84" y="412">　→ [n, 16, 128]</text>
+    <text x="84" y="436">norm(·, z)：逐头归一化，乘 silu(z)</text>
+    <text x="84" y="460">out_proj　[n, 2048] → [n, 1024]</text>
+    <text x="84" y="490" fill="#8a522b">每条请求一份状态：</text>
+    <text x="84" y="508" fill="#8a522b">[16, 128, 128] 与 [6144, 3]，与长度无关</text>
+
+    <text x="366" y="272">input_layernorm（GemmaRMSNorm）</text>
+    <text x="366" y="296">qkv_proj　→ [n, 5120]</text>
+    <text x="366" y="314">　q 与门 4096，k 512，v 512</text>
+    <text x="366" y="334">q_norm、k_norm：逐头 256 维</text>
+    <text x="366" y="352">rotary_emb：每头只转前 64 维</text>
+    <text x="366" y="376">attn（RadixAttention，第 8 章）</text>
+    <text x="366" y="394">　→ [n, 2048]</text>
+    <text x="366" y="418">乘 sigmoid(门)</text>
+    <text x="366" y="442">o_proj　[n, 2048] → [n, 1024]</text>
+    <text x="366" y="490" fill="#8a522b">每个 token 存 K、V：</text>
+    <text x="366" y="508" fill="#8a522b">2 头 × 256 维 × 2 = 1024 个数</text>
+
+    <text x="84" y="610">post_attention_layernorm（GemmaRMSNorm）</text>
+    <text x="84" y="632">gate_up_proj　[n, 1024] → [n, 7168]</text>
+    <text x="84" y="652">SiluAndMul　→ [n, 3584]</text>
+    <text x="84" y="670">down_proj　→ [n, 1024]</text>
+    <text x="84" y="827">与 embed_tokens 共享权重；只取每条请求最后一行 → 248320 个分数</text>
+  </g>
+
+  <g fill="none" stroke="#365b46" stroke-width="2.4">
+    <path d="M342 124V134" marker-end="url(#a)"/>
+    <path d="M342 180V200"/>
+    <path d="M205 210V228" marker-end="url(#a)"/>
+    <path d="M483 210V228" marker-end="url(#a)"/>
+    <path d="M205 530V564" marker-end="url(#a)"/>
+    <path d="M483 530V564" marker-end="url(#a)"/>
+    <path d="M342 676V734" marker-end="url(#a)"/>
+    <path d="M342 774V784" marker-end="url(#a)"/>
+    <path d="M205 210H483"/>
+  </g>
+  <g fill="none" stroke="#8a522b" stroke-width="2.4">
+    <path d="M52 230V700H330"/>
+  </g>
+  <g fill="#fffefa" stroke="#8a522b" stroke-width="2.2">
+    <circle cx="342" cy="700" r="11"/>
+  </g>
+  <g stroke="#8a522b" stroke-width="2.2"><path d="M336 700H348M342 694V706"/></g>
+  <g font-size="12.5" fill="#8a522b">
+    <text x="362" y="704">每个计算块的输出都加回残差主干</text>
+  </g>
+</g>
+</svg>
