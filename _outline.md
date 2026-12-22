@@ -45,7 +45,7 @@
    <small>schedule_policy 的 LPM、DFS_WEIGHT、FCFS、LOF；PrefillAdder 怎样按显存和 token 预算决定一批收谁；new_token_ratio 的估计；长 prompt 分块与 chunked_req；动态分块与 prefill 延迟</small>
 17. [显存不够时：撤回、延迟与中止](chapters/17.md)  
    <small>decode 途中显存耗尽时 retract_decode 怎样挑请求退回队列；new_token_ratio 的回调；最小空闲槽位延迟；超长、超时与客户端断连的中止路径</small>
-18. 重叠调度：CPU 与 GPU 同时工作[待写]{.pending}  
+18. [重叠调度：CPU 与 GPU 同时工作](chapters/18.md)  
    <small>event_loop_overlap 与 FutureMap：本轮的 token 还没算出就安排下一轮；异步拷回；重叠成立的条件与关闭它的情形</small>
 19. 分层缓存 HiCache[待写]{.pending}  
    <small>GPU、主机内存与外部存储三层；memory_pool_host 与 cache_controller 的写回、预取；命中主机层时怎样换回 GPU；存储后端接口</small>
