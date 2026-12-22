@@ -37,6 +37,7 @@ book:
       chapters:
         - chapters/12.md
         - chapters/13.md
+        - chapters/14.md
 
 crossref:
   fig-prefix: 图

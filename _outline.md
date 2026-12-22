@@ -37,7 +37,7 @@
    <small>重复计算如何消失；extend 与 decode 两种前向；按层、头数、头维和精度计算每个 token 的 KV 字节数；启动时怎样决定 KV 池的容量</small>
 13. [调度主循环](chapters/13.md)  
    <small>event_loop_normal 逐段：收请求、组批、执行、处理结果；Req 与 ScheduleBatch 的生命周期；running_batch 的合并与过滤；完成、流式输出与资源回收；循环的不变量</small>
-14. KV 显存池与分配器[待写]{.pending}  
+14. [KV 显存池与分配器](chapters/14.md)  
    <small>ReqToTokenPool 与 TokenToKVPool 的两级映射；TokenToKVPoolAllocator 与 PagedTokenToKVPoolAllocator 的空闲链表；page_size 的取舍；分配失败时的路径</small>
 15. Radix Cache：前缀树、锁与逐出[待写]{.pending}  
    <small>RadixKey、TreeNode 与 match_prefix；节点分裂；inc_lock_ref/dec_lock_ref 保护正在使用的前缀；cache_finished_req 与 cache_unfinished_req；evict_policy 的 LRU、LFU 等策略；页对齐</small>
