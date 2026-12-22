@@ -52,6 +52,7 @@ book:
       chapters:
         - chapters/23.md
         - chapters/24.md
+        - chapters/25.md
 
 crossref:
   fig-prefix: 图

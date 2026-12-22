@@ -69,7 +69,7 @@
    <small>JSON Schema、正则与 EBNF 怎样编译成 token 级的有限状态；GrammarManager 的异步编译；xgrammar、outlines、llguidance 后端；词表掩码在采样前的应用；与思考内容并存</small>
 24. [工具调用与思考内容解析](chapters/24.md)  
    <small>FunctionCallParser 与各模型的 detector；流式解析时的缓冲与边界；ReasoningParser 切分思考内容；harmony 格式</small>
-25. 推测解码（一）：EAGLE[待写]{.pending}  
+25. [推测解码（一）：EAGLE](chapters/25.md)  
    <small>draft 与 verify 的分工；EAGLEWorkerV2 与 EagleDraftWorker；候选树、接受长度与 KV 的回收；draft 侧的 CUDA Graph；何时能省时间</small>
 26. 推测解码（二）：N-gram、Standalone 与自适应[待写]{.pending}  
    <small>NGRAMWorker 从已有文本找候选；独立小模型作 draft；按接受率动态调整步数；推测解码与约束解码、采样的配合</small>
