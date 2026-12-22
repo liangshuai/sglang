@@ -543,6 +543,7 @@ main.content .outline .pending { color: #6b778c; font-size: .72rem; background: 
   #quarto-sidebar.sidebar-navigation.show {
     width: min(88vw, 360px);
     max-width: min(88vw, 360px);
+    min-height: 0;
     max-height: calc(100dvh - 45px);
   }
   #quarto-sidebar .sidebar-search { margin-bottom: .65rem; }
@@ -558,6 +559,14 @@ main.content .outline .pending { color: #6b778c; font-size: .72rem; background: 
 @media (max-width: 575.98px) {
   h1.title { font-size: 1.86rem; }
   main.content { font-size: 1rem; }
+  main.content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  main.content table th, main.content table td { padding: .55rem .6rem; }
+  main.content .math.display { display: block; max-width: 100%; overflow-x: auto; }
   main.content pre { font-size: .79rem; padding: .9rem; }
   main.content .code-copy-outer-scaffold pre { padding-right: 2.25rem; }
   .quarto-figure { margin: 1.5rem 0; }
