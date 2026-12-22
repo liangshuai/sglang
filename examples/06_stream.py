@@ -3,7 +3,7 @@ import argparse
 import codecs
 import json
 
-ANSWER = "海水含有溶解的盐。"
+ANSWER = "法国的首都是巴黎。"
 EVENTS = [
     {"choices": [{"delta": {"role": "assistant"}}]},
     {"choices": [{"delta": {"content": ANSWER}}]},
