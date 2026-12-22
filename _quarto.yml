@@ -33,6 +33,9 @@ book:
         - chapters/09.md
         - chapters/10.md
         - chapters/11.md
+    - part: "调度与显存"
+      chapters:
+        - chapters/12.md
 
 crossref:
   fig-prefix: 图
