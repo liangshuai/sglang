@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-Hans" xml:lang="zh-Hans"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>1&nbsp; 认识 SGLang：从大模型推理到第一个请求 – SGLang 源码解析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/02.html" rel="next">
+<link href="../index.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bbe5fe9d2adca076be5455729c1f1607.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-f1be8f803a88dc3eee902edf851f4b70.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "没有结果",
+    "search-matching-documents-text": "匹配的文档",
+    "search-copy-link-title": "复制搜索链接",
+    "search-hide-matches-text": "隐藏其它匹配结果",
+    "search-more-match-text": "更多匹配结果",
+    "search-more-matches-text": "更多匹配结果",
+    "search-clear-button-title": "清除",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "提交",
+    "search-label": "搜索"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">跳至主要内容</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="工具栏">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或折叠侧边栏导航" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="路径"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01.html">从外面看一条请求</a></li><li class="breadcrumb-item"><a href="../chapters/01.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">认识 SGLang：从大模型推理到第一个请求</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="搜索" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="网站">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">SGLang 源码解析</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/liangshuai/sglang" title="源代码" class="quarto-navigation-tool px-1" aria-label="源代码"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="../SGLang-源码解析.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="../SGLang-源码解析.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="搜索"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">前言</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">从外面看一条请求</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">认识 SGLang：从大模型推理到第一个请求</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">一次只写一个 token</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">从字符串到 token ID</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">聊天模板：消息怎样变成一段输入</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">一条请求的完整旅程</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">OpenAI 兼容接口与流式输出</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">本章内容</h2>
+   
+  <ul>
+  <li><a href="#模型结构代码与权重" id="toc-模型结构代码与权重" class="nav-link active" data-scroll-target="#模型结构代码与权重">模型：结构代码与权重</a></li>
+  <li><a href="#生成以-token-为单位的循环" id="toc-生成以-token-为单位的循环" class="nav-link" data-scroll-target="#生成以-token-为单位的循环">生成：以 token 为单位的循环</a></li>
+  <li><a href="#共享一块-gpu-带来的问题" id="toc-共享一块-gpu-带来的问题" class="nav-link" data-scroll-target="#共享一块-gpu-带来的问题">共享一块 GPU 带来的问题</a></li>
+  <li><a href="#sglang-的由来" id="toc-sglang-的由来" class="nav-link" data-scroll-target="#sglang-的由来">SGLang 的由来</a></li>
+  <li><a href="#安装" id="toc-安装" class="nav-link" data-scroll-target="#安装">安装</a></li>
+  <li><a href="#启动服务发一个请求" id="toc-启动服务发一个请求" class="nav-link" data-scroll-target="#启动服务发一个请求">启动服务，发一个请求</a></li>
+  <li><a href="#sglang-的三个组件" id="toc-sglang-的三个组件" class="nav-link" data-scroll-target="#sglang-的三个组件">SGLang 的三个组件</a></li>
+  <li><a href="#一条请求的往返" id="toc-一条请求的往返" class="nav-link" data-scroll-target="#一条请求的往返">一条请求的往返</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/liangshuai/sglang/blob/main/chapters/01.md" class="toc-action"><i class="bi bi-github"></i>查看代码</a></li><li><a href="https://github.com/liangshuai/sglang/issues/new" class="toc-action"><i class="bi empty"></i>反馈问题</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="路径"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01.html">从外面看一条请求</a></li><li class="breadcrumb-item"><a href="../chapters/01.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">认识 SGLang：从大模型推理到第一个请求</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">认识 SGLang：从大模型推理到第一个请求</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>SGLang 是一个大语言模型的推理框架。它把模型加载到 GPU 上，对外提供 HTTP 接口，接收生成文字的请求，并设法让同一块 GPU 同时服务尽可能多的请求。它的源码在 <code>python/sglang/</code> 下，其中真正承担推理工作的是 <code>srt/</code> 目录。要看懂这个目录为什么分成现在这些部分，需要先知道推理在做什么。</p>
+<section id="模型结构代码与权重" class="level2">
+<h2 class="anchored" data-anchor-id="模型结构代码与权重">模型：结构代码与权重</h2>
+<p>大语言模型做的事情，可以概括为根据已有的文字写出下文。在 SGLang 里，一个模型由两样东西组成。一样是描述计算步骤的代码，叫做模型结构，放在 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/models"><code>srt/models/</code></a> 下，大体上每个模型家族一个文件；书中示例用的 Qwen2.5-0.5B-Instruct 对应其中的 <code>qwen2.py</code>，第 7 章会顺读它。另一样是这些计算步骤里用到的大量数值参数，叫做<strong>权重</strong>。权重由模型的发布方事先在大量文本上训练好，和模型配置一起放在一个目录里，常见的发布地点是 Hugging Face。服务启动时，<a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/model_loader"><code>srt/model_loader/</code></a> 从这个目录把权重读进来。Qwen2.5-0.5B-Instruct 有大约 5 亿个参数。</p>
+<p>拿着固定的权重，对一次具体的输入进行计算，叫做<strong>推理</strong>。SGLang 只做推理，处理请求时不会改变权重，所以权重加载一次就可以一直用下去。权重又很大：一个 70 亿参数的模型，按每个参数 2 字节计算就是 14 GB，必须放进 GPU 的显存才能算得快，而从磁盘读出、搬进显存往往要几十秒甚至更久。因此推理以常驻服务的形式运行：启动时加载一次，之后持续接受请求。后文读启动代码时会看到，SGLang 最先拉起的正是负责加载模型的那个进程。</p>
+</section>
+<section id="生成以-token-为单位的循环" class="level2">
+<h2 class="anchored" data-anchor-id="生成以-token-为单位的循环">生成：以 token 为单位的循环</h2>
+<p>模型写下文不是一次完成的。它每算一次只产出下一个很小的单位，叫做 token，可能是一个字、一个词或一个标点；把它接到已有内容后面，再算下一个，直到写出表示结束的标记，或者达到调用方规定的长度上限。为什么必须这样一个一个地算，第 2 章会讲清楚。</p>
+<p>对源码来说，这意味着生成天然是一个循环。SGLang 的调度器进程里有一个不停转动的事件循环，每转一圈，让一批请求各自往前走一个 token，后文会读到它的代码。一段几百个 token 的回答要转几百圈，请求因此会在服务里停留几秒到几十秒。普通的 Web 请求通常在毫秒级就结束了，推理请求占用资源的时间要长得多。</p>
+</section>
+<section id="共享一块-gpu-带来的问题" class="level2">
+<h2 class="anchored" data-anchor-id="共享一块-gpu-带来的问题">共享一块 GPU 带来的问题</h2>
+<p>如果服务一次只处理一个请求，上面这个循环就够了。但 GPU 很贵，一个服务往往要同时应付许多调用方，于是有了几个 <code>srt/</code> 里专门有代码来对付的问题。</p>
+<p>第一是批处理。GPU 擅长成批计算，把 8 条请求放在一起算一圈，耗时远小于逐条算 8 次。可请求是陆续到来、陆续结束的，调度器每转一圈都要重新决定这一轮把哪些请求放在一起，批次的组成每一轮都可能不同。这项工作由调度器的 <code>get_next_batch_to_run</code> 负责，第 13 章和第 16 章会详细讲。</p>
+<p>第二是显存。生成后面的 token 时，模型要用到前面每个 token 算出的一部分中间结果。这些中间结果叫做 KV Cache，具体是什么第 12 章解释；这里只需要知道，每条进行中的请求都要在显存里保留一份，并且随着输出变长不断增长。显存有限，服务必须知道还能接纳多少请求、该把空间分给谁。整个 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/mem_cache"><code>srt/mem_cache/</code></a> 目录都是为这件事写的，它的说明文件第一段就写明，这里管理的是谁来分配槽位、谁在设备上持有这些字节、谁把它们镜像到主机内存和磁盘，以及由哪棵基数树决定保留什么（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/mem_cache/README.md#L3-L5">mem_cache/README.md 第 3–5 行</a>）。第 14 章读它的分配逻辑。</p>
+<p>第三是复用。很多请求的开头是相同的，比如同一个应用的所有请求都带着同一段系统设定。相同开头的中间结果只需要算一次，后来的请求可以直接复用。负责找出共同开头的是 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/mem_cache/radix_cache.py"><code>mem_cache/radix_cache.py</code></a> 里的前缀树，启动时可以用 <code>--disable-radix-cache</code> 关掉它，第 15 章专门讲它。下一节会看到，这正是 SGLang 最早提出的技术。</p>
+<p>第四是流式输出。调用方往往希望文字边生成边出现，服务就得把同一个请求的结果分多次推送出去。为此，把编号还原成文字的工作被单独放进一个进程，结果由 HTTP 层以事件流的形式推送，第 6 章会读到这部分代码。</p>
+<p>加载模型、接收请求、决定每一轮把哪些请求放在一起计算、管理显存、再把结果送回各自的调用方，这些工作合起来就是<strong>推理框架</strong>要做的事。用推理框架启动、对外提供接口的那个进程，本书称为<strong>推理服务</strong>。</p>
+</section>
+<section id="sglang-的由来" class="level2">
+<h2 class="anchored" data-anchor-id="sglang-的由来">SGLang 的由来</h2>
+<p>上面说 <code>srt/</code> 承担推理工作，<code>python/sglang/</code> 下其实还有一个 <code>lang/</code> 目录。两者并存，要从 SGLang 的起源说起。</p>
+<p>SGLang 最早出现在 2023 年 12 月发布的论文《SGLang: Efficient Execution of Structured Language Model Programs》里，作者包括 Lianmin Zheng、Ying Sheng、Ion Stoica、Joseph E. Gonzalez 等十二人（<a href="https://arxiv.org/abs/2312.07104">arXiv:2312.07104</a>），论文后来发表于 NeurIPS 2024（<a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/724be4472168f31ba1c9ac630f15dec8-Abstract.html">会议论文页</a>）。名字里的 “Lang” 指的是一门嵌入在 Python 里的前端语言，用来编写需要多次调用模型、带有并行和控制流的程序；论文同时给出了运行这些程序的后端运行时，并为它提出两项技术：RadixAttention，把请求的中间结果按前缀组织成一棵基数树，让前缀相同的请求复用已经算过的部分；以及压缩有限状态机，用来加速必须符合特定格式（例如 JSON）的输出。2024 年 1 月 17 日，LMSYS 在博客上正式介绍了 SGLang（<a href="https://lmsys.org/blog/2024-01-17-sglang">LMSYS 博客</a>），同月它第一次发布到 PyPI（<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1/">v1.0 发布公告</a>）。</p>
+<p>此后，SGLang 的重心从前端语言转向了运行时。在 v1.0.0 的源码里，包目录的说明写得很直接：<code>lang/</code> 是“已弃用、不再积极维护的前端语言”，<code>srt/</code> 是“自回归语言模型的核心运行时”，SRT 即 SGLang Runtime（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/README.md#L7-L10">python/sglang/README.md 第 7–10 行</a>）。这就是为什么本书只读 <code>srt/</code>，也是为什么后面读启动代码时，注释里称这个服务为 “SRT server”。论文里的两项技术也都留在了运行时里：RadixAttention 演变成了上一节提到的 <code>radix_cache.py</code>；结构化输出则集中在 <a href="https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/constrained"><code>srt/constrained/</code></a> 下，由 xgrammar、outlines、llguidance 等语法后端实现，第 23 章会讲。</p>
+<p>2026 年 12 月 4 日，SGLang 发布了 v1.0.0。发布公告把稳定性作为这个版本的重点：删除了弃用的参数，对不支持的配置在启动时直接报错，并承诺在 v1.x 期间，文档中列出的参数、环境变量、HTTP 路由和 <code>Engine</code> 接口不会在没有弃用警告的情况下被删除或改名（<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1/">v1.0 发布公告</a>）。对一本逐行引用源码的书来说，接口稳定很重要，所以本书的源码固定在 v1.0.0，提交号 <code>168f85b</code>。</p>
+</section>
+<section id="安装" class="level2">
+<h2 class="anchored" data-anchor-id="安装">安装</h2>
+<p>SGLang 主要运行在 Linux 和 NVIDIA GPU 上。v1.0 的 PyPI 安装包要求 CUDA 13 的驱动和 13.0 以上的 CUDA 工具包；Docker 镜像自带运行时，宿主机只需要安装驱动。AMD GPU、Intel GPU 和 CPU 等平台另有镜像，列在发布说明里（<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1/">v1.0 发布公告</a>）。Python 版本要求是 3.11 及以上（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/pyproject.toml#L16">pyproject.toml 第 16 行</a>）。默认的注意力计算库 FlashInfer 支持计算能力 sm75 及以上的 GPU，例如 T4、A10、L4、A100 和 H100（<a href="https://docs.sglang.io/docs/get-started/install.md">安装文档</a>）。本书示例的 0.5B 模型很小，按每个参数 2 字节计算，权重只有约 1 GB。</p>
+<p>官方推荐用 uv 管理环境。为了和本书的源码一致，安装时固定到 1.0.0：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install uv</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> venv <span class="at">--python</span> 3.12</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> .venv/bin/activate</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> pip install <span class="at">-U</span> <span class="st">"sglang==1.0.0.*"</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p>版本号写成 <code>1.0.0.*</code>，是为了同时接受 <code>1.0.0.post1</code> 这样的修订版本。</p>
+<p>也可以使用官方 Docker 镜像。官方文档建议在需要复现的场合使用带版本号的标签，而不是 <code>latest</code>（<a href="https://docs.sglang.io/docs/get-started/install.md">安装文档</a>）：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-it</span> <span class="at">--gpus</span> all <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--shm-size</span> 32g <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-p</span> 30000:30000 <span class="dt">\</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/.cache/huggingface:/root/.cache/huggingface"</span> <span class="dt">\</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--ipc</span><span class="op">=</span>host <span class="dt">\</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  lmsysorg/sglang:v1.0.0 bash</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>-v</code> 把宿主机的 Hugging Face 缓存目录挂进容器，模型只需下载一次；<code>--shm-size</code> 和 <code>--ipc=host</code> 给进程间通信留出足够的共享内存，因为 SGLang 的几个进程之间要频繁传递消息。</p>
+<p>模型不需要单独安装。启动服务时把 Hugging Face 上的模型名传给 <code>--model-path</code>，SGLang 会在第一次启动时自动下载到本地缓存；也可以传一个已经下载好的本地目录。需要登录才能下载的模型，要先设置环境变量 <code>HF_TOKEN</code>。</p>
+<p>读源码时，建议另外检出与本书一致的版本，以便对照行号：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/sgl-project/sglang.git</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> sglang</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 168f85b3a1d85935da845cef2dd7fdd777329db1</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p>本书讨论的代码几乎都在 <code>python/sglang/srt/</code> 下。</p>
+</section>
+<section id="启动服务发一个请求" class="level2">
+<h2 class="anchored" data-anchor-id="启动服务发一个请求">启动服务，发一个请求</h2>
+<p>安装完成后，用 <code>sglang serve</code> 命令启动服务：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sglang</span> serve <span class="at">--model-path</span> Qwen/Qwen2.5-0.5B-Instruct</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p>不指定端口时，服务监听 30000 端口（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/arg_groups/arg_utils.py#L24">arg_utils.py 第 24 行</a>）。这条命令最终调用的是 <code>launch_server.py</code> 里的 <code>run_server</code>，在默认的 HTTP 模式下，它又转交给 <code>srt/entrypoints/http_server.py</code> 里的同名函数 <code>launch_server</code>（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/launch_server.py#L48-L51">launch_server.py 第 48–51 行</a>）。服务的结构要从这个函数读起。</p>
+<p>服务就绪后，向它的 <code>/generate</code> 接口发一个请求：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> http://localhost:30000/generate <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">'Content-Type: application/json'</span> <span class="dt">\</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">'{"text": "法国的首都是", "sampling_params": {"max_new_tokens": 16, "temperature": 0}}'</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>text</code> 是要模型续写的文字。<code>sampling_params</code> 里的两项控制生成方式：<code>max_new_tokens</code> 限制最多生成多少个单位的输出，<code>temperature</code> 设为 0 表示每一步都选最有把握的那个结果，这两项的确切含义第 2 章会讲。返回的 JSON 主要有三个字段：</p>
+<pre class="text"><code>{
+  "text":       模型续写出的文字,
+  "output_ids": 一串整数，text 就是由它们还原出来的,
+  "meta_info":  {"id": 请求编号, "finish_reason": 结束原因,
+                 "prompt_tokens": 输入的长度, "completion_tokens": 输出的长度, ……}
+}</code></pre>
+<p>具体的值取决于模型。这些字段在 <code>tokenizer_manager.py</code> 的 <code>_handle_batch_output</code> 中组装，<code>meta_info</code> 在<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L2882-L2888">第 2882–2888 行</a>，<code>text</code> 与 <code>output_ids</code> 在<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L3005-L3015">第 3005–3015 行</a>。其中三处值得留意。<code>output_ids</code> 说明模型实际产出的不是文字，而是一串编号，<code>text</code> 是由编号还原出来的。<code>prompt_tokens</code> 和 <code>completion_tokens</code> 计量长度用的也是这种编号的个数，而不是字数。<code>finish_reason</code> 说明生成会因为不同的原因停下来，服务需要把原因告诉调用方。前两点是第 3 章的主题，第三点在第 2 章讲。</p>
+</section>
+<section id="sglang-的三个组件" class="level2">
+<h2 class="anchored" data-anchor-id="sglang-的三个组件">SGLang 的三个组件</h2>
+<p>读一个陌生的服务，可以先找它的启动函数，看启动时创建了哪些东西。SGLang 的 HTTP 服务从 <code>launch_server</code> 开始，函数开头的注释已经把整体结构说清楚了（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L3239-L3253">http_server.py 第 3239–3253 行</a>）：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">Launch SRT (SGLang Runtime) Server.</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">The SRT server consists of an HTTP server and an SRT engine.</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">- HTTP server: A FastAPI server that routes requests to the engine.</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">- The engine consists of three components:</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co">    1. TokenizerManager: Tokenizes the requests and sends them to the scheduler.</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">    2. Scheduler (subprocess): Receives requests from the Tokenizer Manager, schedules batches, forwards them, and sends the output tokens to the Detokenizer Manager.</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co">    3. DetokenizerManager (subprocess): Detokenizes the output tokens and sends the result back to the Tokenizer Manager.</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co">Note:</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co">1. The HTTP server, Engine, and TokenizerManager all run in the main process.</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co">2. Inter-process communication is done through IPC (each process uses a different port) via the ZMQ library.</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p>SRT 是 SGLang Runtime 的缩写，指的就是这个推理服务。按照注释的说法，服务由一个 HTTP 层和一个引擎组成，引擎内部又分成三个组件。</p>
+<p>TokenizerManager 和 HTTP 层同在主进程里。模型处理的是一串整数编号，文字要先转换成编号才能交给它，这一步叫做分词，第 3 章会详细讲。TokenizerManager 负责分词，然后把请求交给调度器。它还记着每个请求是从哪个 HTTP 连接来的，结果回来时，由它交还给对应的连接。</p>
+<p>Scheduler，即调度器，运行在单独的子进程里，是整个引擎的核心。它持有模型，决定每一轮把哪些请求组成一批，驱动 GPU 完成计算，再把这一轮产生的新编号发出去。上一节提到的批处理和显存管理，都由它负责。</p>
+<p>DetokenizerManager 运行在另一个子进程里，做的是分词的反向工作：把调度器送来的编号还原成文字，再发回 TokenizerManager。</p>
+<p>三个组件之间用 ZMQ 传递消息。ZMQ 是一个消息通信库，在这里可以把它理解为进程之间的轻量管道，每条管道有自己的地址。</p>
+<p>注释没有交代为什么要拆成三个进程，但从各自的工作可以推断出原因。调度器存在的意义是让 GPU 尽量不停地算，它每一轮都要尽快准备好下一批输入。分词和反分词则是纯粹的 CPU 字符串处理，请求一多就相当耗时。SGLang 的主体是 Python 代码，而在常用的 CPython 解释器里，同一个进程内同一时刻只有一个线程能执行 Python 代码。如果把调度循环和文字处理放在同一个进程里，前者就会被后者拖慢。拆成不同的进程以后，这三段工作才能真正并行。</p>
+<p>启动的顺序也和这种分工相吻合。<code>launch_server</code> 先调用 <code>Engine._launch_subprocesses</code> 把引擎拉起来，拿到 <code>tokenizer_manager</code>（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L3256-L3269">第 3256–3269 行</a>），再带着它启动 HTTP 服务（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L3305-L3316">第 3305–3316 行</a>）。<code>_launch_subprocesses</code> 内部先启动调度器进程（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/engine.py#L1292-L1294">engine.py 第 1292–1294 行</a>），接着启动反分词进程，然后在主进程里创建 TokenizerManager，最后等待调度器报告就绪（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/engine.py#L1403-L1435">第 1403–1435 行</a>）。把这几处摘在一起，省略多分词进程、子进程看门狗等分支，是这样的：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>scheduler_init_result, scheduler_procs <span class="op">=</span> cls._launch_scheduler_processes(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    server_args, port_args, run_scheduler_process_func, <span class="op">**</span>launch_kwargs</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ……</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>detoken_procs, detoken_names <span class="op">=</span> cls._launch_detokenizer_subprocesses(</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    server_args<span class="op">=</span>server_args,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    port_args<span class="op">=</span>port_args,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    run_detokenizer_process_func<span class="op">=</span>run_detokenizer_process_func,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>tokenizer_manager, template_manager <span class="op">=</span> init_tokenizer_manager_func(</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    server_args, port_args</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>scheduler_init_result.wait_for_ready()</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>tokenizer_manager.max_req_input_len <span class="op">=</span> scheduler_init_result.scheduler_infos[</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="dv">0</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>][<span class="st">"max_req_input_len"</span>]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p>调度器最先启动，因为它要加载模型，这是整个启动过程中最慢的一步，越早开始越好。<code>port_args</code> 在这几个调用之间一路传递，里面装着各条 ZMQ 管道的地址，三个组件正是靠这些地址找到彼此的。</p>
+<p>最后一行值得多看一眼。单个请求最多能带多长的输入，是调度器在加载完模型、清点过显存之后告诉 TokenizerManager 的。这个上限由实际负责计算的一方给出，接收请求的一方照此执行。接收请求的组件不越过负责计算的组件去做判断，这种边界在后面的源码里会反复看到。</p>
+</section>
+<section id="一条请求的往返" class="level2">
+<h2 class="anchored" data-anchor-id="一条请求的往返">一条请求的往返</h2>
+<p>开头那条 <code>curl</code> 请求访问的是 SGLang 自己的 <code>/generate</code> 接口。它比 OpenAI 兼容接口少一层格式转换，主干更清楚；兼容接口在第 6 章。</p>
+<p>路由函数在 <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L962-L975">http_server.py 第 962–975 行</a>：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="at">@app.api_route</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"/generate"</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    methods<span class="op">=</span>[<span class="st">"POST"</span>, <span class="st">"PUT"</span>],</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    response_class<span class="op">=</span>SGLangORJSONResponse,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> generate_request(obj: GenerateReqInput, request: Request):</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    contract_error <span class="op">=</span> generate_contract_error(<span class="cf">await</span> request.json())</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> contract_error <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> ORJSONResponse(status_code<span class="op">=</span><span class="dv">400</span>, content<span class="op">=</span>{<span class="st">"error"</span>: contract_error})</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cf">await</span> serve_generate_request(obj, request)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p>FastAPI 根据参数的类型注解，把请求体解析成一个 <code>GenerateReqInput</code> 对象，于是 <code>obj.text</code> 就是“法国的首都是”。<code>request</code> 是原始的 HTTP 请求，后面会用它来判断客户端是否已经断开。路由先检查请求是否符合接口约定，然后交给 <code>serve_generate_request</code>。我们只看不要求流式输出的情况，这个分支的核心只有两条语句（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/http_server.py#L1017-L1025">第 1017–1025 行</a>，省略了异常处理）：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>ret <span class="op">=</span> <span class="cf">await</span> _global_state.tokenizer_manager.generate_request(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    obj, request</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>).<span class="fu">__anext__</span>()</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> orjson_response(ret)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>generate_request</code> 是一个异步生成器。流式请求时它会产出多次结果，每次带着一段新输出；非流式请求时它只在请求结束后产出一次。<code>__anext__()</code> 取的就是这第一个、也是唯一一个结果。HTTP 层做到这里便只剩下等待，它既不分词，也不接触模型。</p>
+<p>TokenizerManager 中对应的代码是整条链路的骨架（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L1075-L1083">tokenizer_manager.py 第 1075–1083 行</a>）：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> obj.is_single:</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    tokenized_obj <span class="op">=</span> <span class="cf">await</span> <span class="va">self</span>._tokenize_one_request(obj)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    state <span class="op">=</span> <span class="va">self</span>.rid_to_state[obj.rid]</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> obj.return_prompt_token_ids:</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        state.prompt_token_ids <span class="op">=</span> <span class="bu">list</span>(tokenized_obj.input_ids)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> <span class="va">self</span>._send_one_request(tokenized_obj)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="cf">for</span> response <span class="kw">in</span> <span class="va">self</span>._wait_one_response(obj, request):</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">yield</span> response</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p>先分词，再发送，然后等待。<code>_tokenize_one_request</code> 产出的是一个 <code>TokenizedGenerateReqInput</code> 对象，文字已经换成了编号，存放在 <code>input_ids</code> 里，采样参数等设置也一并装了进去。<code>_send_one_request</code> 把这个对象通过 ZMQ 发给调度器。</p>
+<p>等待的机制值得细看。每个请求有一个唯一编号 <code>rid</code>，<code>rid_to_state</code> 是以它为键的一张表，表中的 <code>ReqState</code> 对象记录这个请求已经收到的输出，以及一个 <code>asyncio.Event</code>。所谓等待，就是在这个事件上 <code>await</code>（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L2252-L2260">第 2252–2260 行</a>）。主进程里的所有请求共用一个 asyncio 事件循环，<code>await</code> 会让出控制权，事件循环转而去处理别的连接。因此即使有上千个请求同时在等结果，主进程也不需要上千个线程。熟悉 Node.js 的读者，可以把它想象成每个请求都挂着一个尚未 resolve 的 Promise。</p>
+<p>请求发出之后，就进入了调度器进程。调度器在 <code>event_loop_normal</code> 里不停地循环（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/scheduler.py#L2190-L2222">scheduler.py 第 2190–2222 行</a>）。去掉暂停、调试和不变式检查等细节，循环的主体是：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.ingest_requests()</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    plan <span class="op">=</span> <span class="va">self</span>.get_next_batch_to_run(</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        running_batch<span class="op">=</span><span class="va">self</span>.running_batch, last_batch<span class="op">=</span><span class="va">self</span>.last_batch</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.running_batch <span class="op">=</span> plan.running_batch</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    batch <span class="op">=</span> plan.batch_to_run</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> batch:</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        result <span class="op">=</span> <span class="va">self</span>.run_batch(batch)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.process_batch_result(batch, result)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.on_idle()</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.last_batch <span class="op">=</span> batch</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p>每转一圈，调度器先用 <code>ingest_requests</code> 收下新到的请求，再由 <code>get_next_batch_to_run</code> 决定这一轮计算哪些请求，<code>run_batch</code> 在 GPU 上把这批请求算一步，<code>process_batch_result</code> 记录结果并把新产生的编号发出去。循环里找不到“先把请求 A 处理完，再处理请求 B”这样的结构。每一轮都从所有在场的请求里挑出一批，算完一步就回到开头，看看有没有新请求要加进来。我们的请求会在这个循环里出现很多轮，每一轮只往前推进一小步。第 13 章会逐段拆开这个循环。</p>
+<p>每一轮产生的新编号，由调度器的输出模块（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/scheduler_components/output_streamer.py#L232-L238"><code>output_streamer.py</code> 中的 <code>stream_output</code></a>）打包成 <code>BatchTokenIDOutput</code>，发给反分词进程。DetokenizerManager 的主循环更简单（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/detokenizer_manager.py#L164-L172">detokenizer_manager.py 第 164–172 行</a>）：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="va">self</span>.soft_watchdog.disable():</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>        recv_obj <span class="op">=</span> sock_recv(<span class="va">self</span>.recv_from_scheduler)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    output <span class="op">=</span> <span class="va">self</span>._request_dispatcher(recv_obj)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> output <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        sock_send(<span class="va">self</span>.send_to_tokenizer, output)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.soft_watchdog.feed()</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p>它从调度器那条管道上收一条消息，按消息的类型交给对应的处理函数。对 <code>BatchTokenIDOutput</code> 来说，处理函数把编号还原成文字，组装成 <code>BatchStrOutput</code>，再从另一条管道发给 TokenizerManager。<code>soft_watchdog</code> 是一个看门狗，用来发现循环长时间卡住的情况，与数据流无关。</p>
+<p>回到主进程，TokenizerManager 的 <code>handle_loop</code>（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L2825-L2838">第 2825–2838 行</a>）一直在等反分词进程的消息。收到 <code>BatchStrOutput</code> 后，它交给 <code>_handle_batch_output</code> 处理。一个 <code>BatchStrOutput</code> 可能同时装着好几个请求的输出，<code>_handle_batch_output</code> 按 <code>rid</code> 逐个找到对应的 <code>ReqState</code>，把输出追加进 <code>out_list</code>，再调用 <code>event.set()</code>（<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L3141-L3160">第 3141–3160 行</a>）。</p>
+<p>事件一旦触发，前面停在 <code>await</code> 上的那段代码就被事件循环唤醒。它取出 <code>out_list</code> 里的内容，检查请求是否已经结束。对非流式请求来说，没有结束就继续等下一次唤醒；结束了，才把最终结果交给 HTTP 层。HTTP 层把结果序列化成 JSON，返回给 <code>curl</code>。<a href="#fig-01-engine-processes" class="quarto-xref">图&nbsp;<span>1.1</span></a> 把这一圈画了出来。</p>
+<div id="fig-01-engine-processes" class="quarto-float quarto-figure quarto-figure-center anchored" alt="主进程中的 HTTP 层与 TokenizerManager，经 ZMQ 把编号后的请求交给调度器子进程；调度器把每轮新编号发给反分词子进程；反分词子进程把文字发回 TokenizerManager">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-01-engine-processes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/figures/01-engine-processes.svg" class="img-fluid figure-img" alt="主进程中的 HTTP 层与 TokenizerManager，经 ZMQ 把编号后的请求交给调度器子进程；调度器把每轮新编号发给反分词子进程；反分词子进程把文字发回 TokenizerManager">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-01-engine-processes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+图&nbsp;1.1 一条请求经过的三个进程。箭头旁标的是管道里传递的消息类型。一条请求只进入调度器一次，却会沿着下半圈的环路走很多轮。
+</figcaption>
+</figure>
+</div>
+<p>调度器循环里的 <code>run_batch</code> 是这条链路上唯一还没有打开的环节。它算的究竟是什么？一条请求为什么要在循环里转那么多轮，每一轮产生的编号又代表什么？</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/liangshuai\.github\.io\/sglang\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"可滚动的代码","output":"可滚动的输出"};
+  </script>
+<nav class="page-navigation" aria-label="页面">
+  <div class="nav-page nav-page-previous">
+      <a href="../index.html" class="pagination-link" aria-label="前言">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">前言</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/02.html" class="pagination-link" aria-label="一次只写一个 token">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">一次只写一个 token</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/liangshuai/sglang/blob/main/chapters/01.md" class="toc-action"><i class="bi bi-github"></i>查看代码</a></li><li><a href="https://github.com/liangshuai/sglang/issues/new" class="toc-action"><i class="bi empty"></i>反馈问题</a></li></ul></div></div></div></footer></body></html>

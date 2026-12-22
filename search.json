@@ -1,0 +1,462 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "SGLang 源码解析",
+    "section": "",
+    "text": "前言\n这是一本讲 SGLang 推理框架源码的中文书，写给有传统软件开发经验、熟悉进程、HTTP 和异步编程，但没有机器学习背景的读者。书从启动一个 SGLang 服务、发出一个请求开始，沿着这条请求读懂推理引擎：请求入口、模型执行、调度与显存、GPU 执行优化、约束解码与推测解码、量化与 LoRA、多模态，直到多卡并行、PD 分离与路由。模型内部的数学在读到对应代码时从头讲起。\n全书只讲一个版本：SGLang v1.0.0，提交 168f85b3a1d85935da845cef2dd7fdd777329db1。正文里的源码链接都固定到这个提交和具体行号。本书不是 SGLang 官方文档，书稿和配套实验在 liangshuai/sglang 仓库中以开源方式维护。",
+    "crumbs": [
+      "前言"
+    ]
+  },
+  {
+    "objectID": "index.html#全书目录",
+    "href": "index.html#全书目录",
+    "title": "SGLang 源码解析",
+    "section": "全书目录",
+    "text": "全书目录\n\n第 1 部 · 从外面看一条请求\n\n\n认识 SGLang：从大模型推理到第一个请求\n大模型、权重与推理；推理为何需要专门的系统；SGLang 的由来；安装与第一个请求；三个进程与一条请求的往返\n一次只写一个 token\nlogits、贪心选择与自回归生成；采样器取最大值；output_ids 的追加与三种停止原因\n从字符串到 token ID\n词表与 BPE 切分规则；长度为何按 token 计；TokenizerManager 的分词分支与两道长度检查\n聊天模板：消息怎样变成一段输入\n角色边界、特殊 token 与生成起点；不同模型的模板；SGLang 选用模板、渲染并在接口层分词\n一条请求的完整旅程\n按时间顺序串起入口路径：请求编号、内部请求对象、ZMQ 管道、ReqState 与唤醒、断连与中止、错误返回\nOpenAI 兼容接口与流式输出\nChat Completions 的协议适配；SSE 事件；增量反分词；token、事件与字节三种边界\n\n\n\n\n第 2 部 · 模型怎样在 SGLang 里执行\n\n\n顺读一个模型类：Qwen2 的前向待写\nmodels/qwen2.py 自上而下：词嵌入、解码层、RMSNorm、旋转位置编码、MLP 与输出层；张量形状在代码用到时讲；层的实现在 layers/ 下的位置\nRadixAttention：注意力怎样读写 KV待写\nQ/K/V、缩放、softmax 与因果遮罩；layers/radix_attention.py 把 K、V 写进显存池再交给后端；AttentionBackend 的 init_forward_metadata、forward_extend、forward_decode 接口\n模型加载：从权重文件到 GPU 参数待写\nmodel_loader/loader.py 的加载器选择；safetensors 的遍历与 weight_utils；模型类的 load_weights 与合并投影的参数映射；post_load、GGUF 与远程权重\nModelRunner 与 ForwardBatch待写\n调度侧的 ScheduleBatch 怎样变成执行侧的 ForwardBatch；ForwardMode；tp_worker 与 model_runner.forward；LogitsProcessor 只取需要的位置\n采样、惩罚与 logprob待写\n温度、top-k、top-p、min-p 的数学与实现；SamplingBatchInfo 怎样把一批请求的参数变成张量；penaltylib 的频率、存在、重复惩罚与 min_new_tokens；自定义 logits 处理器、停止正则与 logprob 的返回\n\n\n\n\n第 3 部 · 调度与显存\n\n\nPrefill、Decode 与 KV Cache待写\n重复计算如何消失；extend 与 decode 两种前向；按层、头数、头维和精度计算每个 token 的 KV 字节数；启动时怎样决定 KV 池的容量\n调度主循环待写\nevent_loop_normal 逐段：收请求、组批、执行、处理结果；Req 与 ScheduleBatch 的生命周期；running_batch 的合并与过滤；完成、流式输出与资源回收；循环的不变量\nKV 显存池与分配器待写\nReqToTokenPool 与 TokenToKVPool 的两级映射；TokenToKVPoolAllocator 与 PagedTokenToKVPoolAllocator 的空闲链表；page_size 的取舍；分配失败时的路径\nRadix Cache：前缀树、锁与逐出待写\nRadixKey、TreeNode 与 match_prefix；节点分裂；inc_lock_ref/dec_lock_ref 保护正在使用的前缀；cache_finished_req 与 cache_unfinished_req；evict_policy 的 LRU、LFU 等策略；页对齐\n准入与调度策略：PrefillAdder 与 Chunked Prefill待写\nschedule_policy 的 LPM、DFS_WEIGHT、FCFS、LOF；PrefillAdder 怎样按显存和 token 预算决定一批收谁；new_token_ratio 的估计；长 prompt 分块与 chunked_req；动态分块与 prefill 延迟\n显存不够时：撤回、延迟与中止待写\ndecode 途中显存耗尽时 retract_decode 怎样挑请求退回队列；new_token_ratio 的回调；最小空闲槽位延迟；超长、超时与客户端断连的中止路径\n重叠调度：CPU 与 GPU 同时工作待写\nevent_loop_overlap 与 FutureMap：本轮的 token 还没算出就安排下一轮；异步拷回；重叠成立的条件与关闭它的情形\n分层缓存 HiCache待写\nGPU、主机内存与外部存储三层；memory_pool_host 与 cache_controller 的写回、预取；命中主机层时怎样换回 GPU；存储后端接口\n混合架构的缓存：滑动窗口、线性注意力与统一缓存待写\nSWA 只保留最近窗口的 KV；Mamba 类层保存的是状态而非逐 token KV；swa/mamba 分配器、HybridReqToTokenPool 与 unified_cache 怎样让一棵前缀树管理几种缓存\n\n\n\n\n第 4 部 · GPU 执行\n\n\n注意力后端待写\nFlashInfer、FlashAttention、Triton、FlashMLA 等后端在同一接口下的差异；页表与 kv_indices 的构造；MLA 的压缩 KV；怎样选择后端\nCUDA Graph 与 torch.compile待写\n为什么小批 decode 受 CPU 启动开销限制；DecodeCudaGraphRunner 的 capture 与 replay、批大小分档与填充；full、breakable、piecewise 三种图后端；compilation/ 的分段编译\n\n\n\n\n第 5 部 · 控制输出与加速生成\n\n\n结构化输出：语法约束解码待写\nJSON Schema、正则与 EBNF 怎样编译成 token 级的有限状态；GrammarManager 的异步编译；xgrammar、outlines、llguidance 后端；词表掩码在采样前的应用；与思考内容并存\n工具调用与思考内容解析待写\nFunctionCallParser 与各模型的 detector；流式解析时的缓冲与边界；ReasoningParser 切分思考内容；harmony 格式\n推测解码（一）：EAGLE待写\ndraft 与 verify 的分工；EAGLEWorkerV2 与 EagleDraftWorker；候选树、接受长度与 KV 的回收；draft 侧的 CUDA Graph；何时能省时间\n推测解码（二）：N-gram、Standalone 与自适应待写\nNGRAMWorker 从已有文本找候选；独立小模型作 draft；按接受率动态调整步数；推测解码与约束解码、采样的配合\n一次请求多条输出：并行采样、Beam Search 与会话待写\nn&gt;1 怎样共享 prompt 的 KV；beam_search/ 的分支、打分与裁剪；session/ 的多轮续写\n\n\n\n\n第 6 部 · 扩展能力\n\n\n量化：权重、激活与 KV Cache待写\n位宽与精度；QuantizationConfig 与 QuantizeMethod 怎样接管线性层；FP8、AWQ、GPTQ、compressed-tensors；KV Cache 的低精度存储\nLoRA：多适配器同批服务待写\nLoRAManager 与 lora_registry；适配器显存池与换入换出；一批里不同请求用不同适配器时的分段矩阵乘\n多模态：图像怎样进入模型待写\n处理器把图像和视频变成占位 token 与特征；mm_utils 在嵌入层替换占位；多模态位置编码；编码结果缓存\nEngine API、权重更新与非生成接口待写\nentrypoints/engine.py 的离线引擎；在线更新权重与刷新缓存（强化学习训练的用法）；embedding、rerank 与打分接口\n\n\n\n\n第 7 部 · 分布式与生产\n\n\n张量并行与集合通信待写\nparallel_state 的进程组；列并行与行并行线性层、词表并行；all-reduce 的位置与 custom all-reduce；TP 对 KV 池容量的影响\n流水线并行、数据并行与 DP Attention待写\nSchedulerPPMixin 的微批流水；DataParallelController 的负载均衡；DP Attention：注意力按数据并行、MLP 按张量并行\nMoE 与专家并行待写\n路由 top-k；fused_moe_triton 的分组矩阵乘；专家并行的 token 分发与收集；EPLB 的专家负载统计与重排；两批重叠\nPD 分离：KV 传输与两类调度待写\n为什么把 prefill 和 decode 拆到不同实例；PrefillBootstrapQueue、DecodePreallocQueue 与 DecodeTransferQueue；mooncake、nixl 传输后端；失败与重试\nsgl-router：负载均衡与缓存感知路由待写\nRust 实现的路由层；round robin、power of two、cache_aware 等策略；KV 事件与前缀索引；PD 模式下的配对与健康检查\n可观测性：指标、追踪与性能剖析待写\nmetrics_collector 暴露的 Prometheus 指标；每个请求的时间戳；trace 与 profiler；从指标判断瓶颈\n用真实流量验证推理系统待写\n负载构造；TTFT、TPOT、吞吐与失败率；过载时各组件的表现；全书读码图",
+    "crumbs": [
+      "前言"
+    ]
+  },
+  {
+    "objectID": "chapters/01.html",
+    "href": "chapters/01.html",
+    "title": "1  认识 SGLang：从大模型推理到第一个请求",
+    "section": "",
+    "text": "模型：结构代码与权重\nSGLang 是一个大语言模型的推理框架。它把模型加载到 GPU 上，对外提供 HTTP 接口，接收生成文字的请求，并设法让同一块 GPU 同时服务尽可能多的请求。它的源码在 python/sglang/ 下，其中真正承担推理工作的是 srt/ 目录。要看懂这个目录为什么分成现在这些部分，需要先知道推理在做什么。\n大语言模型做的事情，可以概括为根据已有的文字写出下文。在 SGLang 里，一个模型由两样东西组成。一样是描述计算步骤的代码，叫做模型结构，放在 srt/models/ 下，大体上每个模型家族一个文件；书中示例用的 Qwen2.5-0.5B-Instruct 对应其中的 qwen2.py，第 7 章会顺读它。另一样是这些计算步骤里用到的大量数值参数，叫做权重。权重由模型的发布方事先在大量文本上训练好，和模型配置一起放在一个目录里，常见的发布地点是 Hugging Face。服务启动时，srt/model_loader/ 从这个目录把权重读进来。Qwen2.5-0.5B-Instruct 有大约 5 亿个参数。\n拿着固定的权重，对一次具体的输入进行计算，叫做推理。SGLang 只做推理，处理请求时不会改变权重，所以权重加载一次就可以一直用下去。权重又很大：一个 70 亿参数的模型，按每个参数 2 字节计算就是 14 GB，必须放进 GPU 的显存才能算得快，而从磁盘读出、搬进显存往往要几十秒甚至更久。因此推理以常驻服务的形式运行：启动时加载一次，之后持续接受请求。后文读启动代码时会看到，SGLang 最先拉起的正是负责加载模型的那个进程。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>认识 SGLang：从大模型推理到第一个请求</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/01.html#生成以-token-为单位的循环",
+    "href": "chapters/01.html#生成以-token-为单位的循环",
+    "title": "1  认识 SGLang：从大模型推理到第一个请求",
+    "section": "生成：以 token 为单位的循环",
+    "text": "生成：以 token 为单位的循环\n模型写下文不是一次完成的。它每算一次只产出下一个很小的单位，叫做 token，可能是一个字、一个词或一个标点；把它接到已有内容后面，再算下一个，直到写出表示结束的标记，或者达到调用方规定的长度上限。为什么必须这样一个一个地算，第 2 章会讲清楚。\n对源码来说，这意味着生成天然是一个循环。SGLang 的调度器进程里有一个不停转动的事件循环，每转一圈，让一批请求各自往前走一个 token，后文会读到它的代码。一段几百个 token 的回答要转几百圈，请求因此会在服务里停留几秒到几十秒。普通的 Web 请求通常在毫秒级就结束了，推理请求占用资源的时间要长得多。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>认识 SGLang：从大模型推理到第一个请求</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/01.html#共享一块-gpu-带来的问题",
+    "href": "chapters/01.html#共享一块-gpu-带来的问题",
+    "title": "1  认识 SGLang：从大模型推理到第一个请求",
+    "section": "共享一块 GPU 带来的问题",
+    "text": "共享一块 GPU 带来的问题\n如果服务一次只处理一个请求，上面这个循环就够了。但 GPU 很贵，一个服务往往要同时应付许多调用方，于是有了几个 srt/ 里专门有代码来对付的问题。\n第一是批处理。GPU 擅长成批计算，把 8 条请求放在一起算一圈，耗时远小于逐条算 8 次。可请求是陆续到来、陆续结束的，调度器每转一圈都要重新决定这一轮把哪些请求放在一起，批次的组成每一轮都可能不同。这项工作由调度器的 get_next_batch_to_run 负责，第 13 章和第 16 章会详细讲。\n第二是显存。生成后面的 token 时，模型要用到前面每个 token 算出的一部分中间结果。这些中间结果叫做 KV Cache，具体是什么第 12 章解释；这里只需要知道，每条进行中的请求都要在显存里保留一份，并且随着输出变长不断增长。显存有限，服务必须知道还能接纳多少请求、该把空间分给谁。整个 srt/mem_cache/ 目录都是为这件事写的，它的说明文件第一段就写明，这里管理的是谁来分配槽位、谁在设备上持有这些字节、谁把它们镜像到主机内存和磁盘，以及由哪棵基数树决定保留什么（mem_cache/README.md 第 3–5 行）。第 14 章读它的分配逻辑。\n第三是复用。很多请求的开头是相同的，比如同一个应用的所有请求都带着同一段系统设定。相同开头的中间结果只需要算一次，后来的请求可以直接复用。负责找出共同开头的是 mem_cache/radix_cache.py 里的前缀树，启动时可以用 --disable-radix-cache 关掉它，第 15 章专门讲它。下一节会看到，这正是 SGLang 最早提出的技术。\n第四是流式输出。调用方往往希望文字边生成边出现，服务就得把同一个请求的结果分多次推送出去。为此，把编号还原成文字的工作被单独放进一个进程，结果由 HTTP 层以事件流的形式推送，第 6 章会读到这部分代码。\n加载模型、接收请求、决定每一轮把哪些请求放在一起计算、管理显存、再把结果送回各自的调用方，这些工作合起来就是推理框架要做的事。用推理框架启动、对外提供接口的那个进程，本书称为推理服务。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>认识 SGLang：从大模型推理到第一个请求</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/01.html#sglang-的由来",
+    "href": "chapters/01.html#sglang-的由来",
+    "title": "1  认识 SGLang：从大模型推理到第一个请求",
+    "section": "SGLang 的由来",
+    "text": "SGLang 的由来\n上面说 srt/ 承担推理工作，python/sglang/ 下其实还有一个 lang/ 目录。两者并存，要从 SGLang 的起源说起。\nSGLang 最早出现在 2023 年 12 月发布的论文《SGLang: Efficient Execution of Structured Language Model Programs》里，作者包括 Lianmin Zheng、Ying Sheng、Ion Stoica、Joseph E. Gonzalez 等十二人（arXiv:2312.07104），论文后来发表于 NeurIPS 2024（会议论文页）。名字里的 “Lang” 指的是一门嵌入在 Python 里的前端语言，用来编写需要多次调用模型、带有并行和控制流的程序；论文同时给出了运行这些程序的后端运行时，并为它提出两项技术：RadixAttention，把请求的中间结果按前缀组织成一棵基数树，让前缀相同的请求复用已经算过的部分；以及压缩有限状态机，用来加速必须符合特定格式（例如 JSON）的输出。2024 年 1 月 17 日，LMSYS 在博客上正式介绍了 SGLang（LMSYS 博客），同月它第一次发布到 PyPI（v1.0 发布公告）。\n此后，SGLang 的重心从前端语言转向了运行时。在 v1.0.0 的源码里，包目录的说明写得很直接：lang/ 是“已弃用、不再积极维护的前端语言”，srt/ 是“自回归语言模型的核心运行时”，SRT 即 SGLang Runtime（python/sglang/README.md 第 7–10 行）。这就是为什么本书只读 srt/，也是为什么后面读启动代码时，注释里称这个服务为 “SRT server”。论文里的两项技术也都留在了运行时里：RadixAttention 演变成了上一节提到的 radix_cache.py；结构化输出则集中在 srt/constrained/ 下，由 xgrammar、outlines、llguidance 等语法后端实现，第 23 章会讲。\n2026 年 12 月 4 日，SGLang 发布了 v1.0.0。发布公告把稳定性作为这个版本的重点：删除了弃用的参数，对不支持的配置在启动时直接报错，并承诺在 v1.x 期间，文档中列出的参数、环境变量、HTTP 路由和 Engine 接口不会在没有弃用警告的情况下被删除或改名（v1.0 发布公告）。对一本逐行引用源码的书来说，接口稳定很重要，所以本书的源码固定在 v1.0.0，提交号 168f85b。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>认识 SGLang：从大模型推理到第一个请求</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/01.html#安装",
+    "href": "chapters/01.html#安装",
+    "title": "1  认识 SGLang：从大模型推理到第一个请求",
+    "section": "安装",
+    "text": "安装\nSGLang 主要运行在 Linux 和 NVIDIA GPU 上。v1.0 的 PyPI 安装包要求 CUDA 13 的驱动和 13.0 以上的 CUDA 工具包；Docker 镜像自带运行时，宿主机只需要安装驱动。AMD GPU、Intel GPU 和 CPU 等平台另有镜像，列在发布说明里（v1.0 发布公告）。Python 版本要求是 3.11 及以上（pyproject.toml 第 16 行）。默认的注意力计算库 FlashInfer 支持计算能力 sm75 及以上的 GPU，例如 T4、A10、L4、A100 和 H100（安装文档）。本书示例的 0.5B 模型很小，按每个参数 2 字节计算，权重只有约 1 GB。\n官方推荐用 uv 管理环境。为了和本书的源码一致，安装时固定到 1.0.0：\npip install uv\nuv venv --python 3.12\nsource .venv/bin/activate\nuv pip install -U \"sglang==1.0.0.*\"\n版本号写成 1.0.0.*，是为了同时接受 1.0.0.post1 这样的修订版本。\n也可以使用官方 Docker 镜像。官方文档建议在需要复现的场合使用带版本号的标签，而不是 latest（安装文档）：\ndocker run -it --gpus all \\\n  --shm-size 32g \\\n  -p 30000:30000 \\\n  -v \"$HOME/.cache/huggingface:/root/.cache/huggingface\" \\\n  --ipc=host \\\n  lmsysorg/sglang:v1.0.0 bash\n-v 把宿主机的 Hugging Face 缓存目录挂进容器，模型只需下载一次；--shm-size 和 --ipc=host 给进程间通信留出足够的共享内存，因为 SGLang 的几个进程之间要频繁传递消息。\n模型不需要单独安装。启动服务时把 Hugging Face 上的模型名传给 --model-path，SGLang 会在第一次启动时自动下载到本地缓存；也可以传一个已经下载好的本地目录。需要登录才能下载的模型，要先设置环境变量 HF_TOKEN。\n读源码时，建议另外检出与本书一致的版本，以便对照行号：\ngit clone https://github.com/sgl-project/sglang.git\ncd sglang\ngit checkout 168f85b3a1d85935da845cef2dd7fdd777329db1\n本书讨论的代码几乎都在 python/sglang/srt/ 下。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>认识 SGLang：从大模型推理到第一个请求</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/01.html#启动服务发一个请求",
+    "href": "chapters/01.html#启动服务发一个请求",
+    "title": "1  认识 SGLang：从大模型推理到第一个请求",
+    "section": "启动服务，发一个请求",
+    "text": "启动服务，发一个请求\n安装完成后，用 sglang serve 命令启动服务：\nsglang serve --model-path Qwen/Qwen2.5-0.5B-Instruct\n不指定端口时，服务监听 30000 端口（arg_utils.py 第 24 行）。这条命令最终调用的是 launch_server.py 里的 run_server，在默认的 HTTP 模式下，它又转交给 srt/entrypoints/http_server.py 里的同名函数 launch_server（launch_server.py 第 48–51 行）。服务的结构要从这个函数读起。\n服务就绪后，向它的 /generate 接口发一个请求：\ncurl http://localhost:30000/generate \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"text\": \"法国的首都是\", \"sampling_params\": {\"max_new_tokens\": 16, \"temperature\": 0}}'\ntext 是要模型续写的文字。sampling_params 里的两项控制生成方式：max_new_tokens 限制最多生成多少个单位的输出，temperature 设为 0 表示每一步都选最有把握的那个结果，这两项的确切含义第 2 章会讲。返回的 JSON 主要有三个字段：\n{\n  \"text\":       模型续写出的文字,\n  \"output_ids\": 一串整数，text 就是由它们还原出来的,\n  \"meta_info\":  {\"id\": 请求编号, \"finish_reason\": 结束原因,\n                 \"prompt_tokens\": 输入的长度, \"completion_tokens\": 输出的长度, ……}\n}\n具体的值取决于模型。这些字段在 tokenizer_manager.py 的 _handle_batch_output 中组装，meta_info 在第 2882–2888 行，text 与 output_ids 在第 3005–3015 行。其中三处值得留意。output_ids 说明模型实际产出的不是文字，而是一串编号，text 是由编号还原出来的。prompt_tokens 和 completion_tokens 计量长度用的也是这种编号的个数，而不是字数。finish_reason 说明生成会因为不同的原因停下来，服务需要把原因告诉调用方。前两点是第 3 章的主题，第三点在第 2 章讲。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>认识 SGLang：从大模型推理到第一个请求</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/01.html#sglang-的三个组件",
+    "href": "chapters/01.html#sglang-的三个组件",
+    "title": "1  认识 SGLang：从大模型推理到第一个请求",
+    "section": "SGLang 的三个组件",
+    "text": "SGLang 的三个组件\n读一个陌生的服务，可以先找它的启动函数，看启动时创建了哪些东西。SGLang 的 HTTP 服务从 launch_server 开始，函数开头的注释已经把整体结构说清楚了（http_server.py 第 3239–3253 行）：\n\"\"\"\nLaunch SRT (SGLang Runtime) Server.\n\nThe SRT server consists of an HTTP server and an SRT engine.\n\n- HTTP server: A FastAPI server that routes requests to the engine.\n- The engine consists of three components:\n    1. TokenizerManager: Tokenizes the requests and sends them to the scheduler.\n    2. Scheduler (subprocess): Receives requests from the Tokenizer Manager, schedules batches, forwards them, and sends the output tokens to the Detokenizer Manager.\n    3. DetokenizerManager (subprocess): Detokenizes the output tokens and sends the result back to the Tokenizer Manager.\n\nNote:\n1. The HTTP server, Engine, and TokenizerManager all run in the main process.\n2. Inter-process communication is done through IPC (each process uses a different port) via the ZMQ library.\n\"\"\"\nSRT 是 SGLang Runtime 的缩写，指的就是这个推理服务。按照注释的说法，服务由一个 HTTP 层和一个引擎组成，引擎内部又分成三个组件。\nTokenizerManager 和 HTTP 层同在主进程里。模型处理的是一串整数编号，文字要先转换成编号才能交给它，这一步叫做分词，第 3 章会详细讲。TokenizerManager 负责分词，然后把请求交给调度器。它还记着每个请求是从哪个 HTTP 连接来的，结果回来时，由它交还给对应的连接。\nScheduler，即调度器，运行在单独的子进程里，是整个引擎的核心。它持有模型，决定每一轮把哪些请求组成一批，驱动 GPU 完成计算，再把这一轮产生的新编号发出去。上一节提到的批处理和显存管理，都由它负责。\nDetokenizerManager 运行在另一个子进程里，做的是分词的反向工作：把调度器送来的编号还原成文字，再发回 TokenizerManager。\n三个组件之间用 ZMQ 传递消息。ZMQ 是一个消息通信库，在这里可以把它理解为进程之间的轻量管道，每条管道有自己的地址。\n注释没有交代为什么要拆成三个进程，但从各自的工作可以推断出原因。调度器存在的意义是让 GPU 尽量不停地算，它每一轮都要尽快准备好下一批输入。分词和反分词则是纯粹的 CPU 字符串处理，请求一多就相当耗时。SGLang 的主体是 Python 代码，而在常用的 CPython 解释器里，同一个进程内同一时刻只有一个线程能执行 Python 代码。如果把调度循环和文字处理放在同一个进程里，前者就会被后者拖慢。拆成不同的进程以后，这三段工作才能真正并行。\n启动的顺序也和这种分工相吻合。launch_server 先调用 Engine._launch_subprocesses 把引擎拉起来，拿到 tokenizer_manager（第 3256–3269 行），再带着它启动 HTTP 服务（第 3305–3316 行）。_launch_subprocesses 内部先启动调度器进程（engine.py 第 1292–1294 行），接着启动反分词进程，然后在主进程里创建 TokenizerManager，最后等待调度器报告就绪（第 1403–1435 行）。把这几处摘在一起，省略多分词进程、子进程看门狗等分支，是这样的：\nscheduler_init_result, scheduler_procs = cls._launch_scheduler_processes(\n    server_args, port_args, run_scheduler_process_func, **launch_kwargs\n)\n# ……\ndetoken_procs, detoken_names = cls._launch_detokenizer_subprocesses(\n    server_args=server_args,\n    port_args=port_args,\n    run_detokenizer_process_func=run_detokenizer_process_func,\n)\ntokenizer_manager, template_manager = init_tokenizer_manager_func(\n    server_args, port_args\n)\nscheduler_init_result.wait_for_ready()\ntokenizer_manager.max_req_input_len = scheduler_init_result.scheduler_infos[\n    0\n][\"max_req_input_len\"]\n调度器最先启动，因为它要加载模型，这是整个启动过程中最慢的一步，越早开始越好。port_args 在这几个调用之间一路传递，里面装着各条 ZMQ 管道的地址，三个组件正是靠这些地址找到彼此的。\n最后一行值得多看一眼。单个请求最多能带多长的输入，是调度器在加载完模型、清点过显存之后告诉 TokenizerManager 的。这个上限由实际负责计算的一方给出，接收请求的一方照此执行。接收请求的组件不越过负责计算的组件去做判断，这种边界在后面的源码里会反复看到。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>认识 SGLang：从大模型推理到第一个请求</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/01.html#一条请求的往返",
+    "href": "chapters/01.html#一条请求的往返",
+    "title": "1  认识 SGLang：从大模型推理到第一个请求",
+    "section": "一条请求的往返",
+    "text": "一条请求的往返\n开头那条 curl 请求访问的是 SGLang 自己的 /generate 接口。它比 OpenAI 兼容接口少一层格式转换，主干更清楚；兼容接口在第 6 章。\n路由函数在 http_server.py 第 962–975 行：\n@app.api_route(\n    \"/generate\",\n    methods=[\"POST\", \"PUT\"],\n    response_class=SGLangORJSONResponse,\n)\nasync def generate_request(obj: GenerateReqInput, request: Request):\n    contract_error = generate_contract_error(await request.json())\n    if contract_error is not None:\n        return ORJSONResponse(status_code=400, content={\"error\": contract_error})\n    return await serve_generate_request(obj, request)\nFastAPI 根据参数的类型注解，把请求体解析成一个 GenerateReqInput 对象，于是 obj.text 就是“法国的首都是”。request 是原始的 HTTP 请求，后面会用它来判断客户端是否已经断开。路由先检查请求是否符合接口约定，然后交给 serve_generate_request。我们只看不要求流式输出的情况，这个分支的核心只有两条语句（第 1017–1025 行，省略了异常处理）：\nret = await _global_state.tokenizer_manager.generate_request(\n    obj, request\n).__anext__()\nreturn orjson_response(ret)\ngenerate_request 是一个异步生成器。流式请求时它会产出多次结果，每次带着一段新输出；非流式请求时它只在请求结束后产出一次。__anext__() 取的就是这第一个、也是唯一一个结果。HTTP 层做到这里便只剩下等待，它既不分词，也不接触模型。\nTokenizerManager 中对应的代码是整条链路的骨架（tokenizer_manager.py 第 1075–1083 行）：\nif obj.is_single:\n    tokenized_obj = await self._tokenize_one_request(obj)\n    state = self.rid_to_state[obj.rid]\n    if obj.return_prompt_token_ids:\n        state.prompt_token_ids = list(tokenized_obj.input_ids)\n    await self._send_one_request(tokenized_obj)\n    async for response in self._wait_one_response(obj, request):\n        yield response\n先分词，再发送，然后等待。_tokenize_one_request 产出的是一个 TokenizedGenerateReqInput 对象，文字已经换成了编号，存放在 input_ids 里，采样参数等设置也一并装了进去。_send_one_request 把这个对象通过 ZMQ 发给调度器。\n等待的机制值得细看。每个请求有一个唯一编号 rid，rid_to_state 是以它为键的一张表，表中的 ReqState 对象记录这个请求已经收到的输出，以及一个 asyncio.Event。所谓等待，就是在这个事件上 await（第 2252–2260 行）。主进程里的所有请求共用一个 asyncio 事件循环，await 会让出控制权，事件循环转而去处理别的连接。因此即使有上千个请求同时在等结果，主进程也不需要上千个线程。熟悉 Node.js 的读者，可以把它想象成每个请求都挂着一个尚未 resolve 的 Promise。\n请求发出之后，就进入了调度器进程。调度器在 event_loop_normal 里不停地循环（scheduler.py 第 2190–2222 行）。去掉暂停、调试和不变式检查等细节，循环的主体是：\nwhile True:\n    self.ingest_requests()\n    plan = self.get_next_batch_to_run(\n        running_batch=self.running_batch, last_batch=self.last_batch\n    )\n    self.running_batch = plan.running_batch\n    batch = plan.batch_to_run\n    if batch:\n        result = self.run_batch(batch)\n        self.process_batch_result(batch, result)\n    else:\n        self.on_idle()\n    self.last_batch = batch\n每转一圈，调度器先用 ingest_requests 收下新到的请求，再由 get_next_batch_to_run 决定这一轮计算哪些请求，run_batch 在 GPU 上把这批请求算一步，process_batch_result 记录结果并把新产生的编号发出去。循环里找不到“先把请求 A 处理完，再处理请求 B”这样的结构。每一轮都从所有在场的请求里挑出一批，算完一步就回到开头，看看有没有新请求要加进来。我们的请求会在这个循环里出现很多轮，每一轮只往前推进一小步。第 13 章会逐段拆开这个循环。\n每一轮产生的新编号，由调度器的输出模块（output_streamer.py 中的 stream_output）打包成 BatchTokenIDOutput，发给反分词进程。DetokenizerManager 的主循环更简单（detokenizer_manager.py 第 164–172 行）：\nwhile True:\n    with self.soft_watchdog.disable():\n        recv_obj = sock_recv(self.recv_from_scheduler)\n    output = self._request_dispatcher(recv_obj)\n    if output is not None:\n        sock_send(self.send_to_tokenizer, output)\n    self.soft_watchdog.feed()\n它从调度器那条管道上收一条消息，按消息的类型交给对应的处理函数。对 BatchTokenIDOutput 来说，处理函数把编号还原成文字，组装成 BatchStrOutput，再从另一条管道发给 TokenizerManager。soft_watchdog 是一个看门狗，用来发现循环长时间卡住的情况，与数据流无关。\n回到主进程，TokenizerManager 的 handle_loop（第 2825–2838 行）一直在等反分词进程的消息。收到 BatchStrOutput 后，它交给 _handle_batch_output 处理。一个 BatchStrOutput 可能同时装着好几个请求的输出，_handle_batch_output 按 rid 逐个找到对应的 ReqState，把输出追加进 out_list，再调用 event.set()（第 3141–3160 行）。\n事件一旦触发，前面停在 await 上的那段代码就被事件循环唤醒。它取出 out_list 里的内容，检查请求是否已经结束。对非流式请求来说，没有结束就继续等下一次唤醒；结束了，才把最终结果交给 HTTP 层。HTTP 层把结果序列化成 JSON，返回给 curl。图 1.1 把这一圈画了出来。\n\n\n\n\n\n\n图 1.1 一条请求经过的三个进程。箭头旁标的是管道里传递的消息类型。一条请求只进入调度器一次，却会沿着下半圈的环路走很多轮。\n\n\n\n调度器循环里的 run_batch 是这条链路上唯一还没有打开的环节。它算的究竟是什么？一条请求为什么要在循环里转那么多轮，每一轮产生的编号又代表什么？",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>认识 SGLang：从大模型推理到第一个请求</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/02.html",
+    "href": "chapters/02.html",
+    "title": "2  一次只写一个 token",
+    "section": "",
+    "text": "模型的输出是一排分数\n在第 1 章的 curl 请求里加上 \"stream\": true，服务就会边生成边推送，客户端收到的内容是一小段一小段到达的。同一条请求在调度器循环里也被计算了很多轮。两件事出自同一个原因：模型的生成方式本身就是逐段进行的。推理引擎里几乎所有设计，都以这种生成方式为出发点。\n第 1 章说过，模型处理的是整数编号。每个模型都有一张固定的编号表，叫做词表；表里的每一项叫做一个 token，它可能是一个汉字、一个词、一个标点，也可能是一个词的一部分。文字如何切成 token，是第 3 章的内容。下面假设编号已经准备好，只看编号进入模型以后发生什么。\n模型每做一次计算，读入一串编号，输出的却不是一段文字，而是一排数：词表里有多少项，就有多少个数，每个数是对应 token 作为“下一个 token”的分数。这排分数在源码和文献里都叫 logits。分数越高，表示模型认为这个 token 越适合接在已有内容后面。真实模型的词表有十几万项，为了能在纸上算，下面用一个只有 8 项的词表：\n第 0 项是一个特殊 token，表示生成到此结束，后面讲停止条件时会用到它。\n第 1 章的请求文字是“法国的首都是”，在这个词表里对应输入 [1, 2, 3, 4]。模型算一次，给出 8 个分数：\n这些分数是为了演示编出来的，但它们的形态和真实情况一致：每个候选都有一个分数，有高有低，有正有负。分数本身也不是概率，3.2 并不意味着三成多的把握，把分数换算成概率的方法第 11 章再讲。\n拿到分数以后，要按某种规则从中选出一个编号。最简单的规则是选分数最高的那一项，叫做贪心选择。这里最高分是 3.2，对应编号 5，即“巴黎”。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>一次只写一个 token</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/02.html#模型的输出是一排分数",
+    "href": "chapters/02.html#模型的输出是一排分数",
+    "title": "2  一次只写一个 token",
+    "section": "",
+    "text": "编号   0       1     2    3     4    5     6    7\ntoken  &lt;结束&gt;  法国  的   首都  是   巴黎  。   里昂\n\n\n编号   0     1     2     3     4     5    6    7\n分数   0.3  -1.5  -0.8  -2.0  -1.1  3.2  0.4  2.9",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>一次只写一个 token</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/02.html#选出来的-token-成为下一轮的输入",
+    "href": "chapters/02.html#选出来的-token-成为下一轮的输入",
+    "title": "2  一次只写一个 token",
+    "section": "选出来的 token 成为下一轮的输入",
+    "text": "选出来的 token 成为下一轮的输入\n选出“巴黎”以后，把它追加到输入后面，输入变成 [1, 2, 3, 4, 5]。接下来模型要回答的问题已经变了：上一轮问的是“法国的首都是”后面接什么，这一轮问的是“法国的首都是巴黎”后面接什么。模型再算一次：\n编号   0     1     2     3     4     5     6    7\n分数   1.0  -2.2  -0.5  -1.9  -1.3  -0.7  4.1  -1.8\n最高分是编号 6，句号。输入变成 [1, 2, 3, 4, 5, 6]。第三轮，编号 0 的 &lt;结束&gt; 得分最高，生成到此为止。这条请求一共算了三轮，产出了 [5, 6] 两个 token，还原成文字就是“巴黎。”。\n\n\n\n\n\n\n图 2.1 一轮的输出如何成为下一轮的输入。外圈的箭头是整条循环中最关键的依赖：这一轮选出的 token，下一轮要作为输入读进去。\n\n\n\n这个过程有一个必然的后果：第二轮的分数必须等第一轮选完之后才能算。第一轮里“里昂”的分数是 2.9，和“巴黎”的 3.2 相差不大。如果选择规则带有随机性（第 11 章会讲到这样的规则），第一轮完全可能选中“里昂”，那么第二轮的输入就是“法国的首都是里昂”，分数也会随之不同。在第一轮选定之前，第二轮连输入是什么都不知道，自然无法提前计算。\n所以模型每轮只能往前走一个 token，生成 N 个 token 就要算 N 轮。这种“用自己已经生成的内容作为后续输入”的方式，叫做自回归生成。第 1 章说推理请求会在服务里停留很久，原因就在这里：一段几百个 token 的回复，意味着几百轮计算。\n这里还有两件事值得先记下，后面的章节会分别展开。其一，每一轮都把全部已有内容重新读一遍，看上去有大量重复计算，第 12 章会讲到这些重复如何被消除。其二，一条请求内部的各轮必须先后进行，但不同请求之间没有这种依赖，第一条请求的第 5 轮和第二条请求的第 2 轮完全可以放在一起算。调度器把多条请求凑成一批，依靠的正是这一点。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>一次只写一个 token</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/02.html#在-sglang-里选出一个编号",
+    "href": "chapters/02.html#在-sglang-里选出一个编号",
+    "title": "2  一次只写一个 token",
+    "section": "在 SGLang 里选出一个编号",
+    "text": "在 SGLang 里选出一个编号\nSGLang 中负责“按规则选出编号”的是采样器，位于 layers/sampler.py。它的 forward 方法拿到模型算出的分数后，先判断这一批请求是否都使用贪心选择，如果是，就对分数取最大值的位置（sampler.py 第 178 行与第 212–220 行，省略了追踪代码和 AMD GPU 的专用分支）：\nlogits = logits_output.next_token_logits\n# ……\nif sampling_info.is_all_greedy:\n    batch_next_token_ids = sampler_argmax(logits)\nnext_token_logits 就是上面那排分数，不过它是一个二维数组：每一行对应批次里的一条请求，每一行的长度等于词表大小。sampler_argmax 对每一行分别求最大值所在的位置，返回一列编号，第 i 个编号属于第 i 条请求。以我们的第一轮为例，如果这一批只有这一条请求，logits 就是一个 1 行 8 列的数组 [[0.3, -1.5, -0.8, -2.0, -1.1, 3.2, 0.4, 2.9]]，结果是 [5]。它返回的是位置 5，而不是分数 3.2，位置就是编号。\nis_all_greedy 是怎么来的？调用方并不需要显式说“我要贪心”。SamplingParams 在规范化参数时，把温度为 0 的请求改写成 top_k = 1（sampling_params.py 第 263–266 行）：\nif 0 &lt;= self.temperature &lt; _SAMPLING_EPS:\n    # top_k = 1 means greedy sampling\n    self.temperature = 1.0\n    self.top_k = 1\ntop_k = 1 的意思是只在分数最高的 1 个候选里选，也就是贪心选择。组批时，如果每条请求的 top_k 都不超过 1，整批就标记为 is_all_greedy（sampling_batch_info.py 第 788 行），采样器就可以走上面这条最简单的路径。温度和 top_k 的完整含义留到第 11 章。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>一次只写一个 token</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/02.html#选出的编号写到哪里",
+    "href": "chapters/02.html#选出的编号写到哪里",
+    "title": "2  一次只写一个 token",
+    "section": "选出的编号写到哪里",
+    "text": "选出的编号写到哪里\n采样器只负责选，选出来的编号要记到对应请求的名下。调度器为每条请求维护一个 Req 对象，它的 output_ids 列表按顺序记录这条请求已经生成的 token。每一轮计算结束后，调度器处理结果的代码逐条请求地把新编号追加进去（batch_result_processor.py 第 1218–1236 行，只保留常规路径）：\nnext_token_id = next_token_ids[i]\n# ……\nreq.output_ids.extend(next_token_id)\nnew_accept_len = len(next_token_id)\n# ……\nreq.update_finish_state(new_accept_len)\ni 是这条请求在批次里的位置。next_token_ids[i] 是一个列表，在普通的逐 token 生成中只有一个元素；第 25 章讲推测解码时，一轮可以接受多个 token，这里的列表才会变长。源码因此用 extend 而不是 append，并把这一轮新增的个数记在 new_accept_len 里，交给 update_finish_state 判断这条请求是否该结束。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>一次只写一个 token</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/02.html#什么时候停下来",
+    "href": "chapters/02.html#什么时候停下来",
+    "title": "2  一次只写一个 token",
+    "section": "什么时候停下来",
+    "text": "什么时候停下来\n循环总要结束。前面的例子里，模型自己选出了 &lt;结束&gt;；实际服务还要考虑另外两种情况：调用方指定了一些停止标记，或者输出长度达到了上限。第 1 章请求里的 max_new_tokens 就是这个上限，不指定时默认是 128（sampling_params.py 第 167 行）。\nReq.update_finish_state 依次检查这些条件（schedule_batch.py 第 1457–1498 行）。去掉外部提前要求结束的分支、越界编号的防御检查和语法约束的分支，主干是这样的：\nnew_accepted_tokens = self.output_ids[-new_accepted_len:]\n\nif self._check_str_based_finish(new_accepted_len):\n    self._cap_finished_len_at_max_new_tokens()\n    return\n\nif self._check_token_based_finish(new_accepted_tokens):\n    self._cap_finished_len_at_max_new_tokens()\n    return\n\nif len(self.output_ids) &gt;= self.sampling_params.max_new_tokens:\n    self.finished_reason = FINISH_LENGTH(\n        length=self.sampling_params.max_new_tokens\n    )\n    self.finished_len = self.sampling_params.max_new_tokens\n    return\n第一行用刚才传进来的 new_accepted_len，从 output_ids 末尾取出本轮新增的 token。随后先检查停止字符串，即调用方要求“生成出某段文字就停”；再检查停止 token，包括模型的结束 token 和调用方指定的停止编号；最后才比较长度。前两种情况的结束原因会记成 FINISH_MATCHED_STR 或 FINISH_MATCHED_TOKEN，长度用尽则记成 FINISH_LENGTH。\n这三个类最终都会转换成返回给调用方的 finish_reason（req_types.py 第 521–566 行）。匹配到停止条件的两类都输出 \"type\": \"stop\"，长度用尽的输出 \"type\": \"length\"：\nclass FINISH_LENGTH(BaseFinishReason):\n    def __init__(self, length: int):\n        super().__init__()\n        self.length = length\n\n    def to_json(self):\n        return {\n            \"type\": \"length\",  # to match OpenAI API's return value\n            \"length\": self.length,\n        }\n对调用方来说，这个区分很有实际意义。假如一次请求返回的文字停在半句话上，只看文字无法判断发生了什么。如果 finish_reason 是 length，说明输出被 max_new_tokens 截断了，该检查的是长度上限；如果是 stop，说明模型自己认为已经说完了，问题要到输入内容或模型本身去找。排查时先看结束原因，可以少走很多弯路。\n生成循环的输入和输出都是编号，而 curl 发来的是字符串，最后想拿到的也是字符串。两种表示之间的转换，由分词器完成。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>一次只写一个 token</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/03.html",
+    "href": "chapters/03.html",
+    "title": "3  从字符串到 token ID",
+    "section": "",
+    "text": "同样六个字，三个编号\n上一章的生成循环从一串编号开始，也以一串编号结束。第 1 章的 curl 发来的却是字符串，最后想拿回去的也是字符串。连接两端的这一步叫做分词：把字符串切成 token，再查出每个 token 的编号；它的反方向，把编号还原成字符串，叫做反分词。\n拿一个真实的模型来试。分词规则最容易在中文短语上看出端倪，这里随手取一个短语“预计周五送达”，用 Qwen2.5-0.5B-Instruct 的分词文件处理它，得到的是三个编号：\n六个汉字切成了三个 token，每个 token 恰好是一个常用词。再单独处理“周”和“五”，分别得到 40542 和 75108。逐字查表再拼起来，结果是 [40542, 75108]；把两个字连在一起处理，结果却是 [110183]。同一段文字的编号，取决于它和前后的字怎样组合，逐字处理再拼接得不到整句的结果。\n这组数字来自本书仓库里的 examples/03_tokenize.py。脚本只加载分词文件，不加载模型，也不启动 SGLang，并且关闭了自动添加特殊 token 的选项，只看原始文字的编码与解码：",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>从字符串到 token ID</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/03.html#同样六个字三个编号",
+    "href": "chapters/03.html#同样六个字三个编号",
+    "title": "3  从字符串到 token ID",
+    "section": "",
+    "text": "预计      周五      送达\n102042   110183   113737\n\n\npython -m pip install 'tokenizers==0.22.2'\ncurl -fL 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775/tokenizer.json' -o tokenizer.json\npython examples/03_tokenize.py tokenizer.json --self-test\n\n\n\n\n\n\n图 3.1 六个汉字得到三个编号。编号与切分方式都属于这一版 Qwen 分词文件，换一个模型，结果就会不同。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>从字符串到 token ID</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/03.html#词表与切分规则",
+    "href": "chapters/03.html#词表与切分规则",
+    "title": "3  从字符串到 token ID",
+    "section": "词表与切分规则",
+    "text": "词表与切分规则\n这个结果说明，分词需要两样东西。一样是词表：它记录每个 token 的编号，“周”“五”“周五”在 Qwen 的词表里各占一项。另一样是切分规则：面对一段具体的文字，它决定这一次用哪些 token 去覆盖它。词表回答“这个 token 叫几号”，切分规则回答“这段文字切成哪几块”。\nQwen 使用的切分方法叫做 BPE（Byte Pair Encoding，字节对编码）。它的思路是从最小的单位出发，按照一张事先排好优先级的合并表，反复把相邻的两个单位合并成一个更大的单位，直到没有可以合并的为止。“周”和“五”相邻，而合并表里有“周 + 五 → 周五”这一条，于是两个字被合成了一个 token。合并表和词表在训练分词器时一次性确定，随模型一起发布；处理请求时只是照表执行，不会根据这条请求学习新的切法。\n所谓“最小的单位”，在 Qwen 这类分词器里是字节，而不是字符。一个汉字在 UTF-8 编码下占 3 个字节，常用汉字和常用词早已在合并表里合成了完整的 token，生僻字则可能停留在更小的粒度：一个字由两个 token 共同表示，每个 token 只覆盖它的一部分字节。这种做法的好处是任何文字都能被编码，不会出现“词表里没有这个字”的情况；代价是一个 token 未必对应一段完整的字符。\n由此可以得出两个在工程上很重要的结论。\n第一，文字的长度不能直接换算成 token 数。上面的例子里六个字是三个 token，换一段生僻的文字，六个字可能变成十几个 token；英文、代码、表情符号又各有各的比例。模型的上下文长度、max_new_tokens，以及按量计费的接口，计量单位都是 token。要知道一段文字有多少 token，唯一可靠的办法是用同一个分词器实际处理一遍。\n第二，反分词不能逐个 token 地独立进行。把 [102042, 110183, 113737] 整体交给同一个分词器解码，可以得到原句；但如果某个汉字被拆在两个 token 里，单独解码其中一个，得到的只是半个字符的字节，无法显示成文字。生成是一个 token 一个 token进行的，流式输出却要把文字尽早推给客户端，这两者之间的矛盾要由反分词进程专门处理，第 6 章会读到它的做法。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>从字符串到 token ID</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/03.html#sglang-在哪里分词",
+    "href": "chapters/03.html#sglang-在哪里分词",
+    "title": "3  从字符串到 token ID",
+    "section": "SGLang 在哪里分词",
+    "text": "SGLang 在哪里分词\n第 1 章已经看过，TokenizerManager 收到请求后的第一步是调用 _tokenize_one_request。现在可以进去看它做了什么。这个函数要兼顾图像、音频、预先计算好的向量等多种输入，对一条只有文字的普通请求来说，起作用的只是开头这一段（tokenizer_manager.py 第 1227–1279 行，省略了多模态和向量输入的分支）：\ninput_text = obj.text\nif obj.input_ids is not None:\n    input_ids = obj.input_ids\nelse:\n    if self.tokenizer is None:\n        raise ValueError(\n            \"The engine initialized with skip_tokenizer_init=True cannot \"\n            \"accept text prompts. ...\"\n        )\n    input_ids, token_type_ids = await self._tokenize_texts(\n        input_text, is_cross_encoder_request\n    )\n这里有一个容易忽略的分支：如果调用方在请求里直接给出了 input_ids，SGLang 就不再分词，原样使用。这条路径在两种场合很有用。一是调用方自己已经分好词，比如需要精确控制输入的评测程序；二是服务启动时用 skip_tokenizer_init 关闭了分词器，这时服务只接受编号，文字请求会直接报错，也就是上面 raise 的那一行。\n普通情况下，文字交给 _tokenize_texts。它的核心是调用 self.tokenizer（第 1192–1203 行）：\nif not is_cross_encoder and (not getattr(self.tokenizer, \"is_fast\", False)):\n    input_ids = [self.tokenizer.encode(t) for t in tokenizer_input]\n    token_type_ids = None\nelse:\n    encoded = self.tokenizer(tokenizer_input, **tokenizer_kwargs)\n    input_ids = encoded[\"input_ids\"]\nself.tokenizer 是在 TokenizerManager 初始化时按模型路径加载的 Hugging Face 分词器对象（第 756 行），读的正是上一节用到的那类分词文件。is_fast 表示它是否由 Rust 实现的 tokenizers 库驱动；快慢两个分支调用方式不同，词表和切分结果是一样的。tokenizer_input 总是一个列表，单条文字也会被包成只有一个元素的列表，分完之后再按原来的形状取回（第 1222–1225 行）。对我们的例子，input_ids 最终就是 [102042, 110183, 113737] 这样一串整数。\n分词发生在主进程里，这正是第 1 章所说的 CPU 工作。如果并发请求很多，分词会占用主进程大量时间。SGLang 为此提供了两种缓解办法：一种是在同一进程内把短时间内到达的多条文字攒成一批再交给分词器，即 _tokenize_texts 里 async_dynamic_batch_tokenizer 那个分支；另一种是启动多个分词进程，即第 1 章启动代码里省略掉的多分词进程分支。两者都要在启动参数里显式打开。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>从字符串到 token ID</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/03.html#按-token-检查长度",
+    "href": "chapters/03.html#按-token-检查长度",
+    "title": "3  从字符串到 token ID",
+    "section": "按 token 检查长度",
+    "text": "按 token 检查长度\n分完词，请求的长度第一次有了可靠的度量。TokenizerManager 接着用 _validate_one_request 检查它（第 1467–1484 行，省略了自动截断的分支）：\n_max_req_len = self.context_len\ninput_token_num = len(input_ids) if input_ids is not None else 0\ninput_token_num += self.num_reserved_tokens\n\nif input_token_num &gt;= self.context_len:\n    raise ValueError(\n        f\"The input ({input_token_num} tokens) is longer than the \"\n        f\"model's context length ({self.context_len} tokens).\"\n    )\ncontext_len 是模型能处理的最大 token 数，来自模型配置。比较的对象是 len(input_ids)，也就是 token 的个数，而不是 len(obj.text)。这和上一节的结论一致：只有分完词，长度才有意义。紧随其后还有一项检查，看输入长度加上 max_new_tokens 是否超过上下文长度（第 1487–1511 行），因为生成出来的 token 同样要占用上下文。\n这还不是最后一道关卡。请求到达调度器后，调度器会用第 1 章提到的 max_req_input_len 再检查一次（scheduler.py 第 3665–3673 行）：\nerror_msg = validate_input_length(\n    req,\n    self.max_req_input_len,\n    get_serving().allow_auto_truncate,\n)\nif error_msg:\n    req.set_finish_with_abort(error_msg)\n    self._add_request_to_queue(req)\n    return\n两次检查依据的上限不同。context_len 是模型本身的能力，max_req_input_len 则取决于这台机器实际可用的显存。调度器在启动时清点出显存里最多能存放多少个 token 的中间结果，取它和上下文长度两者中较小的一个，再留出几个 token 的余量（tp_worker.py 第 570–574 行）：\nmax_req_len = min(\n    self.model_config.context_len - 1,\n    kv_capacity - 1,\n)\nmax_req_input_len = max_req_len - 5\n显存不够大时，kv_capacity 会小于上下文长度，这台机器能接受的输入也就比模型的标称能力更短。“中间结果”具体是什么、为什么按 token 计量，第 12 章会讲。\n模型的上下文长度在主进程里就能判断，所以 TokenizerManager 先拦下明显超长的请求；显存容量只有调度器清楚，所以第二道检查放在调度器里。没通过这道检查的请求不会抛出异常，而是被标记为中止，照常放进队列，再沿着第 1 章那条返回路径把错误信息送回调用方。\n/generate 请求里只有一段 text。聊天应用发送的却是一组带角色的消息：哪句是系统设定，哪句是用户说的，哪句是助手之前的回答。这些角色信息也要进入模型的输入，而模型只认识 token，所以消息必须先排成一段文字，才能交给分词器。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>从字符串到 token ID</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04.html",
+    "href": "chapters/04.html",
+    "title": "4  聊天模板：消息怎样变成一段输入",
+    "section": "",
+    "text": "为什么不能直接拼接\n/generate 请求只有一段 text，模型拿到的就是这段文字本身。实际的聊天应用不这样组织输入。它们发送的是一组消息，每条消息带一个角色：\nsystem 消息是给模型的背景设定，user 消息是用户说的话；多轮对话里还会有 assistant 消息，记录模型之前的回答。可是第 2 章已经看到，模型的输入只有一串编号，没有“角色”这样的结构。角色信息必须以某种方式写进这串编号里，具体做法是先把消息列表排成一段文本，再分词。\n最省事的办法是把各条消息的内容首尾相连：“用一句话回答。法国的首都是哪里？”。这样做至少丢掉了两样东西。\n一是边界。模型看不出哪一句是给它的设定、哪一句是用户的提问。到了多轮对话，模型自己之前说过的话和用户说的话混在一起，它更无从分辨。\n二是起点。第 2 章的生成循环是“在已有内容后面接着写”。如果输入停在用户的问句上，模型可能顺着用户的口吻往下写，比如再追问一句，而不是以助手的身份作答。输入的末尾需要明确告诉模型：下面轮到助手说话了。\n模型在训练时见过大量按固定格式排好的对话，格式里用一些专门的标记划分角色、标明每条消息的起止。推理时只有按同样的格式排列输入，模型才能正确理解“谁在说话、现在该谁说”。把消息列表排成这种格式的规则，叫做聊天模板。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>聊天模板：消息怎样变成一段输入</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04.html#一个具体的模板",
+    "href": "chapters/04.html#一个具体的模板",
+    "title": "4  聊天模板：消息怎样变成一段输入",
+    "section": "一个具体的模板",
+    "text": "一个具体的模板\nQwen2.5 系列使用的格式如下。对上面两条消息，模板渲染出的文本是：\n&lt;|im_start|&gt;system\n用一句话回答。&lt;|im_end|&gt;\n&lt;|im_start|&gt;user\n法国的首都是哪里？&lt;|im_end|&gt;\n&lt;|im_start|&gt;assistant\n每条消息以 &lt;|im_start|&gt; 加角色名开头，以 &lt;|im_end|&gt; 结尾。这两个标记在词表里是特殊 token：每个在分词时整体对应一个编号，是专门留给格式使用的，不代表任何普通文字。模型在训练中学会了它们的含义，&lt;|im_start|&gt;user 之后是用户的话，&lt;|im_end|&gt; 表示一条消息说完了。\n最后一行 &lt;|im_start|&gt;assistant 后面没有内容，这就是生成的起点。模型看到这里，知道接下来要以助手的身份写一条消息。在 Hugging Face 的模板接口里，是否追加这一行由参数 add_generation_prompt 控制，生成回复时它总是打开的。\n起点有了，终点也随之确定。模型写完回复以后，会按训练时学到的格式输出 &lt;|im_end|&gt;。Qwen2.5 把这个 token 配置为结束 token 之一，第 2 章的 _check_token_based_finish 检查到它，就以 FINISH_MATCHED_TOKEN 结束生成。模板决定了输入的格式，也间接决定了模型怎样表示“说完了”。\n\n\n\n\n\n\n图 4.1 从消息列表到一段文本。模板的产物是一段普通文本，其中夹着特殊 token。生成起点是这段文本的最后一部分。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>聊天模板：消息怎样变成一段输入</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04.html#每个模型有自己的格式",
+    "href": "chapters/04.html#每个模型有自己的格式",
+    "title": "4  聊天模板：消息怎样变成一段输入",
+    "section": "每个模型有自己的格式",
+    "text": "每个模型有自己的格式\n不同模型的训练格式并不相同。同样两条消息，Llama 3 系列的模板会渲染成：\n&lt;|begin_of_text|&gt;&lt;|start_header_id|&gt;system&lt;|end_header_id|&gt;\n\n用一句话回答。&lt;|eot_id|&gt;&lt;|start_header_id|&gt;user&lt;|end_header_id|&gt;\n\n法国的首都是哪里？&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;\n\n标记的名字、换行的位置、开头是否有一个表示文本开始的 token，都和 Qwen 不同，但结构是一样的：标出角色，划清边界，末尾留下助手回合的开头。把 Qwen 的格式喂给 Llama，模型并不认得这些标记，输出质量会明显下降。因此模板必须和模型配套。\n模型发布时，模板通常随分词器一起提供，存放在 tokenizer_config.json 的 chat_template 字段里。它是一段 Jinja 程序。Jinja 是 Python 生态里常用的文本模板语言，带有循环和条件判断，所以模板能处理多轮对话、可选的 system 消息等各种情况。有些模型的模板还会做更多的事：没有 system 消息时补上一条默认的设定；把调用方提供的工具定义按特定格式写进输入，让模型知道有哪些工具可用；为支持“思考”的模型插入思考段落的开关。工具调用和思考内容的处理留到第 24 章，这里只需要知道，它们同样是通过模板进入输入的。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>聊天模板：消息怎样变成一段输入</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04.html#sglang-如何选用模板",
+    "href": "chapters/04.html#sglang-如何选用模板",
+    "title": "4  聊天模板：消息怎样变成一段输入",
+    "section": "SGLang 如何选用模板",
+    "text": "SGLang 如何选用模板\nSGLang 在启动时由 TemplateManager 决定使用哪个模板（template_manager.py 第 165–212 行）。去掉日志和特性探测，选择顺序是这样的：\nif chat_template_arg:\n    self._load_explicit_chat_template(tokenizer_manager, chat_template_arg)\nelse:\n    self.guess_chat_template_from_model_path(model_path)\n    if self._chat_template_name is None:\n        hf_template = self._resolve_hf_chat_template(tokenizer_manager)\n        if hf_template and tokenizer_manager.tokenizer:\n            tokenizer_manager.tokenizer.chat_template = hf_template\n        # ……\n启动参数 --chat-template 显式指定的模板优先。没有指定时，SGLang 先按模型路径猜测，看是否命中它内置的某个对话格式；如果没有命中，就使用模型自带的 Hugging Face 模板，也就是上一节说的那段 Jinja 程序。大多数现代模型走的是最后这条路。\n于是处理消息时有两条分支。OpenAIServingChat._process_messages 中的这几行负责分流（serving_chat.py 第 1899–1912 行）：\nif request.input_ids is not None:\n    result = MessageProcessingResult(\n        prompt=\"\",\n        prompt_ids=request.input_ids,\n        # ……\n    )\nelif self.template_manager.chat_template_name is None:\n    result = self._apply_jinja_template(request, tools, is_multimodal)\nelse:\n    result = self._apply_conversation_template(request, is_multimodal)\n第一个分支和第 3 章看到的一样：调用方已经给出编号，就原样使用。chat_template_name 为空表示没有选用 SGLang 内置的格式，走 Jinja 模板；否则走内置格式。下面只看 Jinja 这条常见的路径。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>聊天模板：消息怎样变成一段输入</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04.html#渲染与分词",
+    "href": "chapters/04.html#渲染与分词",
+    "title": "4  聊天模板：消息怎样变成一段输入",
+    "section": "渲染与分词",
+    "text": "渲染与分词\n_apply_jinja_template 先把请求里的消息整理成模板期望的形式，例如统一工具消息的内容格式，然后调用 _render_and_encode_chat_template。后者的主干是两步（第 2274–2284 行）：\nrendered_prompt = self.tokenizer_manager.tokenizer.apply_chat_template(\n    messages,\n    tokenize=False,\n    add_generation_prompt=add_generation_prompt,\n    tools=tools,\n    return_dict=False,\n    **template_kwargs,\n)\nprompt_ids = parallel_prompt_encode(\n    self.tokenizer_manager.tokenizer, rendered_prompt, encode_kwargs\n)\n第一步 apply_chat_template(..., tokenize=False) 执行 Jinja 模板，得到上一节那样的文本；tools 和 template_kwargs 作为模板变量传进去，模板自己决定怎样使用它们。第二步把这段文本交给分词器编码，得到 prompt_ids。\n为什么要拆成两步，而不是让 apply_chat_template 一次返回编号？调用处上方的注释给出了原因（第 2132–2136 行）：模板渲染出的文本里已经包含了角色标记和开头的特殊 token，有些分词器在编码时又会默认在最前面加一个表示文本开始的 token，结果开头出现两次。拆开以后，SGLang 可以按分词器的实际行为决定编码时是否关闭自动添加特殊 token。反过来，也有少数分词器把渲染出的文本重新编码时会丢失模板里的控制 token，对这类分词器，SGLang 改用 tokenize=True 一步完成（第 2248–2256 行），启动时还会专门探测分词器属于哪一种（第 487–517 行）。这些细节说明，模板渲染和分词这两步之间并不总是严丝合缝，推理框架需要替调用方把这些差异抹平。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>聊天模板：消息怎样变成一段输入</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04.html#分词提前到了接口层",
+    "href": "chapters/04.html#分词提前到了接口层",
+    "title": "4  聊天模板：消息怎样变成一段输入",
+    "section": "分词提前到了接口层",
+    "text": "分词提前到了接口层\n这里有一个和第 3 章不同的地方。/generate 接口把 text 交给 TokenizerManager，由它分词；而聊天接口在模板渲染之后就地完成了分词，拿到的已经是编号。构造内部请求时，这串编号被放进 GenerateReqInput 的 input_ids 字段（第 1280–1304 行，省略了多模态分支）：\nif request.input_ids is not None or self._can_reuse_text_only_prompt_ids(\n    processed_messages, is_multimodal\n):\n    prompt_kwargs = {\"input_ids\": processed_messages.prompt_ids}\n# ……\nadapted_request = GenerateReqInput(\n    **prompt_kwargs,\n    sampling_params=sampling_params,\n    stream=request.stream,\n    # ……\n)\n这个 GenerateReqInput 随后交给 TokenizerManager 的 generate_request，也就是第 1 章那条路径。到了 _tokenize_one_request，它走的是第 3 章提到的 obj.input_ids is not None 分支，不会再分一次词。第 3 章看那个分支时，它像是为特殊场合准备的；现在可以看到，聊天接口这条最常用的路径恰恰依赖它。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>聊天模板：消息怎样变成一段输入</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05.html",
+    "href": "chapters/05.html",
+    "title": "5  一条请求的完整旅程",
+    "section": "",
+    "text": "编号与登记\n从 curl 发出请求到收到结果，一条请求要穿过三个进程。沿途有几个问题：请求的编号从哪里来？调度器怎样收下一条新请求？客户端中途断开时会发生什么？出错时，错误信息怎样回到调用方？按时间顺序跟着第 1 章那条非流式的 /generate 请求（text 是“法国的首都是”）走一遍，这些问题都能在代码里找到答案。\nHTTP 层把请求交给 TokenizerManager.generate_request 后，第一件事是规范化请求对象。对单条请求，规范化时如果调用方没有给出 rid，就生成一个随机的十六进制字符串（io_struct.py 第 642–643 行）：\nrid 是这条请求在整个服务里的身份。主进程用它找到等待结果的那段代码，调度器用它标识队列里的请求，中止请求时也靠它指明目标。调用方可以自己指定 rid，比如为了把服务日志和自己的追踪系统对上，但这样做就要自己保证唯一。\n接下来 _init_req_state 为请求登记状态（tokenizer_manager.py 第 4147–4162 行，省略了追踪相关的代码）：\nitems 是把单条请求和批量请求统一成的列表，单条请求时只有一项。如果某个 rid 已经在 rid_to_state 里，说明有一条同名的请求还没结束，新请求直接被拒绝。否则就创建一个 ReqState：空的输出列表，finished 为假，一个新的 asyncio.Event，以及请求对象本身。第 1 章说的“等待”，等的就是这个事件。\n这里还有一个容易忽略的细节。第 1 章看到，结果是由 handle_loop 从反分词进程收回来的，可它是什么时候开始运行的？答案在 generate_request 的第一行 self.auto_create_handle_loop()（第 2800–2809 行）：\n接收结果的循环是在第一条请求到来时才创建的，之后的请求发现 event_loop 已经存在，直接返回。这样做的原因是 TokenizerManager 在启动阶段创建，那时 HTTP 服务的事件循环可能还没有开始运行，接收循环必须挂在实际处理请求的那个事件循环上。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>一条请求的完整旅程</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05.html#编号与登记",
+    "href": "chapters/05.html#编号与登记",
+    "title": "5  一条请求的完整旅程",
+    "section": "",
+    "text": "if self.rid is None:\n    self.rid = uuid.uuid4().hex\n\n\nrids = set()\nfor rid, _, _ in items:\n    if rid in self.rid_to_state or rid in rids:\n        raise ValueError(f\"Duplicate request ID detected: {rid}\")\n    rids.add(rid)\n\nnew_states = {}\nfor rid, sub_obj, bootstrap_room in items:\n    time_stats = APIServerReqTimeStats(disagg_mode=self.disaggregation_mode)\n    state = ReqState([], False, asyncio.Event(), sub_obj, time_stats)\n    # ……\n    new_states[rid] = state\n\nself.rid_to_state.update(new_states)\n\n\ndef auto_create_handle_loop(self):\n    if self.event_loop is not None:\n        return\n    loop = get_or_create_event_loop()\n    self.asyncio_tasks.add(\n        loop.create_task(print_exception_wrapper(self.handle_loop))\n    )\n    self.event_loop = loop",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>一条请求的完整旅程</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05.html#分词校验与发送",
+    "href": "chapters/05.html#分词校验与发送",
+    "title": "5  一条请求的完整旅程",
+    "section": "分词、校验与发送",
+    "text": "分词、校验与发送\n登记完成后，请求进入第 3 章讲过的 _tokenize_one_request：有 input_ids 就直接用，否则分词；然后用 _validate_one_request 按 token 数检查长度。不合格的请求在这里抛出 ValueError，它会一路传回 HTTP 层，后面讲错误返回时再看。合格的请求被装进 TokenizedGenerateReqInput。\n发送由 _send_one_request 完成（第 1982–2012 行）。它的前半部分为多模态数据做传输准备，对纯文字请求不起作用；真正的发送是最后几行：\ntokenized_obj.wrap_pickle_fields()\nself._dispatch_to_scheduler(tokenized_obj)\nself._mark_state_dispatched(tokenized_obj.rid)\n_dispatch_to_scheduler 把对象写进通往调度器的 ZMQ 管道（第 812–815 行），写入时用 sock_send 序列化（io_struct.py 第 3001–3006 行）：\ndef sock_send(socket: zmq.Socket, obj: Any, flags: int = 0) -&gt; None:\n    if _USE_PICKLE_IPC:\n        socket.send_pyobj(obj, flags=flags, protocol=pickle.HIGHEST_PROTOCOL)\n        return\n\n    socket.send(msgpack_encode(obj), flags=flags)\n进程之间传的是序列化后的字节，默认用 Python 的 pickle（由环境变量 SGLANG_USE_PICKLE_IPC 控制，默认开启），也可以改用 msgpack。调度器收到后反序列化，得到一个内容相同的 TokenizedGenerateReqInput 对象。发送之后，_mark_state_dispatched 记下“这条请求已经交给调度器”，中止和清理时需要区分请求是否已经发出。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>一条请求的完整旅程</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05.html#调度器收下请求",
+    "href": "chapters/05.html#调度器收下请求",
+    "title": "5  一条请求的完整旅程",
+    "section": "调度器收下请求",
+    "text": "调度器收下请求\n第 1 章看过调度器循环的第一步 ingest_requests。它从 ZMQ 管道里取消息的方式很关键（request_receiver.py 第 149–156 行）：\nwhile True:\n    try:\n        if self.recv_limit_reached(len(recv_reqs)):\n            break\n        recv_req = sock_recv(self.recv_from_tokenizer, zmq.NOBLOCK)\n    except zmq.ZMQError:\n        break\n    recv_reqs.append(recv_req)\nzmq.NOBLOCK 表示不等待：管道里有消息就取，没有就立即抛出 ZMQError，循环随之结束。调度器每一轮都把这段时间里积攒的新请求一次取完（或者取到上限为止），然后马上去做本轮的计算。它绝不会因为暂时没有新请求而停在这里，否则正在生成中的请求就会被拖住。这和主进程用 await 等待结果形成对照：主进程里等待是常态，调度器里等待是浪费。\n取到的消息交给 process_input_requests，由一张按类型分派的表决定每条消息由谁处理（scheduler.py 第 1971–1981 行，节选）：\nself._request_dispatcher = TypeBasedDispatcher(\n    [\n        (TokenizedGenerateReqInput, self.handle_generate_request),\n        (TokenizedEmbeddingReqInput, self.handle_embedding_request),\n        # ……\n        (AbortReq, self.abort_request),\n        # ……\n    ]\n)\n同一条管道上流过的不只是生成请求，还有中止请求、清空缓存、暂停服务等各种控制消息。TypeBasedDispatcher 按消息对象的类型找到处理函数，相当于一张路由表。我们的请求是 TokenizedGenerateReqInput，于是进入 handle_generate_request。\nhandle_generate_request 转交给 _handle_generate_request，后者调用 _create_generation_req，把消息转换成调度器内部的请求对象 Req（第 3387–3392 行）。TokenizedGenerateReqInput 是两个进程之间的消息，只描述请求“是什么”；Req 则是调度器为这条请求维护的工作状态，第 2 章看到的 output_ids、finished_reason 都是它的字段，后面讲显存分配和前缀缓存时，它还会记录占用了哪些显存槽位、命中了多少缓存。\n建好 Req 之后，调度器用第 3 章看过的 validate_input_length 做第二道长度检查，然后调用 _add_request_to_queue，把请求放进等待队列 waiting_queue（第 3891–3913 行）。到这里，请求已经在调度器里有了位置，但还没有被计算。它什么时候被选中、和哪些请求组成一批，由循环的下一步 get_next_batch_to_run 决定，那是第 13 章的内容。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>一条请求的完整旅程</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05.html#回程",
+    "href": "chapters/05.html#回程",
+    "title": "5  一条请求的完整旅程",
+    "section": "回程",
+    "text": "回程\n请求被选中后，每一轮计算产生的新编号沿着第 1 章描述的路径返回：调度器发给反分词进程，反分词进程把编号转成文字发给主进程，handle_loop 收到后交给 _handle_batch_output，按 rid 找到 ReqState，追加输出并触发事件。\n请求结束的那一轮有两处不同。一是输出里带有 finished_reason，ReqState.finished 被置为真；二是 _handle_batch_output 会把这个 rid 从 rid_to_state 里删除（第 3137 行）。删除之后，同一个 rid 可以被新请求再次使用；前面那条重复检查，防的正是两条同名请求同时在服务里的情况。等待中的代码被唤醒，看到 finished 为真，把最终结果交给 HTTP 层。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>一条请求的完整旅程</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05.html#客户端断开",
+    "href": "chapters/05.html#客户端断开",
+    "title": "5  一条请求的完整旅程",
+    "section": "客户端断开",
+    "text": "客户端断开\n调用方不一定会等到结果。用户可能等得不耐烦关掉了页面，调用方的 HTTP 客户端也可能因为自己的超时设置而断开。如果服务对此一无所知，调度器会继续为这条请求计算，直到生成完毕，白白占用 GPU 和显存。所以服务必须发现断开，并且通知调度器停止。\n对非流式请求，发现断开靠的是等待时的超时。第 1 章看过，等待写成了 asyncio.wait_for(state.event.wait(), timeout=...)，超时时间默认是 4 秒。超时并不意味着出错，只是给代码一个机会检查连接（第 2261–2273 行）：\nexcept asyncio.TimeoutError:\n    if (\n        request is not None\n        and not obj.background\n        and await request.is_disconnected()\n    ):\n        self.abort_request(obj.rid)\n        raise ValueError(\n            f\"Request is disconnected from the client side (type 1). Abort request {obj.rid=}\"\n        )\n    continue\n如果客户端已经断开，就中止请求并抛出异常结束这段处理；否则 continue，回到循环开头继续等。请求在运行中时，循环末尾还有一处类似的检查，同样每隔一个超时周期查看一次连接。\n流式请求的处理方式不同。第 1 章看过的 serve_generate_request 在流式分支里，给 StreamingResponse 挂了一个后台任务 create_abort_task（http_server.py 第 1015 行）。Starlette 在响应结束后运行这个任务，无论响应是正常发送完毕，还是因为客户端断开而中断（tokenizer_manager.py 第 2787–2798 行）：\ndef create_abort_task(self, obj: GenerateReqInput):\n    async def abort_request():\n        await asyncio.sleep(2)\n        rids = [obj.rid] if obj.is_single else obj.rid\n        for rid in rids:\n            if rid in self.rid_to_state:\n                self.abort_request(rid)\n\n    background_tasks = BackgroundTasks()\n    background_tasks.add_task(abort_request)\n    return background_tasks\n任务先等 2 秒，再看这条请求是否还在 rid_to_state 里。正常结束的请求早已被删除，什么都不会发生；还在的，说明响应结束时生成尚未完成，也就是客户端提前走了，于是中止它。\n两条路径最后都调用 abort_request（第 2547–2566 行）。它在 ReqState 上记下 abort_sent，避免重复发送，然后构造一个 AbortReq(rid=rid)，沿着发送请求的同一条管道交给调度器。\n调度器的分派表把 AbortReq 交给它自己的 abort_request（scheduler.py 第 6556–6579 行）。如果请求还在等待队列里，就从队列中移除；如果已经在运行的批次里，则调用 req.request_finish(FINISH_ABORT())。源码注释说明了为什么不直接把它从批次里拿掉：被标记结束的请求还会再跑一轮计算，这样就能沿用正常结束时的那套清理代码，释放它占用的显存。中止和正常结束走同一条收尾路径，比另写一套清理逻辑更不容易出错。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>一条请求的完整旅程</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05.html#错误怎样回到调用方",
+    "href": "chapters/05.html#错误怎样回到调用方",
+    "title": "5  一条请求的完整旅程",
+    "section": "错误怎样回到调用方",
+    "text": "错误怎样回到调用方\n请求可能在两个地方被判定为不合格，错误回传的方式也不同。\n在主进程里发现的问题，比如第 3 章的输入超出上下文长度，以 ValueError 的形式抛出。异常沿调用栈传回 HTTP 层，serve_generate_request 捕获它，用 _create_error_response 构造响应（http_server.py 第 2287–2291 行）：\ndef _create_error_response(e):\n    return ORJSONResponse(\n        {\"error\": {\"message\": str(e)}},\n        status_code=getattr(e, \"status_code\", HTTPStatus.BAD_REQUEST),\n    )\n调用方收到一个状态码为 400 的 JSON，message 里是异常的文字。\n在调度器里发现的问题，比如第 3 章的 max_req_input_len 检查失败，就不能抛异常了，因为调度器在另一个进程里，异常传不到 HTTP 层。调度器的做法是调用 set_finish_with_abort（schedule_batch.py 第 1655–1671 行），把请求标记为以 FINISH_ABORT 结束，结束原因里带着错误信息和状态码 400。为了不在一个必然失败的请求上浪费计算，它还把输入替换成只有一个 token。然后请求照常进入队列，作为一条“已经结束”的请求走完正常的返回路径。\n结果回到主进程后，等待中的代码检查结束原因，发现类型是 abort 且带有错误状态码，就交给 _handle_abort_finish_reason 处理（tokenizer_manager.py 第 2183–2213 行）。对非流式请求，它把错误信息重新包装成 ValueError 抛出（状态码不是 400 时则抛出带对应状态码的 HTTPException），接下来的事情就和主进程里发现的错误一样了。\n这种设计把跨进程的错误变成了普通的数据：调度器不需要任何额外的错误通道，错误信息就装在结束原因里，沿着与正常结果相同的路径返回。到了主进程，再转换回异常，交给 HTTP 层统一处理。\n实际应用很少直接调用 /generate。它们大多使用 OpenAI 风格的 /v1/chat/completions 接口，并且希望文字边生成边显示，这条路径因此在前后各多出一层。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>一条请求的完整旅程</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06.html",
+    "href": "chapters/06.html",
+    "title": "6  OpenAI 兼容接口与流式输出",
+    "section": "",
+    "text": "一个兼容请求\n实际的调用方很少直接使用 SGLang 自己的 /generate 接口。OpenAI 的 Chat Completions 接口已经成了事实上的标准格式，各种 SDK、Agent 框架和聊天前端都按它来发请求。SGLang 提供了同样格式的 /v1/chat/completions，现成的客户端只要把地址指向 SGLang 服务就能使用。\n沿用第 4 章的消息，一个要求流式返回的请求是这样的：\n和 /generate 相比，有三处不同。输入是带角色的 messages，而不是一段 text，第 4 章已经讲过它们怎样经过聊天模板变成编号。生成参数直接写在顶层，名字也换成了 OpenAI 的叫法，比如 max_tokens。stream 为真时，返回的不是一个 JSON，而是一串事件。\n需要说明的是，“兼容”指的是接口格式相同，同一个客户端可以对接 SGLang 服务。SGLang 不会把请求转发给 OpenAI，计算全部在本地的推理引擎里完成；各个参数的效果也取决于所部署的模型，不保证与其他服务的行为逐项一致。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>OpenAI 兼容接口与流式输出</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06.html#一个兼容请求",
+    "href": "chapters/06.html#一个兼容请求",
+    "title": "6  OpenAI 兼容接口与流式输出",
+    "section": "",
+    "text": "{\n  \"model\": \"Qwen/Qwen2.5-0.5B-Instruct\",\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"用一句话回答。\"},\n    {\"role\": \"user\", \"content\": \"法国的首都是哪里？\"}\n  ],\n  \"max_tokens\": 32,\n  \"stream\": true\n}",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>OpenAI 兼容接口与流式输出</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06.html#协议适配层",
+    "href": "chapters/06.html#协议适配层",
+    "title": "6  OpenAI 兼容接口与流式输出",
+    "section": "协议适配层",
+    "text": "协议适配层\n路由函数很短（http_server.py 第 1873–1882 行）：\n@app.post(\"/v1/chat/completions\", dependencies=[Depends(validate_json_request)])\nasync def openai_v1_chat_completions(\n    request: ChatCompletionRequest, raw_request: Request\n):\n    \"\"\"OpenAI-compatible chat completion endpoint.\"\"\"\n    return model_json_response(\n        await raw_request.app.state.openai_serving_chat.handle_request(\n            request, raw_request\n        )\n    )\n请求体被解析成 ChatCompletionRequest，它是按 OpenAI 接口定义的数据类；raw_request 是原始 HTTP 请求，和第 1 章 /generate 路由里的 request 作用相同，用来检测连接。真正的处理交给 OpenAIServingChat 对象，它的 handle_request 继承自基类 OpenAIServingBase（serving_base.py 第 80–120 行），去掉日志后的主干是：\nerror_msg = self._validate_request(request)\nif error_msg:\n    return self.create_error_response(error_msg)\n\nloop = asyncio.get_running_loop()\nadapted_request, processed_request = await loop.run_in_executor(\n    None, self._convert_to_internal_request, request, raw_request\n)\n\nif hasattr(request, \"stream\") and request.stream:\n    return await self._handle_streaming_request(\n        adapted_request, processed_request, raw_request\n    )\nelse:\n    return await self._handle_non_streaming_request(\n        adapted_request, processed_request, raw_request\n    )\n三步：校验，转换，按是否流式分流。中间那一步用了 run_in_executor，把转换工作放到线程池里执行。源码注释说明了原因：转换包括渲染聊天模板和对整段输入分词，输入很长时会占用不少 CPU 时间；第 1 章说过，主进程里所有请求共用一个事件循环，如果在事件循环上直接做这些事，其他请求都得等着。分词器的 Rust 实现在工作时会释放 Python 的全局解释器锁，放进线程池以后，它可以和事件循环真正并行。\n_convert_to_internal_request 第 4 章已经读过一部分：渲染模板、分词，把编号装进 GenerateReqInput 的 input_ids。生成参数的翻译由 ChatCompletionRequest.to_sampling_params 完成（protocol.py 第 1313–1325 行，节选）：\nsampling_params = {\n    \"temperature\": get_param(\"temperature\"),\n    \"max_new_tokens\": self.effective_max_tokens,\n    \"min_new_tokens\": self.min_tokens,\n    \"stop\": stop,\n    \"stop_token_ids\": self.stop_token_ids,\n    \"top_p\": get_param(\"top_p\"),\n    \"top_k\": get_param(\"top_k\"),\n    # ……\n}\nOpenAI 的 max_tokens（或者较新的 max_completion_tokens，两者都给时以后者为准）变成了 SGLang 的 max_new_tokens，也就是第 2 章停止条件里比较的那个上限。temperature、top_p 这几项通过 get_param 取值：请求里没有给出时，先看模型自带的生成配置文件 generation_config.json，再退回 SGLang 的默认值（第 1298–1304 行）。所以同一个不带采样参数的请求，换一个模型，生成方式可能不同，因为不同模型的发布者给出的默认值不同。\n转换完成以后，GenerateReqInput 交给 tokenizer_manager.generate_request，此后的旅程和第 5 章完全一样。兼容接口没有自己的生成逻辑，它只是一层翻译。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>OpenAI 兼容接口与流式输出</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06.html#流式响应怎样开始",
+    "href": "chapters/06.html#流式响应怎样开始",
+    "title": "6  OpenAI 兼容接口与流式输出",
+    "section": "流式响应怎样开始",
+    "text": "流式响应怎样开始\n流式请求进入 _handle_streaming_request（serving_chat.py 第 2369–2403 行）：\ngenerator = self._generate_chat_stream(\n    adapted_request, request, raw_request, wire=wire_response\n)\n\n# Kick-start the generator to trigger validation before HTTP 200 is sent.\ntry:\n    first_chunk = await generator.__anext__()\nexcept ValueError as e:\n    return self.create_error_response(str(e))\n\nasync def prepend_first_chunk():\n    try:\n        yield first_chunk\n        async for chunk in generator:\n            yield chunk\n    finally:\n        await generator.aclose()\n\nreturn _ClosingStreamingResponse(\n    prepend_first_chunk(),\n    media_type=\"text/event-stream\",\n    headers=wire_response.headers() or None,\n    background=self.tokenizer_manager.create_abort_task(adapted_request),\n)\n这里有一个细节体现了对 HTTP 协议的照顾。流式响应一旦开始，状态码 200 和响应头就已经发出去了，之后再发现错误，只能把错误信息放进事件流里，客户端拿到的仍然是一个“成功”的响应。而像输入超长这样的错误，要等请求进入 TokenizerManager 分词之后才会发现。所以代码先手动从生成器里取出第一个事件，这一步会驱动请求走完分词和校验；如果抛出 ValueError，此时响应还没开始，可以正常返回 400。取到第一个事件之后，再用 prepend_first_chunk 把它和后续事件接成一个完整的流交给 StreamingResponse。\n最后一行的 create_abort_task 第 5 章已经读过：响应结束后检查请求是否还在进行，还在就说明客户端提前断开了，于是中止它。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>OpenAI 兼容接口与流式输出</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06.html#sse事件怎样分隔",
+    "href": "chapters/06.html#sse事件怎样分隔",
+    "title": "6  OpenAI 兼容接口与流式输出",
+    "section": "SSE：事件怎样分隔",
+    "text": "SSE：事件怎样分隔\ntext/event-stream 是 SSE（Server-Sent Events）的媒体类型。SSE 是一种在 HTTP 响应体里连续发送事件的文本格式：每个事件以 data: 开头，以一个空行结束。上面那个请求返回的事件流，去掉 id、created 等字段后，形状如下：\ndata: {\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"}}]}\n\ndata: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"法国的首都是\"}}]}\n\ndata: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"巴黎。\"}}]}\n\ndata: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n第一个事件只说明角色，内容为空。这是 _generate_chat_stream 在每个回答的第一次输出时专门插入的（第 2596–2614 行）。中间的事件携带文字增量 delta.content，客户端把它们依次拼接起来，就是完整的回答。倒数第二个事件给出结束原因，最后的 data: [DONE] 表示事件流到此为止（第 2825 行）。\n增量是怎样算出来的？默认配置下，TokenizerManager 交给兼容层的 text 是到目前为止的全部文字，兼容层记住上次发到了哪里，只发新增的部分（第 849–854 行）：\noffset = stream_offsets.get(index, 0)\nif get_serving().incremental_streaming_output:\n    delta = content[\"text\"]\nelse:\n    delta = content[\"text\"][offset:]\n    stream_offsets[index] = len(content[\"text\"])\nindex 区分同一个请求里的多个回答（OpenAI 接口允许用参数 n 一次要多个回答），stream_offsets 为每个回答记录已发送的长度。开启 incremental_streaming_output 时，上游直接给出增量，这里就不必再切。\n\n\n\n\n\n\n图 6.1 兼容接口在引擎前后加的一层。绿线是请求，橙线是返回。协议适配层只做翻译，引擎内部的路径与第 5 章相同。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>OpenAI 兼容接口与流式输出</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06.html#反分词为什么要增量",
+    "href": "chapters/06.html#反分词为什么要增量",
+    "title": "6  OpenAI 兼容接口与流式输出",
+    "section": "反分词为什么要“增量”",
+    "text": "反分词为什么要“增量”\n上面的事件里，文字是按“法国的首都是”“巴黎。”这样的片段到达的。这些片段从哪里来？第 1 章说过，调度器每一轮把新编号发给反分词进程，由它还原成文字。最直接的做法是每来一个编号就单独解码一次，把结果追加到已有文字后面。第 3 章已经指出这样做行不通：在字节级 BPE 中，一个 token 可能只覆盖一个汉字的一部分字节，单独解码得到的是无法显示的半个字符。还有一个不那么明显的问题：有些分词器解码一个 token 时，结果取决于它前面是什么，例如是否在词首加空格，单独解码和放在上下文中解码，得到的文字可能不同。\nDetokenizeState 用两个偏移量解决这两个问题（incremental_detokenize.py 第 125–135 行）。decode_ids 保存这个请求到目前为止的编号，read_offset 之前的部分已经转换成文字并发了出去，surr_offset 到 read_offset 之间的一小段则留作上下文。每来一批新编号，反分词进程把两段分别解码（detokenizer_manager.py 第 330–333 行）：surr_ids 是上下文那一段，read_ids 是从上下文起点一直到最新编号。然后在 step 方法里比较两次解码的结果（incremental_detokenize.py 第 207–246 行，只保留生成过程中的分支）：\nnew_text = read_text[len(surr_text) :]\nif finished_reason is None:\n    pending = self.sent_offset - self.decoded_text_len\n    if new_text and not new_text.endswith(\"�\"):\n        self.append_decoded_text(new_text)\n        self.surr_offset = self.read_offset\n        self.read_offset = len(self.decode_ids)\n        self.sent_offset = self.decoded_text_len\n        return new_text[pending:] if pending else new_text\n    else:\n        printable = find_printable_text(new_text)\n        self.sent_offset = self.decoded_text_len + len(printable)\n        return printable[pending:] if pending else printable\nread_text 和 surr_text 都从同一个起点开始解码，所以 read_text 去掉 surr_text 那么长的前缀，剩下的就是新编号带来的文字，而且这段文字是在有上下文的情况下解码出来的。\n接下来看它末尾是不是 �。这个字符是 Unicode 的替换字符，解码器遇到不完整的 UTF-8 字节序列时就输出它。如果末尾没有 �，说明新文字是完整的，于是把它记入已解码文本，两个偏移量一起前移：旧的 read_offset 成为新的上下文起点，最新位置成为新的 read_offset。如果末尾是 �，说明最后一个汉字的字节还没到齐，这时偏移量保持不动，下一批编号到来时会从同一个起点重新解码；当前只发出 find_printable_text 判断为可以安全显示的前缀（第 52–75 行）。sent_offset 和 pending 记录这部分“已经发出但还没正式记入”的文字，保证下一次不会重复发送。\n请求结束时走另一个分支：把全部文字一次性拼好，按需要去掉命中的停止字符串，发出剩余的部分。\n这套机制的结果是，调度器每一轮产出一个 token，客户端却不一定每一轮都收到文字。字节没到齐时，反分词进程会暂时扣下最后几个字节；英文文本里，find_printable_text 还会等到一个单词完整之后才放行。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>OpenAI 兼容接口与流式输出</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06.html#三种边界",
+    "href": "chapters/06.html#三种边界",
+    "title": "6  OpenAI 兼容接口与流式输出",
+    "section": "三种边界",
+    "text": "三种边界\n把整条链路连起来看，同一段输出上存在三种互不对应的边界。\n第一种是 token 的边界，由分词器决定，模型每一轮产生一个。第二种是 SSE 事件的边界，由服务端决定：一个事件可能只携带角色或结束原因而没有文字，也可能一次携带好几个 token 的文字，因为反分词进程可能扣下过一部分，TokenizerManager 也可能在一次唤醒时取到多轮的输出。第三种是客户端每次从网络读到的字节段，由 TCP 和 HTTP 客户端的缓冲决定，它可能把一个事件切成两半，甚至把一个汉字的三个字节分在两次读取里。\n\n\n\n\n\n\n图 6.2 流式输出的三种边界。中层沿用上面的事件示例，省略了最后的 [DONE]；上层的编号只是示意，不对应真实的分词结果。\n\n\n\n这三种边界不能互相换算。统计生成了多少 token，要看响应里的 usage 字段（流式请求需要在 stream_options 里打开 include_usage），而不是数事件；判断请求是否正常结束，要看是否收到了带 finish_reason 的事件和 [DONE]，而不是“收到过文字”。客户端读取事件流时，也要先把字节缓冲起来、做增量的 UTF-8 解码，凑齐一个以空行结尾的完整事件，才能解析其中的 JSON。\n本书仓库里的 examples/06_stream.py 用一段固定的事件流演示了最后这一点。它不连接 SGLang，只在内存里把上面那段事件流按 1 字节、2 字节直到整段的各种长度切开，逐段交给一个最小的解析器，检查每种切法都能还原出同一句话，并且在缺少 [DONE] 时报错：\npython3 examples/06_stream.py --self-test\npython3 examples/06_stream.py\n第一条命令运行自检，第二条打印事件流的原文。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>OpenAI 兼容接口与流式输出</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06.html#非流式响应",
+    "href": "chapters/06.html#非流式响应",
+    "title": "6  OpenAI 兼容接口与流式输出",
+    "section": "非流式响应",
+    "text": "非流式响应\n非流式请求走 _handle_non_streaming_request（第 2827–2844 行）。它等待 generate_request 返回最终结果，和第 1 章 /generate 的非流式分支一样只取一次，然后把 text、结束原因和长度统计组装成一个完整的 ChatCompletionResponse。回答放在 choices[0].message.content 里，token 数放在 usage 里，正是 OpenAI 客户端期望的格式。\n从 HTTP 请求进入，经过模板、分词、进程间消息、调度、反分词，再以 JSON 或事件流的形式回到客户端，整条路径上只剩一处没有打开：调度器循环里的 run_batch。第 2 章说它“算出一排分数”，这排分数怎样从一串编号算出来，要从向量、张量和矩阵乘法讲起。",
+    "crumbs": [
+      "从外面看一条请求",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>OpenAI 兼容接口与流式输出</span>"
+    ]
+  }
+]
