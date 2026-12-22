@@ -45,13 +45,23 @@ for (const id of written) {
   const title = book.chapters[+id - 1][1];
   assert.equal(text.split(/\r?\n/)[0], '# ' + title, file + ': first line must be "# ' + title + '"');
 
-  // 至少一张本地 SVG 插图，带编号用的 #fig- 标签和替代文字。
-  const figures = [...text.matchAll(/!\[([^\]]+)\]\((\.\.\/assets\/figures\/[\w-]+\.svg)\)\{#(fig-[\w-]+) fig-alt="([^"]+)"\}/g)];
-  assert.ok(figures.length, file + ' lacks a local SVG figure with a #fig- label and fig-alt');
+  // 至少一张本地 SVG 或 PNG 插图，带编号用的 #fig- 标签和替代文字。
+  const figures = [...text.matchAll(/!\[([^\]]+)\]\((\.\.\/assets\/figures\/[\w-]+\.(?:svg|png))\)\{#(fig-[\w-]+) fig-alt="([^"]+)"\}/g)];
+  assert.ok(figures.length, file + ' lacks a local SVG or PNG figure with a #fig- label and fig-alt');
   const labels = new Set(figures.map(f => f[3]));
   for (const [, , src] of figures) {
-    const svg = fs.readFileSync(path.join('chapters', src), 'utf8');
-    assert.match(svg, /<svg[^>]+viewBox="[^"]+"/, src + ' needs a viewBox');
+    const filePath = path.join('chapters', src);
+    if (src.endsWith('.svg')) {
+      const svg = fs.readFileSync(filePath, 'utf8');
+      assert.match(svg, /<svg[^>]+viewBox="[^"]+"/, src + ' needs a viewBox');
+    } else {
+      const png = fs.readFileSync(filePath);
+      assert.ok(png.length >= 33 &&
+        png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) &&
+        png.readUInt32BE(8) === 13 && png.toString('ascii', 12, 16) === 'IHDR' &&
+        png.readUInt32BE(16) > 0 && png.readUInt32BE(20) > 0,
+        src + ' needs a valid PNG header with positive dimensions');
+    }
   }
   for (const [, label] of text.matchAll(/@(fig-[\w-]+)/g)) {
     assert.ok(labels.has(label), file + ': @' + label + ' has no matching figure in this chapter');
