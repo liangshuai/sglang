@@ -65,10 +65,10 @@ format:
       search-text-placeholder: 搜索全书
       tools-download: 下载
     grid:
-      sidebar-width: 278px
-      body-width: 820px
-      margin-width: 218px
-      gutter-width: 1.75rem
+      sidebar-width: 344px
+      body-width: 1100px
+      margin-width: 264px
+      gutter-width: 2rem
     toc: true
     toc-title: 本章内容
     code-copy: true
