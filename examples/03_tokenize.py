@@ -46,3 +46,4 @@ if args.self_test:
     left, right, joined = (tok.id_to_token(i) for i in (96384, 96311, 102484))
     assert (left, right, joined) == ("åĳ¨", "äºĶ", "åĳ¨äºĶ")
     assert (f"{left} {right}" in model["merges"] or [left, right] in model["merges"])
+    print("BPE vocabulary and merge:", json.dumps({"left": left, "right": right, "joined": joined, "merge": f"{left} {right}"}, ensure_ascii=True))
