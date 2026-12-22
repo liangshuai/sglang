@@ -1,39 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 490" width="640" height="490" role="img" aria-labelledby="t d">
 <title id="t">三条请求之后，KV 在哪里</title>
 <desc id="d">X 之后显存有 S、x；Y 之后显存有 S、y，x 只在主机；X 再来之后显存有 S、x、x2，y 只在主机。</desc>
-<rect width="640" height="490" rx="18" fill="#f1f5ee"/>
-<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#23372a">
+<rect width="640" height="490" fill="#f6f7f8"/>
+<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#1d1d1f">
   <text x="25" y="43" font-size="24" font-weight="700">三条请求之后，KV 在哪里</text>
-  <text x="25" y="66" font-size="13" fill="#4f6656">每步的上一行是显存 16 个槽位，下一行是主机 36 个</text>
-  <text x="25" y="100" font-size="14" font-weight="700">X：计算 12</text><text x="615" y="100" font-size="13" text-anchor="end" fill="#8a522b">算完立即备份</text>
+  <text x="25" y="66" font-size="13" fill="#5f5f65">每步的上一行是显存 16 个槽位，下一行是主机 36 个</text>
+  <text x="25" y="100" font-size="14" font-weight="700">X：计算 12</text><text x="615" y="100" font-size="13" text-anchor="end" fill="#b83c0a">算完立即备份</text>
   <text x="25" y="134" font-size="13">显存 L1</text>
-  <rect x="125" y="112" width="54.0" height="34" fill="#bcd6c3" stroke="#819787"/><text x="152.0" y="134" font-size="13" text-anchor="middle">S 4</text>
-  <rect x="179.0" y="112" width="108.0" height="34" fill="#c9d3ea" stroke="#819787"/><text x="233.0" y="134" font-size="13" text-anchor="middle">x 8</text>
-  <rect x="287.0" y="112" width="54.0" height="34" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="314.0" y="134" font-size="13" text-anchor="middle" fill="#4f6656">空闲 4</text>
+  <rect x="125" y="112" width="54.0" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="152.0" y="134" font-size="13" text-anchor="middle">S 4</text>
+  <rect x="179.0" y="112" width="108.0" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="233.0" y="134" font-size="13" text-anchor="middle">x 8</text>
+  <rect x="287.0" y="112" width="54.0" height="34" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="4 3"/><text x="314.0" y="134" font-size="13" text-anchor="middle" fill="#5f5f65">空闲 4</text>
   <text x="25" y="178" font-size="13">主机内存 L2</text>
-  <rect x="125" y="156" width="54.0" height="34" fill="#bcd6c3" stroke="#819787"/><text x="152.0" y="178" font-size="13" text-anchor="middle">S 4</text>
-  <rect x="179.0" y="156" width="108.0" height="34" fill="#c9d3ea" stroke="#819787"/><text x="233.0" y="178" font-size="13" text-anchor="middle">x 8</text>
-  <rect x="287.0" y="156" width="324.0" height="34" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="449.0" y="178" font-size="13" text-anchor="middle" fill="#4f6656">空闲 24</text>
-  <text x="25" y="230" font-size="14" font-weight="700">Y：显存命中 4，计算 8</text><text x="615" y="230" font-size="13" text-anchor="end" fill="#8a522b">x 已有备份，直接移出显存</text>
+  <rect x="125" y="156" width="54.0" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="152.0" y="178" font-size="13" text-anchor="middle">S 4</text>
+  <rect x="179.0" y="156" width="108.0" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="233.0" y="178" font-size="13" text-anchor="middle">x 8</text>
+  <rect x="287.0" y="156" width="324.0" height="34" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="4 3"/><text x="449.0" y="178" font-size="13" text-anchor="middle" fill="#5f5f65">空闲 24</text>
+  <text x="25" y="230" font-size="14" font-weight="700">Y：显存命中 4，计算 8</text><text x="615" y="230" font-size="13" text-anchor="end" fill="#b83c0a">x 已有备份，直接移出显存</text>
   <text x="25" y="264" font-size="13">显存 L1</text>
-  <rect x="125" y="242" width="54.0" height="34" fill="#bcd6c3" stroke="#819787"/><text x="152.0" y="264" font-size="13" text-anchor="middle">S 4</text>
-  <rect x="179.0" y="242" width="108.0" height="34" fill="#f0d9b8" stroke="#819787"/><text x="233.0" y="264" font-size="13" text-anchor="middle">y 8</text>
-  <rect x="287.0" y="242" width="54.0" height="34" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="314.0" y="264" font-size="13" text-anchor="middle" fill="#4f6656">空闲 4</text>
+  <rect x="125" y="242" width="54.0" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="152.0" y="264" font-size="13" text-anchor="middle">S 4</text>
+  <rect x="179.0" y="242" width="108.0" height="34" fill="#ffd2bd" stroke="#a7a7ae"/><text x="233.0" y="264" font-size="13" text-anchor="middle">y 8</text>
+  <rect x="287.0" y="242" width="54.0" height="34" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="4 3"/><text x="314.0" y="264" font-size="13" text-anchor="middle" fill="#5f5f65">空闲 4</text>
   <text x="25" y="308" font-size="13">主机内存 L2</text>
-  <rect x="125" y="286" width="54.0" height="34" fill="#bcd6c3" stroke="#819787"/><text x="152.0" y="308" font-size="13" text-anchor="middle">S 4</text>
-  <rect x="179.0" y="286" width="108.0" height="34" fill="#c9d3ea" stroke="#819787"/><text x="233.0" y="308" font-size="13" text-anchor="middle">x 8</text>
-  <rect x="287.0" y="286" width="108.0" height="34" fill="#f0d9b8" stroke="#819787"/><text x="341.0" y="308" font-size="13" text-anchor="middle">y 8</text>
-  <rect x="395.0" y="286" width="216.0" height="34" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="503.0" y="308" font-size="13" text-anchor="middle" fill="#4f6656">空闲 16</text>
-  <text x="25" y="360" font-size="14" font-weight="700">X 再来：显存命中 4，主机命中 8，计算 4</text><text x="615" y="360" font-size="13" text-anchor="end" fill="#8a522b">移出 y，从主机抄回 x</text>
+  <rect x="125" y="286" width="54.0" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="152.0" y="308" font-size="13" text-anchor="middle">S 4</text>
+  <rect x="179.0" y="286" width="108.0" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="233.0" y="308" font-size="13" text-anchor="middle">x 8</text>
+  <rect x="287.0" y="286" width="108.0" height="34" fill="#ffd2bd" stroke="#a7a7ae"/><text x="341.0" y="308" font-size="13" text-anchor="middle">y 8</text>
+  <rect x="395.0" y="286" width="216.0" height="34" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="4 3"/><text x="503.0" y="308" font-size="13" text-anchor="middle" fill="#5f5f65">空闲 16</text>
+  <text x="25" y="360" font-size="14" font-weight="700">X 再来：显存命中 4，主机命中 8，计算 4</text><text x="615" y="360" font-size="13" text-anchor="end" fill="#b83c0a">移出 y，从主机抄回 x</text>
   <text x="25" y="394" font-size="13">显存 L1</text>
-  <rect x="125" y="372" width="54.0" height="34" fill="#bcd6c3" stroke="#819787"/><text x="152.0" y="394" font-size="13" text-anchor="middle">S 4</text>
-  <rect x="179.0" y="372" width="108.0" height="34" fill="#c9d3ea" stroke="#819787"/><text x="233.0" y="394" font-size="13" text-anchor="middle">x 8</text>
-  <rect x="287.0" y="372" width="54.0" height="34" fill="#c9d3ea" stroke="#819787"/><text x="314.0" y="394" font-size="13" text-anchor="middle">x2 4</text>
+  <rect x="125" y="372" width="54.0" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="152.0" y="394" font-size="13" text-anchor="middle">S 4</text>
+  <rect x="179.0" y="372" width="108.0" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="233.0" y="394" font-size="13" text-anchor="middle">x 8</text>
+  <rect x="287.0" y="372" width="54.0" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="314.0" y="394" font-size="13" text-anchor="middle">x2 4</text>
   <text x="25" y="438" font-size="13">主机内存 L2</text>
-  <rect x="125" y="416" width="54.0" height="34" fill="#bcd6c3" stroke="#819787"/><text x="152.0" y="438" font-size="13" text-anchor="middle">S 4</text>
-  <rect x="179.0" y="416" width="108.0" height="34" fill="#c9d3ea" stroke="#819787"/><text x="233.0" y="438" font-size="13" text-anchor="middle">x 8</text>
-  <rect x="287.0" y="416" width="108.0" height="34" fill="#f0d9b8" stroke="#819787"/><text x="341.0" y="438" font-size="13" text-anchor="middle">y 8</text>
-  <rect x="395.0" y="416" width="54.0" height="34" fill="#c9d3ea" stroke="#819787"/><text x="422.0" y="438" font-size="13" text-anchor="middle">x2 4</text>
-  <rect x="449.0" y="416" width="162.0" height="34" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="530.0" y="438" font-size="13" text-anchor="middle" fill="#4f6656">空闲 12</text>
+  <rect x="125" y="416" width="54.0" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="152.0" y="438" font-size="13" text-anchor="middle">S 4</text>
+  <rect x="179.0" y="416" width="108.0" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="233.0" y="438" font-size="13" text-anchor="middle">x 8</text>
+  <rect x="287.0" y="416" width="108.0" height="34" fill="#ffd2bd" stroke="#a7a7ae"/><text x="341.0" y="438" font-size="13" text-anchor="middle">y 8</text>
+  <rect x="395.0" y="416" width="54.0" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="422.0" y="438" font-size="13" text-anchor="middle">x2 4</text>
+  <rect x="449.0" y="416" width="162.0" height="34" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="4 3"/><text x="530.0" y="438" font-size="13" text-anchor="middle" fill="#5f5f65">空闲 12</text>
 </g>
 </svg>

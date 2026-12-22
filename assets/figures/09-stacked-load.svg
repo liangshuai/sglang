@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" width="640" height="520" role="img" aria-labelledby="t d">
 <title id="t">分开存放的权重写进合并矩阵</title>
 <desc id="d">左边是检查点里分开存放的张量，右边是 SGLang 里合并后的参数。全注意力层的 q_proj、k_proj、v_proj 依次写进 qkv_proj 的第 0 到 4095 行、第 4096 到 4607 行、第 4608 到 5119 行，q_proj 的 4096 行里每个头的查询和门交错排列。线性注意力层的 in_proj_qkv 先切成三段 2048 行，写进 in_proj_qkvz 的前三段，in_proj_z 写进第四段，第 6144 到 8191 行。每个矩阵都是 1024 列。</desc>
-<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#365b46"/></marker></defs>
-<rect width="640" height="520" rx="18" fill="#f1f5ee"/>
-<g font-family="system-ui,sans-serif" fill="#23372a">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker></defs>
+<rect width="640" height="520" fill="#f6f7f8"/>
+<g font-family="system-ui,sans-serif" fill="#1d1d1f">
   <text x="25" y="43" font-size="24" font-weight="700">分开存放的权重写进合并矩阵</text>
-  <text x="25" y="66" font-size="13" fill="#4f6656">Qwen3.5-0.8B，单卡；每个矩阵 1024 列，方框高度不按比例</text>
+  <text x="25" y="66" font-size="13" fill="#5f5f65">Qwen3.5-0.8B，单卡；每个矩阵 1024 列，方框高度不按比例</text>
 
   <text x="25" y="100" font-size="14" font-weight="700">检查点里的张量</text>
   <text x="360" y="100" font-size="14" font-weight="700">SGLang 的参数</text>
 
-  <g fill="#fffefa" stroke="#819787">
+  <g fill="#ffffff" stroke="#a7a7ae">
     <rect x="25" y="112" width="250" height="56" rx="6"/>
     <rect x="25" y="176" width="250" height="28" rx="6"/>
     <rect x="25" y="212" width="250" height="28" rx="6"/>
@@ -19,32 +19,32 @@
     <rect x="25" y="392" width="250" height="28" rx="6"/>
     <rect x="360" y="300" width="255" height="120" rx="6"/>
   </g>
-  <g stroke="#819787" stroke-dasharray="4 3">
+  <g stroke="#a7a7ae" stroke-dasharray="4 3">
     <path d="M360 168H615M360 204H615"/>
     <path d="M360 328H615M360 356H615M360 384H615"/>
   </g>
 
   <g font-size="13" font-family="ui-monospace,monospace">
     <text x="37" y="136">self_attn.q_proj</text>
-    <text x="37" y="156" fill="#4f6656">4096 行：8 头 ×（查询 + 门）</text>
+    <text x="37" y="156" fill="#5f5f65">4096 行：8 头 ×（查询 + 门）</text>
     <text x="37" y="195">self_attn.k_proj　512 行</text>
     <text x="37" y="231">self_attn.v_proj　512 行</text>
     <text x="372" y="136">qkv_proj　5120 行</text>
-    <text x="372" y="156" fill="#4f6656">"q"：第 0–4095 行</text>
-    <text x="372" y="192" fill="#4f6656">"k"：第 4096–4607 行</text>
-    <text x="372" y="228" fill="#4f6656">"v"：第 4608–5119 行</text>
+    <text x="372" y="156" fill="#5f5f65">"q"：第 0–4095 行</text>
+    <text x="372" y="192" fill="#5f5f65">"k"：第 4096–4607 行</text>
+    <text x="372" y="228" fill="#5f5f65">"v"：第 4608–5119 行</text>
 
     <text x="37" y="324">linear_attn.in_proj_qkv</text>
-    <text x="37" y="344" fill="#4f6656">6144 行，加载时切成</text>
-    <text x="37" y="364" fill="#4f6656">2048 + 2048 + 2048</text>
+    <text x="37" y="344" fill="#5f5f65">6144 行，加载时切成</text>
+    <text x="37" y="364" fill="#5f5f65">2048 + 2048 + 2048</text>
     <text x="37" y="411">linear_attn.in_proj_z　2048 行</text>
     <text x="372" y="320">in_proj_qkvz　8192 行</text>
-    <text x="372" y="346" fill="#4f6656">0：q　第 0–2047 行</text>
-    <text x="372" y="374" fill="#4f6656">1：k　第 2048–4095 行</text>
-    <text x="372" y="402" fill="#4f6656">2：v　3：z　各 2048 行</text>
+    <text x="372" y="346" fill="#5f5f65">0：q　第 0–2047 行</text>
+    <text x="372" y="374" fill="#5f5f65">1：k　第 2048–4095 行</text>
+    <text x="372" y="402" fill="#5f5f65">2：v　3：z　各 2048 行</text>
   </g>
 
-  <g fill="none" stroke="#365b46" stroke-width="2.2">
+  <g fill="none" stroke="#3a3a3c" stroke-width="2.2">
     <path d="M275 140H356" marker-end="url(#a)"/>
     <path d="M275 190C315 190 320 186 356 186" marker-end="url(#a)"/>
     <path d="M275 226H356" marker-end="url(#a)"/>
@@ -52,7 +52,7 @@
     <path d="M275 406C315 406 320 404 356 404" marker-end="url(#a)"/>
   </g>
 
-  <g font-size="13" fill="#8a522b">
+  <g font-size="13" fill="#b83c0a">
     <text x="25" y="452">名字先改写：去掉 model.language_model. 里的 language_model，去掉 .self_attn；</text>
     <text x="25" y="474">再按 stacked_params_mapping 换成合并后的名字，带上 shard_id 交给参数的 weight_loader；</text>
     <text x="25" y="496">weight_loader 按 shard_id 算出起始行和行数，只往那一段里复制。</text>

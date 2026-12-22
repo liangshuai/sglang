@@ -11,7 +11,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 book = json.loads((root / "book.json").read_text(encoding="utf-8"))
 lines = []
 for n, (name, first, last) in enumerate(book["parts"], 1):
-    lines += ["", f"### 第 {n} 部 · {name} {{.unnumbered .outline-part}}", "", "::: {.outline}"]
+    lines += ["", f"### [第 {n} 部]{{.part-number}} {name} {{.unnumbered .outline-part}}", "", "::: {.outline}"]
     for cid, title, summary in book["chapters"]:
         if not first <= cid <= last:
             continue

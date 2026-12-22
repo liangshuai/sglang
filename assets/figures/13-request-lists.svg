@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380" role="img" aria-labelledby="t d">
 <title id="t">请求所在的列表</title>
 <desc id="d">请求先进入 waiting_queue。被选中并且最后一块 prompt 在这一批时，移到 prefill_launched_reqs；prompt 还没算完时，先到 chunked_reqs，最后一块启动时再移到 prefill_launched_reqs。下一轮合并时移到 running_reqs。请求结束时由 RequestRetirer 移出列表。显存不够被撤回的请求从 running_reqs 回到 waiting_queue。</desc>
-<rect width="640" height="380" rx="18" fill="#f1f5ee"/>
-<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#23372a">
+<rect width="640" height="380" fill="#f6f7f8"/>
+<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#1d1d1f">
   <text x="25" y="43" font-size="24" font-weight="700">请求所在的列表</text>
-  <text x="25" y="66" font-size="13" fill="#4f6656">同一时刻最多在一个列表里，owner_list 指向它</text>
-  <rect x="25" y="170" width="140" height="58" rx="10" fill="#fffefa" stroke="#819787"/><text x="95.0" y="195" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">waiting_queue</text><text x="95.0" y="216" font-size="13" text-anchor="middle" fill="#4f6656">还没有开始计算</text>
-  <rect x="235" y="170" width="180" height="58" rx="10" fill="#f0d9b8" stroke="#819787"/><text x="325.0" y="195" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">prefill_launched_reqs</text><text x="325.0" y="216" font-size="13" text-anchor="middle" fill="#4f6656">预填充已启动</text>
-  <rect x="485" y="170" width="130" height="58" rx="10" fill="#bcd6c3" stroke="#819787"/><text x="550.0" y="195" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">running_reqs</text><text x="550.0" y="216" font-size="13" text-anchor="middle" fill="#4f6656">正在解码</text>
-  <rect x="235" y="92" width="180" height="58" rx="10" fill="#f0d9b8" stroke="#819787"/><text x="325.0" y="117" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">chunked_reqs</text><text x="325.0" y="138" font-size="13" text-anchor="middle" fill="#4f6656">prompt 还没算完</text>
-  <path d="M165 199h60" fill="none" stroke="#365b46" stroke-width="2"/><path d="M235 199l-10 -5v10z" fill="#365b46"/>
-  <path d="M415 199h60" fill="none" stroke="#365b46" stroke-width="2"/><path d="M485 199l-10 -5v10z" fill="#365b46"/>
-  <path d="M95 170v-49h130" fill="none" stroke="#365b46" stroke-width="2"/><path d="M235 121l-10 -5v10z" fill="#365b46"/>
-  <path d="M325 150v10" fill="none" stroke="#365b46" stroke-width="2"/><path d="M325 170l-5 -10h10z" fill="#365b46"/>
-  <path d="M550 228v54" fill="none" stroke="#365b46" stroke-width="2"/><path d="M550 292l-5 -10h10z" fill="#365b46"/>
-  <path d="M500 228v32H95v-22" fill="none" stroke="#365b46" stroke-width="2"/><path d="M95 228l-5 10h10z" fill="#365b46"/>
-  <g font-size="13"><text x="200" y="190" text-anchor="middle">选中</text><text x="450" y="190" text-anchor="middle">合并</text><text x="105" y="113">长 prompt 分块</text><text x="298" y="252" text-anchor="middle" fill="#8a522b">显存不够，撤回</text><text x="560" y="262">结束</text></g>
-  <rect x="425" y="292" width="190" height="58" rx="10" fill="#dfe5dc" stroke="#819787"/><text x="520.0" y="317" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">RequestRetirer.release</text><text x="520.0" y="338" font-size="13" text-anchor="middle" fill="#4f6656">移出列表，交还显存</text>
-  <text x="25" y="318" font-size="13" fill="#4f6656">预填充那一轮就结束的请求，</text><text x="25" y="338" font-size="13" fill="#4f6656">以及在队列里被中止的请求，</text><text x="25" y="358" font-size="13" fill="#4f6656">也从各自所在的列表直接交给它。</text>
+  <text x="25" y="66" font-size="13" fill="#5f5f65">同一时刻最多在一个列表里，owner_list 指向它</text>
+  <rect x="25" y="170" width="140" height="58" rx="10" fill="#ffffff" stroke="#a7a7ae"/><text x="95.0" y="195" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">waiting_queue</text><text x="95.0" y="216" font-size="13" text-anchor="middle" fill="#5f5f65">还没有开始计算</text>
+  <rect x="235" y="170" width="180" height="58" rx="10" fill="#ffd2bd" stroke="#a7a7ae"/><text x="325.0" y="195" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">prefill_launched_reqs</text><text x="325.0" y="216" font-size="13" text-anchor="middle" fill="#5f5f65">预填充已启动</text>
+  <rect x="485" y="170" width="130" height="58" rx="10" fill="#cbe5d8" stroke="#a7a7ae"/><text x="550.0" y="195" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">running_reqs</text><text x="550.0" y="216" font-size="13" text-anchor="middle" fill="#5f5f65">正在解码</text>
+  <rect x="235" y="92" width="180" height="58" rx="10" fill="#ffd2bd" stroke="#a7a7ae"/><text x="325.0" y="117" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">chunked_reqs</text><text x="325.0" y="138" font-size="13" text-anchor="middle" fill="#5f5f65">prompt 还没算完</text>
+  <path d="M165 199h60" fill="none" stroke="#3a3a3c" stroke-width="2"/><path d="M235 199l-10 -5v10z" fill="#3a3a3c"/>
+  <path d="M415 199h60" fill="none" stroke="#3a3a3c" stroke-width="2"/><path d="M485 199l-10 -5v10z" fill="#3a3a3c"/>
+  <path d="M95 170v-49h130" fill="none" stroke="#3a3a3c" stroke-width="2"/><path d="M235 121l-10 -5v10z" fill="#3a3a3c"/>
+  <path d="M325 150v10" fill="none" stroke="#3a3a3c" stroke-width="2"/><path d="M325 170l-5 -10h10z" fill="#3a3a3c"/>
+  <path d="M550 228v54" fill="none" stroke="#3a3a3c" stroke-width="2"/><path d="M550 292l-5 -10h10z" fill="#3a3a3c"/>
+  <path d="M500 228v32H95v-22" fill="none" stroke="#3a3a3c" stroke-width="2"/><path d="M95 228l-5 10h10z" fill="#3a3a3c"/>
+  <g font-size="13"><text x="200" y="190" text-anchor="middle">选中</text><text x="450" y="190" text-anchor="middle">合并</text><text x="105" y="113">长 prompt 分块</text><text x="298" y="252" text-anchor="middle" fill="#b83c0a">显存不够，撤回</text><text x="560" y="262">结束</text></g>
+  <rect x="425" y="292" width="190" height="58" rx="10" fill="#e5e5ea" stroke="#a7a7ae"/><text x="520.0" y="317" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">RequestRetirer.release</text><text x="520.0" y="338" font-size="13" text-anchor="middle" fill="#5f5f65">移出列表，交还显存</text>
+  <text x="25" y="318" font-size="13" fill="#5f5f65">预填充那一轮就结束的请求，</text><text x="25" y="338" font-size="13" fill="#5f5f65">以及在队列里被中止的请求，</text><text x="25" y="358" font-size="13" fill="#5f5f65">也从各自所在的列表直接交给它。</text>
 </g>
 </svg>

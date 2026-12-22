@@ -1,0 +1,107 @@
+<script>
+// 阅读页的几处小增强。脚本不运行时，正文、目录和图都照常可读。
+(() => {
+  const main = document.querySelector('main.content');
+  if (!main) return;
+
+  // 1. 右栏放不下时，把“本章内容”放到标题下面（宽屏由样式隐藏）。
+  const toc = document.querySelector('#TOC > ul');
+  const header = document.getElementById('title-block-header');
+  if (toc && header && !document.body.classList.contains('book-home')) {
+    const box = document.createElement('details');
+    box.className = 'chapter-contents';
+    const label = document.createElement('summary');
+    label.textContent = document.getElementById('toc-title')?.textContent || '本章内容';
+    const list = document.createElement('ul');
+    toc.querySelectorAll('a').forEach(a => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.addEventListener('click', () => { box.open = false; });
+      item.append(link);
+      list.append(item);
+    });
+    box.append(label, list);
+    header.after(box);
+  }
+
+  // 2. 表格放进可横向滚动的容器，窄屏上不挤压列宽。
+  main.querySelectorAll('table').forEach(table => {
+    const wrap = document.createElement('div');
+    wrap.className = 'table-scroll';
+    table.replaceWith(wrap);
+    wrap.append(table);
+  });
+
+  // 3. 点图放大：宽屏铺满窗口，窄屏按看得清的宽度显示，从左上角开始，可以拖动。
+  const viewer = document.createElement('dialog');
+  viewer.className = 'figure-viewer';
+  const picture = document.createElement('img');
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '关闭';
+  viewer.append(picture, close);
+  viewer.addEventListener('click', () => viewer.close());
+  document.body.append(viewer);
+  const open = img => {
+    picture.src = img.currentSrc || img.src;
+    picture.alt = img.alt;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    const width = Math.max(Math.min(innerWidth, innerHeight * ratio), Math.min(900, innerWidth * 2.2));
+    picture.style.width = width + 'px';
+    viewer.showModal();
+    viewer.scrollTo(0, 0);
+  };
+  main.querySelectorAll('.quarto-float img').forEach(img => {
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.addEventListener('click', () => open(img));
+    img.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(img); }
+    });
+  });
+
+  // 4. 窄屏上长代码行会折行。记下每行的缩进，折下来的部分按它对齐；
+  //    太长的一串（如 a.b(c.d.e)）只在括号、点号后面断开。复制出来的代码不变。
+  const phone = matchMedia('(max-width: 767.98px)').matches;
+  if (phone) main.querySelectorAll('pre > code.sourceCode > span').forEach(line => {
+    const text = line.textContent;
+    const indent = text.match(/^ */)[0].length;
+    const breaks = new Set();
+    for (const run of text.matchAll(/\S{28,}/g)) {
+      for (const mark of run[0].matchAll(/[(\[,.]/g)) breaks.add(run.index + mark.index + 1);
+    }
+    const nodes = [];
+    const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    let end = text.length;
+    for (const node of nodes.reverse()) {
+      const start = end - node.data.length;
+      for (let i = node.data.length; i > 0; i--) {
+        if (breaks.has(start + i)) node.splitText(i).before(document.createElement('wbr'));
+      }
+      if (indent && start === 0 && node.data.length >= indent) {
+        node.splitText(indent);
+        const space = document.createElement('span');
+        space.className = 'indent';
+        node.replaceWith(space);
+        space.append(node);
+        line.style.setProperty('--indent', indent + 'ch');
+      }
+      end = start;
+    }
+  });
+
+  // 5. 下载菜单是 Quarto 写死的英文。
+  document.querySelectorAll('.sidebar-tools-main .dropdown-item').forEach(a => {
+    const icon = a.querySelector('i');
+    const name = /\.pdf$/.test(a.getAttribute('href')) ? '下载 PDF' : '下载 EPUB';
+    a.replaceChildren(...(icon ? [icon] : []), ' ' + name);
+  });
+  document.querySelectorAll('.quarto-navigation-tool[title="Download"]').forEach(a => {
+    a.title = '下载';
+    a.setAttribute('aria-label', '下载');
+  });
+})();
+</script>
