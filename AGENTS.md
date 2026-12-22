@@ -158,7 +158,13 @@ curl http://localhost:30000/generate \
 ## 七、图示
 
 - 每章至少一张原创的中文 SVG，解释本章的核心机制。放在 `assets/figures/`，文件名以章号开头（如 `05-request-journey.svg`）。
-- 在正文首次讲到该机制的地方用相对路径嵌入；提供描述关系的替代文字（alt）和一句图注，图注编号为“图 章.序”。
+- 在正文首次讲到该机制的地方嵌入，写法固定为 Quarto 的带编号插图：
+
+  ```markdown
+  ![图题。一两句图注。](../assets/figures/05-request-journey.svg){#fig-05-request-journey fig-alt="描述图中关系的替代文字"}
+  ```
+
+  方括号里是图题加图注，会显示在图下方；`fig-alt` 是给读屏软件的描述；标签用 `fig-` 加文件名。编号“图 章.序”由 Quarto 自动生成，不要手写。正文提到这张图时写 `@fig-05-request-journey`，渲染出来就是“图 5.1”。
 - 图里优先用本章的具体数字、数据形状或输入，标明箭头方向和简化的边界。
 - SVG 必须有 `viewBox`，用竖排或在手机上可读的构图；复杂机制拆成几张图。不用装饰性插画代替解释。
 - 图里的文字、例子必须与正文一致；正文改了例子，图要同步改。
@@ -182,18 +188,30 @@ curl http://localhost:30000/generate \
    git checkout FETCH_HEAD
    ```
 
-2. 运行检查，并带上源码路径以校验行号范围：
+2. 运行检查，并带上源码路径以校验行号范围。`npm run check` 只需要 Node.js 和 Python，不需要安装依赖：
 
    ```sh
-   npm ci && SGLANG_SOURCE=/path/to/sglang-src npm run check
+   SGLANG_SOURCE=/path/to/sglang-src npm run check
    ```
 
-3. 如有新实验，运行其自检，并确认正文中的输入、输出与之相符。
-4. 按第十节的清单自查一遍。
+3. 渲染全书并检查产物。需要 Quarto（版本见 `.github/workflows/book.yml` 的 `QUARTO_VERSION`，可以用 `pip install quarto-cli==版本号` 安装）；出 PDF 还需要 XeLaTeX、中文宏包、Noto CJK 字体和 `rsvg-convert`，Ubuntu 上安装的包同样列在工作流里：
+
+   ```sh
+   quarto render            # 网页、PDF、EPUB 都输出到 _book/
+   npm run check:output     # 检查网页图片、旧地址跳转、PDF 中文字体与章标题、EPUB
+   quarto preview           # 本地预览网页
+   ```
+
+   渲染出现警告（例如交叉引用找不到）要处理掉。改了排版相关的内容时，打开 PDF 看一眼对应页面。
+4. 如有新实验，运行其自检，并确认正文中的输入、输出与之相符。
+5. 按第十节的清单自查一遍。
 
 **格式要求：**
 
-- 章节文件为 `chapters/NN.md`，第一行必须是 `book.json` 里该章的标题（前置 `# `）。
+- 书用 [Quarto](https://quarto.org/) 构建，配置在 `_quarto.yml`。章节文件为 `chapters/NN.md`，第一行必须是 `book.json` 里该章的标题（前置 `# `），不加章号，章号由 Quarto 生成。
+- 新增一章时同时改三处：写 `chapters/NN.md`；在 `_quarto.yml` 的对应 `part` 下加一行 `chapters/NN.md`（这一部第一次有章时先加 `part`，名称与 `book.json` 的 `parts` 一致）；运行 `python3 scripts/outline.py` 更新首页目录 `_outline.md`。`npm run check` 会核对三者是否一致。
+- 正文只用 Pandoc Markdown 的通用写法：标题、段落、列表、表格、代码块、链接和上面的插图写法。不要写 HTML 标签，不用只在某一种输出格式里生效的语法，保证网页、PDF 和 EPUB 都能正常显示。代码块标明语言；单行不要过长，PDF 里会自动折行，但折行处不好读。
+- 章与章之间的引用写“第 N 章”，指向本仓库其他文件的链接用相对路径。
 - 可以为本章增加配套文件或扩展检查，但不要顺手改动已发布章节；确需改动时，在提交说明里写明原因。
 
 **提交与发布：**
@@ -201,7 +219,8 @@ curl http://localhost:30000/generate \
 - 只在 `liangshuai/sglang` 仓库写书，不改上游，不把私密文件、账户凭证、私有案例或未经验证的输出放进仓库和站点。
 - 从最新的远程 `main` 拉出新分支，通过 pull request 合并。不直接推送 `main`，不强制推送；遇到冲突或权限错误就停下。
 - 一次只提交一个通过验收的章节。没有内容或质量不过关时，不发占位章。
-- `main` 保存书稿，`gh-pages` 保存生成的静态站；不要在源分支提交 `dist/`。发布用 `scripts/publish.sh`，它要求当前检出与远程 `main` 一致。若书稿已合并但 Pages 尚未发布，先发布这一版，不再累加未发布的章节。发布后在网页上核对对应章节的标题、链接与版本。
+- 发布全自动：`.github/workflows/book.yml` 在每个 pull request 上构建网页、PDF、EPUB 并运行全部检查，不部署；合并到 `main` 后同样构建，再部署到 GitHub Pages。PDF 和 EPUB 既在网站导航栏提供下载，也作为工作流的产物保存。不要手动推送 `gh-pages`，不要提交 `_book/`。
+- 开 PR 后等工作流变绿再交给作者合并；失败时看日志修好，不跳过检查。合并后在网页上核对对应章节的标题、链接、PDF 下载与版本。
 - 全部 38 章发布后，连载任务结束。
 
 ## 十、提交前自查清单
@@ -216,4 +235,5 @@ curl http://localhost:30000/generate \
 - [ ] 加粗是否只用于术语首次出现和极少数关键判断？
 - [ ] 至少一张中文 SVG，图文例子是否一致？
 - [ ] 正文里是否还有“这一章……”“接下来……”“到这里……”“下一章……”之类交代写作安排的句子？最后一段是否停在内容上，没有总结和预告？
-- [ ] `npm run check` 是否通过（带 `SGLANG_SOURCE`）？
+- [ ] `npm run check` 是否通过（带 `SGLANG_SOURCE`）？`quarto render` 有没有警告，`npm run check:output` 是否通过？
+- [ ] 新章是否已加进 `_quarto.yml`，`_outline.md` 是否已重新生成？

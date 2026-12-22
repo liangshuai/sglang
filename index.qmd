@@ -1,0 +1,11 @@
+# 前言 {.unnumbered}
+
+这是一本讲 SGLang 推理框架源码的中文书，写给有传统软件开发经验、熟悉进程、HTTP 和异步编程，但没有机器学习背景的读者。书从启动一个 SGLang 服务、发出一个请求开始，沿着这条请求读懂推理引擎：请求入口、模型执行、调度与显存、GPU 执行优化、约束解码与推测解码、量化与 LoRA、多模态，直到多卡并行、PD 分离与路由。模型内部的数学在读到对应代码时从头讲起。
+
+全书只讲一个版本：[SGLang v1.0.0](https://github.com/sgl-project/sglang/releases/tag/v1.0.0)，提交 `168f85b3a1d85935da845cef2dd7fdd777329db1`。正文里的源码链接都固定到这个提交和具体行号。本书不是 SGLang 官方文档，书稿和配套实验在 [liangshuai/sglang](https://github.com/liangshuai/sglang) 仓库中以开源方式维护。
+
+::: {.content-visible when-format="html"}
+## 全书目录 {.unnumbered}
+
+{{< include _outline.md >}}
+:::

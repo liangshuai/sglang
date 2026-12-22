@@ -1,0 +1,75 @@
+# 书的构建配置。章节顺序与 book.json 一致，只列已经写完的章；scripts/check.mjs 会核对两者。
+project:
+  type: book
+  output-dir: _book
+  post-render: scripts/redirects.py
+
+lang: zh-Hans
+
+book:
+  title: "SGLang 源码解析"
+  subtitle: "基于 SGLang v1.0.0"
+  author: "liangshuai"
+  repo-url: https://github.com/liangshuai/sglang
+  repo-actions: [source, issue]
+  site-url: https://liangshuai.github.io/sglang/
+  downloads: [pdf, epub]
+  search: true
+  page-navigation: true
+  chapters:
+    - index.qmd
+    - part: "从外面看一条请求"
+      chapters:
+        - chapters/01.md
+        - chapters/02.md
+        - chapters/03.md
+        - chapters/04.md
+        - chapters/05.md
+        - chapters/06.md
+
+crossref:
+  fig-prefix: 图
+  fig-title: 图
+  title-delim: " "
+  chapters: true
+
+number-sections: true
+number-depth: 1
+fig-align: center
+
+format:
+  html:
+    theme: [cosmo, assets/book.scss]
+    toc: true
+    toc-title: 本章内容
+    code-copy: true
+    code-overflow: wrap
+    fig-responsive: true
+    link-external-newwindow: false
+    footnotes-hover: true
+  pdf:
+    pdf-engine: xelatex
+    use-rsvg-convert: true
+    latex-auto-install: false
+    documentclass: scrbook
+    classoption: [oneside, open=any]
+    papersize: a4
+    geometry: [margin=2.4cm]
+    fontsize: 10.5pt
+    linestretch: 1.35
+    mainfont: "Latin Modern Roman"
+    CJKmainfont: "Noto Serif CJK SC"
+    CJKsansfont: "Noto Sans CJK SC"
+    CJKmonofont: "Noto Sans Mono CJK SC"
+    CJKoptions: [AutoFakeBold, AutoFakeSlant]
+    monofont: "Latin Modern Mono"
+    colorlinks: true
+    toc: true
+    toc-depth: 1
+    code-block-bg: "#f5f5f2"
+    include-in-header: assets/pdf-header.tex
+    fig-width: 5
+  epub:
+    toc: true
+    toc-depth: 1
+    css: assets/epub.css

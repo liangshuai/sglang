@@ -2,3 +2,9 @@ node_modules/
 dist/
 __pycache__/
 .DS_Store
+_book/
+/.quarto/
+*.tex
+!assets/*.tex
+
+**/*.quarto_ipynb
