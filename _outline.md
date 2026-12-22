@@ -49,7 +49,7 @@
    <small>event_loop_overlap 与 FutureMap：本轮的 token 还没算出就安排下一轮；异步拷回；重叠成立的条件与关闭它的情形</small>
 19. [分层缓存 HiCache](chapters/19.md)  
    <small>GPU、主机内存与外部存储三层；memory_pool_host 与 cache_controller 的写回、预取；命中主机层时怎样换回 GPU；存储后端接口</small>
-20. 混合架构的缓存：滑动窗口、线性注意力与统一缓存[待写]{.pending}  
+20. [混合架构的缓存：滑动窗口、线性注意力与统一缓存](chapters/20.md)  
    <small>SWA 只保留最近窗口的 KV；Mamba 类层保存的是状态而非逐 token KV；swa/mamba 分配器、HybridReqToTokenPool 与 unified_cache 怎样让一棵前缀树管理几种缓存</small>
 :::
 
