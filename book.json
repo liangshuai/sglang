@@ -20,7 +20,7 @@
     ["06", "OpenAI 兼容接口与流式输出", "Chat Completions 的协议适配；SSE 事件；增量反分词；token、事件与字节三种边界"],
     ["07", "顺读一个模型类：Qwen3.5 的前向", "models/qwen3_5.py 自上而下：多模态外壳与文本主干；线性注意力层与全注意力层的排列；词嵌入、带门的全注意力与部分旋转位置编码、Gated DeltaNet 的投影与固定大小的状态、MLP、GemmaRMSNorm 与残差边界；共享权重的输出层"],
     ["08", "RadixAttention：注意力怎样读写 KV", "Q/K/V、缩放、softmax 与因果遮罩；layers/radix_attention.py 把计算交给后端，后端先把 K、V 写进显存池再按请求读回；AttentionBackend 的 init_forward_metadata、forward_extend、forward_decode 接口；逐块 softmax"],
-    ["09", "模型加载：从权重文件到 GPU 参数", "model_loader/loader.py 的加载器选择；safetensors 的遍历与 weight_utils；模型类的 load_weights 与合并投影的参数映射；post_load、GGUF 与远程权重"],
+    ["09", "模型加载：从权重文件到 GPU 参数", "DefaultModelLoader 怎样被选中；先在 GPU 上建空模型，再找 safetensors 文件、逐个读出张量；模型类的 load_weights 改写名字，合并投影的 weight_loader 按 shard_id 写进对应行段；加载后的处理与其他加载格式"],
     ["10", "ModelRunner 与 ForwardBatch", "调度侧的 ScheduleBatch 怎样变成执行侧的 ForwardBatch；ForwardMode；tp_worker 与 model_runner.forward；LogitsProcessor 只取需要的位置"],
     ["11", "采样、惩罚与 logprob", "温度、top-k、top-p、min-p 的数学与实现；SamplingBatchInfo 怎样把一批请求的参数变成张量；penaltylib 的频率、存在、重复惩罚与 min_new_tokens；自定义 logits 处理器、停止正则与 logprob 的返回"],
     ["12", "Prefill、Decode 与 KV Cache", "重复计算如何消失；extend 与 decode 两种前向；按层、头数、头维和精度计算每个 token 的 KV 字节数；启动时怎样决定 KV 池的容量"],
