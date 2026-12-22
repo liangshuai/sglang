@@ -44,6 +44,9 @@ book:
         - chapters/18.md
         - chapters/19.md
         - chapters/20.md
+    - part: "GPU 执行"
+      chapters:
+        - chapters/21.md
 
 crossref:
   fig-prefix: 图
