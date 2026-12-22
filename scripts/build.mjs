@@ -49,7 +49,7 @@ fs.writeFileSync(path.join(out, 'book-state.json'),
 const partNames = ['从外面看一条请求', '模型如何计算', '引擎：让许多请求共享一块 GPU', '生成之上', '走向生产'];
 const slices = [chapters.slice(0, 6), chapters.slice(6, 10), chapters.slice(10, 17), chapters.slice(17, 19), chapters.slice(19)];
 const home = '<section class="hero"><p class="eyebrow">给传统开发者的推理入门</p><h1>' +
-  escape(book.title) + '</h1><p>从一个普通的电商客服功能出发：数据库能查订单，语言模型为什么还能写出回复？从这个问题认识推理服务，再一步步读懂模型计算、调度与内存。不需要用过大模型接口。</p>' +
+  escape(book.title) + '</h1><p>从代码平台上一个“生成提交说明”的小功能出发：模板写不出的说明，语言模型为什么能写？从这个问题认识推理服务，再一步步读懂模型计算、调度与内存。不需要用过大模型接口。</p>' +
   (done.length ? '<a class="cta" href="' + slug(done[0].id) + '">阅读第 1 章</a>' : '') +
   '<span class="progress">已发布 ' + done.length + ' / ' + chapters.length + ' 章</span></section>' +
   '<section class="toc"><h2>全书目录</h2>' + slices.map((items, i) =>
