@@ -1,54 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-labelledby="t d">
 <title id="t">三次前向的时间线</title>
 <desc id="d">普通循环三次前向结束于 38，重叠循环结束于 32。</desc>
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#365b46"/></marker></defs>
-<rect width="640" height="420" rx="18" fill="#f1f5ee"/>
-<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#23372a">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker></defs>
+<rect width="640" height="420" fill="#f6f7f8"/>
+<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#1d1d1f">
   <text x="25" y="43" font-size="24" font-weight="700">三次前向的时间线</text>
-  <text x="25" y="66" font-size="13" fill="#4f6656">组批 2，前向 10，处理结果 1；数字是步号</text>
-  <text x="25" y="100" font-size="16" font-weight="700">普通循环</text><text x="615" y="100" font-size="13" text-anchor="end" fill="#8a522b">第 3 步算完：38</text>
+  <text x="25" y="66" font-size="13" fill="#5f5f65">组批 2，前向 10，处理结果 1；数字是步号</text>
+  <text x="25" y="100" font-size="16" font-weight="700">普通循环</text><text x="615" y="100" font-size="13" text-anchor="end" fill="#b83c0a">第 3 步算完：38</text>
   <text x="25" y="138" font-size="13">CPU</text><text x="25" y="182" font-size="13">GPU</text>
-  <rect x="70" y="116" width="28" height="34" fill="#f0d9b8" stroke="#819787"/>
+  <rect x="70" y="116" width="28" height="34" fill="#ffd2bd" stroke="#a7a7ae"/>
   <text x="84.0" y="138" font-size="13" text-anchor="middle">1</text>
-  <rect x="252" y="116" width="28" height="34" fill="#f0d9b8" stroke="#819787"/>
+  <rect x="252" y="116" width="28" height="34" fill="#ffd2bd" stroke="#a7a7ae"/>
   <text x="266.0" y="138" font-size="13" text-anchor="middle">2</text>
-  <rect x="434" y="116" width="28" height="34" fill="#f0d9b8" stroke="#819787"/>
+  <rect x="434" y="116" width="28" height="34" fill="#ffd2bd" stroke="#a7a7ae"/>
   <text x="448.0" y="138" font-size="13" text-anchor="middle">3</text>
-  <rect x="238" y="116" width="14" height="34" fill="#c9d3ea" stroke="#819787"/>
-  <rect x="420" y="116" width="14" height="34" fill="#c9d3ea" stroke="#819787"/>
-  <rect x="602" y="116" width="14" height="34" fill="#c9d3ea" stroke="#819787"/>
-  <rect x="98" y="160" width="140" height="34" fill="#bcd6c3" stroke="#819787"/>
+  <rect x="238" y="116" width="14" height="34" fill="#d5dee8" stroke="#a7a7ae"/>
+  <rect x="420" y="116" width="14" height="34" fill="#d5dee8" stroke="#a7a7ae"/>
+  <rect x="602" y="116" width="14" height="34" fill="#d5dee8" stroke="#a7a7ae"/>
+  <rect x="98" y="160" width="140" height="34" fill="#cbe5d8" stroke="#a7a7ae"/>
   <text x="168.0" y="182" font-size="13" text-anchor="middle">前向 1</text>
-  <rect x="280" y="160" width="140" height="34" fill="#bcd6c3" stroke="#819787"/>
+  <rect x="280" y="160" width="140" height="34" fill="#cbe5d8" stroke="#a7a7ae"/>
   <text x="350.0" y="182" font-size="13" text-anchor="middle">前向 2</text>
-  <rect x="462" y="160" width="140" height="34" fill="#bcd6c3" stroke="#819787"/>
+  <rect x="462" y="160" width="140" height="34" fill="#cbe5d8" stroke="#a7a7ae"/>
   <text x="532.0" y="182" font-size="13" text-anchor="middle">前向 3</text>
-  <text x="25" y="238" font-size="16" font-weight="700">重叠循环</text><text x="615" y="238" font-size="13" text-anchor="end" fill="#8a522b">第 3 步算完：32</text>
+  <text x="25" y="238" font-size="16" font-weight="700">重叠循环</text><text x="615" y="238" font-size="13" text-anchor="end" fill="#b83c0a">第 3 步算完：32</text>
   <text x="25" y="276" font-size="13">CPU</text><text x="25" y="320" font-size="13">GPU</text>
-  <rect x="70" y="254" width="28" height="34" fill="#f0d9b8" stroke="#819787"/>
+  <rect x="70" y="254" width="28" height="34" fill="#ffd2bd" stroke="#a7a7ae"/>
   <text x="84.0" y="276" font-size="13" text-anchor="middle">1</text>
-  <rect x="98" y="254" width="28" height="34" fill="#f0d9b8" stroke="#819787"/>
+  <rect x="98" y="254" width="28" height="34" fill="#ffd2bd" stroke="#a7a7ae"/>
   <text x="112.0" y="276" font-size="13" text-anchor="middle">2</text>
-  <rect x="252" y="254" width="28" height="34" fill="#f0d9b8" stroke="#819787"/>
+  <rect x="252" y="254" width="28" height="34" fill="#ffd2bd" stroke="#a7a7ae"/>
   <text x="266.0" y="276" font-size="13" text-anchor="middle">3</text>
-  <rect x="392" y="254" width="28" height="34" fill="#f0d9b8" stroke="#819787"/>
+  <rect x="392" y="254" width="28" height="34" fill="#ffd2bd" stroke="#a7a7ae"/>
   <text x="406.0" y="276" font-size="13" text-anchor="middle">4</text>
-  <rect x="238" y="254" width="14" height="34" fill="#c9d3ea" stroke="#819787"/>
-  <rect x="378" y="254" width="14" height="34" fill="#c9d3ea" stroke="#819787"/>
-  <rect x="518" y="254" width="14" height="34" fill="#c9d3ea" stroke="#819787"/>
-  <rect x="98" y="298" width="140" height="34" fill="#bcd6c3" stroke="#819787"/>
+  <rect x="238" y="254" width="14" height="34" fill="#d5dee8" stroke="#a7a7ae"/>
+  <rect x="378" y="254" width="14" height="34" fill="#d5dee8" stroke="#a7a7ae"/>
+  <rect x="518" y="254" width="14" height="34" fill="#d5dee8" stroke="#a7a7ae"/>
+  <rect x="98" y="298" width="140" height="34" fill="#cbe5d8" stroke="#a7a7ae"/>
   <text x="168.0" y="320" font-size="13" text-anchor="middle">前向 1</text>
-  <rect x="238" y="298" width="140" height="34" fill="#bcd6c3" stroke="#819787"/>
+  <rect x="238" y="298" width="140" height="34" fill="#cbe5d8" stroke="#a7a7ae"/>
   <text x="308.0" y="320" font-size="13" text-anchor="middle">前向 2</text>
-  <rect x="378" y="298" width="140" height="34" fill="#bcd6c3" stroke="#819787"/>
+  <rect x="378" y="298" width="140" height="34" fill="#cbe5d8" stroke="#a7a7ae"/>
   <text x="448.0" y="320" font-size="13" text-anchor="middle">前向 3</text>
-  <path d="M70 346H616" stroke="#819787"/>
-  <path d="M70 346v6" stroke="#819787"/><text x="70" y="367" font-size="13" text-anchor="middle" fill="#4f6656">0</text>
-  <path d="M210 346v6" stroke="#819787"/><text x="210" y="367" font-size="13" text-anchor="middle" fill="#4f6656">10</text>
-  <path d="M350 346v6" stroke="#819787"/><text x="350" y="367" font-size="13" text-anchor="middle" fill="#4f6656">20</text>
-  <path d="M490 346v6" stroke="#819787"/><text x="490" y="367" font-size="13" text-anchor="middle" fill="#4f6656">30</text>
-  <rect x="70" y="384" width="20" height="16" fill="#f0d9b8" stroke="#819787"/><text x="98" y="397" font-size="13">组批并提交</text>
-  <rect x="210" y="384" width="20" height="16" fill="#bcd6c3" stroke="#819787"/><text x="238" y="397" font-size="13">前向</text>
-  <rect x="310" y="384" width="20" height="16" fill="#c9d3ea" stroke="#819787"/><text x="338" y="397" font-size="13">处理结果</text>
+  <path d="M70 346H616" stroke="#a7a7ae"/>
+  <path d="M70 346v6" stroke="#a7a7ae"/><text x="70" y="367" font-size="13" text-anchor="middle" fill="#5f5f65">0</text>
+  <path d="M210 346v6" stroke="#a7a7ae"/><text x="210" y="367" font-size="13" text-anchor="middle" fill="#5f5f65">10</text>
+  <path d="M350 346v6" stroke="#a7a7ae"/><text x="350" y="367" font-size="13" text-anchor="middle" fill="#5f5f65">20</text>
+  <path d="M490 346v6" stroke="#a7a7ae"/><text x="490" y="367" font-size="13" text-anchor="middle" fill="#5f5f65">30</text>
+  <rect x="70" y="384" width="20" height="16" fill="#ffd2bd" stroke="#a7a7ae"/><text x="98" y="397" font-size="13">组批并提交</text>
+  <rect x="210" y="384" width="20" height="16" fill="#cbe5d8" stroke="#a7a7ae"/><text x="238" y="397" font-size="13">前向</text>
+  <rect x="310" y="384" width="20" height="16" fill="#d5dee8" stroke="#a7a7ae"/><text x="338" y="397" font-size="13">处理结果</text>
 </g>
 </svg>

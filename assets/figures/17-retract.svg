@@ -1,30 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 500" width="640" height="500" role="img" aria-labelledby="t d">
 <title id="t">撤回一条请求</title>
 <desc id="d">撤回之前：空闲 3 个。E 的 prompt 300、输出 599；B 的 prompt 200、输出 299；A 的 prompt 1000、输出 299；D 的 prompt 500、输出 49；C 的 prompt 2000、输出 49。撤回 C 之后：C 的输出 49 个直接归还，C 的 prompt 2000 个被逐出，空闲变成 2052。C 回到等待队列末尾，保留已经选出的 50 个输出 token，重新预填充最多 2050 个 token。E、B、A、D 继续解码。</desc>
-<rect width="640" height="500" rx="18" fill="#f1f5ee"/>
-<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#23372a">
+<rect width="640" height="500" fill="#f6f7f8"/>
+<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#1d1d1f">
   <text x="25" y="43" font-size="24" font-weight="700">撤回一条请求</text>
-  <text x="25" y="66" font-size="13" fill="#4f6656">空闲只剩 3 个，5 条请求各要 1 个；从上到下是留下的先后</text>
+  <text x="25" y="66" font-size="13" fill="#5f5f65">空闲只剩 3 个，5 条请求各要 1 个；从上到下是留下的先后</text>
   <text x="25" y="111" font-size="16" font-weight="700">E</text>
-  <rect x="62" y="88" width="60" height="34" fill="#bcd6c3" stroke="#819787"/><rect x="122" y="88" width="120" height="34" fill="#f0d9b8" stroke="#819787"/>
-  <text x="252" y="110" font-size="13">prompt 300，输出 599</text><text x="615" y="110" font-size="13" text-anchor="end" fill="#4f6656">继续</text>
+  <rect x="62" y="88" width="60" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><rect x="122" y="88" width="120" height="34" fill="#ffd2bd" stroke="#a7a7ae"/>
+  <text x="252" y="110" font-size="13">prompt 300，输出 599</text><text x="615" y="110" font-size="13" text-anchor="end" fill="#5f5f65">继续</text>
   <text x="25" y="157" font-size="16" font-weight="700">B</text>
-  <rect x="62" y="134" width="40" height="34" fill="#bcd6c3" stroke="#819787"/><rect x="102" y="134" width="60" height="34" fill="#f0d9b8" stroke="#819787"/>
-  <text x="172" y="156" font-size="13">prompt 200，输出 299</text><text x="615" y="156" font-size="13" text-anchor="end" fill="#4f6656">继续</text>
+  <rect x="62" y="134" width="40" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><rect x="102" y="134" width="60" height="34" fill="#ffd2bd" stroke="#a7a7ae"/>
+  <text x="172" y="156" font-size="13">prompt 200，输出 299</text><text x="615" y="156" font-size="13" text-anchor="end" fill="#5f5f65">继续</text>
   <text x="25" y="203" font-size="16" font-weight="700">A</text>
-  <rect x="62" y="180" width="200" height="34" fill="#bcd6c3" stroke="#819787"/><rect x="262" y="180" width="60" height="34" fill="#f0d9b8" stroke="#819787"/>
-  <text x="332" y="202" font-size="13">prompt 1000，输出 299</text><text x="615" y="202" font-size="13" text-anchor="end" fill="#4f6656">继续</text>
+  <rect x="62" y="180" width="200" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><rect x="262" y="180" width="60" height="34" fill="#ffd2bd" stroke="#a7a7ae"/>
+  <text x="332" y="202" font-size="13">prompt 1000，输出 299</text><text x="615" y="202" font-size="13" text-anchor="end" fill="#5f5f65">继续</text>
   <text x="25" y="249" font-size="16" font-weight="700">D</text>
-  <rect x="62" y="226" width="100" height="34" fill="#bcd6c3" stroke="#819787"/><rect x="162" y="226" width="10" height="34" fill="#f0d9b8" stroke="#819787"/>
-  <text x="182" y="248" font-size="13">prompt 500，输出 49</text><text x="615" y="248" font-size="13" text-anchor="end" fill="#4f6656">继续</text>
+  <rect x="62" y="226" width="100" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><rect x="162" y="226" width="10" height="34" fill="#ffd2bd" stroke="#a7a7ae"/>
+  <text x="182" y="248" font-size="13">prompt 500，输出 49</text><text x="615" y="248" font-size="13" text-anchor="end" fill="#5f5f65">继续</text>
   <text x="25" y="295" font-size="16" font-weight="700">C</text>
-  <rect x="62" y="272" width="400" height="34" fill="#fffefa" stroke="#819787" stroke-dasharray="5 4"/><rect x="462" y="272" width="10" height="34" fill="#fffefa" stroke="#819787" stroke-dasharray="5 4"/>
-  <text x="75" y="294" font-size="13">prompt 2000 已登记进前缀树，解锁后被逐出</text><text x="482" y="294" font-size="13">输出 49</text><text x="615" y="294" font-size="13" text-anchor="end" fill="#8a522b">撤回</text>
-  <path d="M467 306v26" stroke="#8a522b" stroke-width="2"/><path d="M461 330h12l-6 10z" fill="#8a522b"/>
-  <g fill="#fffefa" stroke="#819787"><rect x="25" y="344" width="285" height="92" rx="10"/><rect x="330" y="344" width="285" height="92" rx="10"/></g>
+  <rect x="62" y="272" width="400" height="34" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="5 4"/><rect x="462" y="272" width="10" height="34" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="5 4"/>
+  <text x="75" y="294" font-size="13">prompt 2000 已登记进前缀树，解锁后被逐出</text><text x="482" y="294" font-size="13">输出 49</text><text x="615" y="294" font-size="13" text-anchor="end" fill="#b83c0a">撤回</text>
+  <path d="M467 306v26" stroke="#b83c0a" stroke-width="2"/><path d="M461 330h12l-6 10z" fill="#b83c0a"/>
+  <g fill="#ffffff" stroke="#a7a7ae"><rect x="25" y="344" width="285" height="92" rx="10"/><rect x="330" y="344" width="285" height="92" rx="10"/></g>
   <g font-size="14" font-weight="700"><text x="41" y="369">空闲槽位</text><text x="346" y="369">C 回到等待队列末尾</text></g>
   <g font-size="13"><text x="41" y="394">3 + 49（C 的输出）= 52，不够 4 × 20</text><text x="41" y="418">52 + 2000（C 的 prompt）= 2052</text>
   <text x="346" y="394">保留已经选出的 50 个输出 token</text><text x="346" y="418">重新预填充最多 2050 个 token</text></g>
-  <rect x="25" y="456" width="20" height="16" fill="#bcd6c3" stroke="#819787"/><text x="53" y="469" font-size="13">prompt，归前缀树所有</text><rect x="215" y="456" width="20" height="16" fill="#f0d9b8" stroke="#819787"/><text x="243" y="469" font-size="13">输出，归请求自己</text><rect x="375" y="456" width="20" height="16" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="403" y="469" font-size="13">撤回后腾出</text>
+  <rect x="25" y="456" width="20" height="16" fill="#cbe5d8" stroke="#a7a7ae"/><text x="53" y="469" font-size="13">prompt，归前缀树所有</text><rect x="215" y="456" width="20" height="16" fill="#ffd2bd" stroke="#a7a7ae"/><text x="243" y="469" font-size="13">输出，归请求自己</text><rect x="375" y="456" width="20" height="16" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="4 3"/><text x="403" y="469" font-size="13">撤回后腾出</text>
 </g>
 </svg>

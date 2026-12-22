@@ -1,6 +1,20 @@
+---
+body-classes: book-home
+---
+
 ::: {.content-visible when-format="html"}
-::: {.book-home-actions}
-[开始阅读 →](chapters/01.md) [浏览全书目录](#全书目录)
+::: {.cover-request}
+::: {.cover-tokens}
+[法国]{} [的]{} [首都]{} [是]{} [巴黎]{.out} [。]{.out}
+:::
+
+::: {.cover-note}
+启动 SGLang 后发出的第一条请求。模型每轮只写一个 token，全书沿着这条请求读懂推理引擎。
+:::
+:::
+
+::: {.cover-actions}
+[开始阅读](chapters/01.md) [全书目录](#全书目录)
 :::
 :::
 

@@ -1,41 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" font-family="system-ui,'Noto Sans CJK SC',sans-serif">
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#365b46"/></marker></defs>
-<rect width="640" height="560" rx="18" fill="#f1f5ee"/>
-<text x="28" y="43" font-size="24" fill="#23372a" text-anchor="start" font-weight="700">约束请求怎样进入等待队列</text>
-<text x="28" y="66" font-size="13" fill="#4f6656" text-anchor="start" font-weight="400">编译在线程池里进行，主循环只来看结果</text>
-<rect x="28" y="92" width="270" height="52" rx="8" fill="#f0d9b8" stroke="#819787"/>
-<text x="163.0" y="113.0" font-size="13.5" fill="#23372a" text-anchor="middle" font-weight="600">请求到达</text>
-<text x="163.0" y="133.0" font-size="12.5" fill="#4f6656" text-anchor="middle" font-weight="400">用“类型 + 原文”查缓存</text>
-<rect x="370" y="92" width="242" height="52" rx="8" fill="#bcd6c3" stroke="#819787"/>
-<text x="491.0" y="113.0" font-size="13.5" fill="#23372a" text-anchor="middle" font-weight="600">复制一份，从起点开始</text>
-<text x="491.0" y="133.0" font-size="12.5" fill="#4f6656" text-anchor="middle" font-weight="400">编译结果共用，状态各自一份</text>
-<path d="M298 118L368 118" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<text x="334" y="110" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">命中</text>
-<path d="M163 144L163 184" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<text x="173" y="168" font-size="13" fill="#23372a" text-anchor="start" font-weight="400">没命中</text>
-<rect x="28" y="186" width="270" height="52" rx="8" fill="#c9d3ea" stroke="#819787"/>
-<text x="163.0" y="207.0" font-size="13.5" fill="#23372a" text-anchor="middle" font-weight="600">提交线程池编译</text>
-<text x="163.0" y="227.0" font-size="12.5" fill="#4f6656" text-anchor="middle" font-weight="400">请求放进 grammar_queue</text>
-<path d="M163 238L163 278" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<rect x="28" y="280" width="270" height="52" rx="8" fill="#fffefa" stroke="#819787"/>
-<text x="163.0" y="301.0" font-size="13.5" fill="#23372a" text-anchor="middle" font-weight="600">组预填充批次之前</text>
-<text x="163.0" y="321.0" font-size="12.5" fill="#4f6656" text-anchor="middle" font-weight="400">最多停 5 毫秒，看谁编译完了</text>
-<path d="M28 306 C 8 306 8 212 26 212" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<text x="30" y="262" font-size="12" fill="#8a522b" text-anchor="start" font-weight="400">没好的留到下一轮</text>
-<rect x="370" y="186" width="242" height="52" rx="8" fill="#bcd6c3" stroke="#819787"/>
-<text x="491.0" y="207.0" font-size="13.5" fill="#23372a" text-anchor="middle" font-weight="600">waiting_queue</text>
-<text x="491.0" y="227.0" font-size="12.5" fill="#4f6656" text-anchor="middle" font-weight="400">和其他请求一起排队</text>
-<path d="M491 144L491 184" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<path d="M298 296 C 340 296 330 222 368 222" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<text x="346" y="268" font-size="12" fill="#23372a" text-anchor="start" font-weight="400">编译完成：结果存入缓存</text>
-<path d="M100 332L100 398" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<rect x="28" y="400" width="270" height="64" rx="8" fill="#dfe5dc" stroke="#819787"/>
-<text x="163.0" y="427.0" font-size="13.5" fill="#23372a" text-anchor="middle" font-weight="600">语法有错：以 400 结束</text>
-<text x="163.0" y="447.0" font-size="12.5" fill="#4f6656" text-anchor="middle" font-weight="400">错误存入缓存，下次直接拒绝</text>
-<path d="M298 318 C 420 318 491 340 491 398" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
-<rect x="370" y="400" width="242" height="64" rx="8" fill="#dfe5dc" stroke="#819787"/>
-<text x="491.0" y="427.0" font-size="13.5" fill="#23372a" text-anchor="middle" font-weight="600">等满 10000 轮：以超时结束</text>
-<text x="491.0" y="447.0" font-size="12.5" fill="#4f6656" text-anchor="middle" font-weight="400">不存缓存</text>
-<text x="28" y="500" font-size="13" fill="#8a522b" text-anchor="start" font-weight="400">张量并行时，各卡交换名单：就绪的取交集，超时的取并集。</text>
-<text x="28" y="520" font-size="13" fill="#8a522b" text-anchor="start" font-weight="400">省略了取消，以及 --grammar-backend none 时的直接拒绝。</text>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker></defs>
+<rect width="640" height="560" fill="#f6f7f8"/>
+<text x="28" y="43" font-size="24" fill="#1d1d1f" text-anchor="start" font-weight="700">约束请求怎样进入等待队列</text>
+<text x="28" y="66" font-size="13" fill="#5f5f65" text-anchor="start" font-weight="400">编译在线程池里进行，主循环只来看结果</text>
+<rect x="28" y="92" width="270" height="52" rx="8" fill="#ffd2bd" stroke="#a7a7ae"/>
+<text x="163.0" y="113.0" font-size="13.5" fill="#1d1d1f" text-anchor="middle" font-weight="600">请求到达</text>
+<text x="163.0" y="133.0" font-size="12.5" fill="#5f5f65" text-anchor="middle" font-weight="400">用“类型 + 原文”查缓存</text>
+<rect x="370" y="92" width="242" height="52" rx="8" fill="#cbe5d8" stroke="#a7a7ae"/>
+<text x="491.0" y="113.0" font-size="13.5" fill="#1d1d1f" text-anchor="middle" font-weight="600">复制一份，从起点开始</text>
+<text x="491.0" y="133.0" font-size="12.5" fill="#5f5f65" text-anchor="middle" font-weight="400">编译结果共用，状态各自一份</text>
+<path d="M298 118L368 118" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="334" y="110" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">命中</text>
+<path d="M163 144L163 184" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="173" y="168" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">没命中</text>
+<rect x="28" y="186" width="270" height="52" rx="8" fill="#d5dee8" stroke="#a7a7ae"/>
+<text x="163.0" y="207.0" font-size="13.5" fill="#1d1d1f" text-anchor="middle" font-weight="600">提交线程池编译</text>
+<text x="163.0" y="227.0" font-size="12.5" fill="#5f5f65" text-anchor="middle" font-weight="400">请求放进 grammar_queue</text>
+<path d="M163 238L163 278" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="28" y="280" width="270" height="52" rx="8" fill="#ffffff" stroke="#a7a7ae"/>
+<text x="163.0" y="301.0" font-size="13.5" fill="#1d1d1f" text-anchor="middle" font-weight="600">组预填充批次之前</text>
+<text x="163.0" y="321.0" font-size="12.5" fill="#5f5f65" text-anchor="middle" font-weight="400">最多停 5 毫秒，看谁编译完了</text>
+<path d="M28 306 C 8 306 8 212 26 212" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="30" y="262" font-size="12" fill="#b83c0a" text-anchor="start" font-weight="400">没好的留到下一轮</text>
+<rect x="370" y="186" width="242" height="52" rx="8" fill="#cbe5d8" stroke="#a7a7ae"/>
+<text x="491.0" y="207.0" font-size="13.5" fill="#1d1d1f" text-anchor="middle" font-weight="600">waiting_queue</text>
+<text x="491.0" y="227.0" font-size="12.5" fill="#5f5f65" text-anchor="middle" font-weight="400">和其他请求一起排队</text>
+<path d="M491 144L491 184" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M298 296 C 340 296 330 222 368 222" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="346" y="268" font-size="12" fill="#1d1d1f" text-anchor="start" font-weight="400">编译完成：结果存入缓存</text>
+<path d="M100 332L100 398" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="28" y="400" width="270" height="64" rx="8" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="163.0" y="427.0" font-size="13.5" fill="#1d1d1f" text-anchor="middle" font-weight="600">语法有错：以 400 结束</text>
+<text x="163.0" y="447.0" font-size="12.5" fill="#5f5f65" text-anchor="middle" font-weight="400">错误存入缓存，下次直接拒绝</text>
+<path d="M298 318 C 420 318 491 340 491 398" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="370" y="400" width="242" height="64" rx="8" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="491.0" y="427.0" font-size="13.5" fill="#1d1d1f" text-anchor="middle" font-weight="600">等满 10000 轮：以超时结束</text>
+<text x="491.0" y="447.0" font-size="12.5" fill="#5f5f65" text-anchor="middle" font-weight="400">不存缓存</text>
+<text x="28" y="500" font-size="13" fill="#b83c0a" text-anchor="start" font-weight="400">张量并行时，各卡交换名单：就绪的取交集，超时的取并集。</text>
+<text x="28" y="520" font-size="13" fill="#b83c0a" text-anchor="start" font-weight="400">省略了取消，以及 --grammar-backend none 时的直接拒绝。</text>
 </svg>

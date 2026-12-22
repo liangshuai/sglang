@@ -1,30 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-labelledby="t d">
 <title id="t">选出的编号有两条去路</title>
 <desc id="d">前向流上写入并读取 output_tokens_buf，拷贝流把编号拷回 CPU。</desc>
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#365b46"/></marker></defs>
-<rect width="640" height="400" rx="18" fill="#f1f5ee"/>
-<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#23372a">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker></defs>
+<rect width="640" height="400" fill="#f6f7f8"/>
+<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#1d1d1f">
   <text x="25" y="43" font-size="24" font-weight="700">选出的编号有两条去路</text>
-  <text x="25" y="66" font-size="13" fill="#4f6656">横向是各条流上的先后；同一条流按提交顺序执行</text>
+  <text x="25" y="66" font-size="13" fill="#5f5f65">横向是各条流上的先后；同一条流按提交顺序执行</text>
   <text x="25" y="100" font-size="13" font-weight="700">forward_stream</text>
   <text x="180" y="208" font-size="13" font-weight="700">copy_stream</text>
   <text x="25" y="300" font-size="13" font-weight="700">CPU</text>
-  <rect x="25" y="112" width="130" height="58" rx="8" fill="#bcd6c3" stroke="#819787"/><text x="90.0" y="137" font-size="13" text-anchor="middle">第 N 步</text><text x="90.0" y="157" font-size="13" text-anchor="middle">前向和采样</text>
-  <rect x="180" y="112" width="140" height="58" rx="8" fill="#f0d9b8" stroke="#819787"/><text x="250.0" y="137" font-size="13" text-anchor="middle">写入</text><text x="250.0" y="157" font-size="13" text-anchor="middle">output_tokens_buf</text>
-  <rect x="345" y="112" width="120" height="58" rx="8" fill="#f0d9b8" stroke="#819787"/><text x="405.0" y="137" font-size="13" text-anchor="middle">第 N+1 步</text><text x="405.0" y="157" font-size="13" text-anchor="middle">按行号读取</text>
-  <rect x="490" y="112" width="125" height="58" rx="8" fill="#bcd6c3" stroke="#819787"/><text x="552.5" y="137" font-size="13" text-anchor="middle">第 N+1 步</text><text x="552.5" y="157" font-size="13" text-anchor="middle">前向和采样</text>
-  <path d="M155 141H179" fill="none" stroke="#365b46" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M320 141H344" fill="none" stroke="#365b46" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M465 141H489" fill="none" stroke="#365b46" stroke-width="2" marker-end="url(#a)"/>
-  <rect x="180" y="218" width="140" height="58" rx="8" fill="#c9d3ea" stroke="#819787"/><text x="250.0" y="252" font-size="13" text-anchor="middle">拷到锁页内存</text>
-  <rect x="345" y="218" width="120" height="58" rx="8" fill="#c9d3ea" stroke="#819787"/><text x="405.0" y="252" font-size="13" text-anchor="middle">记录 copy_done</text>
-  <path d="M90 170V247H179" fill="none" stroke="#365b46" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M320 247H344" fill="none" stroke="#365b46" stroke-width="2" marker-end="url(#a)"/>
-  <rect x="25" y="310" width="130" height="58" rx="8" fill="#fffefa" stroke="#819787"/><text x="90.0" y="344" font-size="13" text-anchor="middle">提交第 N+1 步</text>
-  <rect x="345" y="310" width="120" height="58" rx="8" fill="#fffefa" stroke="#819787"/><text x="405.0" y="344" font-size="13" text-anchor="middle">等 copy_done</text>
-  <rect x="490" y="310" width="125" height="58" rx="8" fill="#fffefa" stroke="#819787"/><text x="552.5" y="335" font-size="13" text-anchor="middle">追加输出</text><text x="552.5" y="355" font-size="13" text-anchor="middle">判断是否结束</text>
-  <path d="M155 339H344" fill="none" stroke="#365b46" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M405 276V309" fill="none" stroke="#365b46" stroke-width="2" marker-end="url(#a)"/>
-  <path d="M465 339H489" fill="none" stroke="#365b46" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="25" y="112" width="130" height="58" rx="8" fill="#cbe5d8" stroke="#a7a7ae"/><text x="90.0" y="137" font-size="13" text-anchor="middle">第 N 步</text><text x="90.0" y="157" font-size="13" text-anchor="middle">前向和采样</text>
+  <rect x="180" y="112" width="140" height="58" rx="8" fill="#ffd2bd" stroke="#a7a7ae"/><text x="250.0" y="137" font-size="13" text-anchor="middle">写入</text><text x="250.0" y="157" font-size="13" text-anchor="middle">output_tokens_buf</text>
+  <rect x="345" y="112" width="120" height="58" rx="8" fill="#ffd2bd" stroke="#a7a7ae"/><text x="405.0" y="137" font-size="13" text-anchor="middle">第 N+1 步</text><text x="405.0" y="157" font-size="13" text-anchor="middle">按行号读取</text>
+  <rect x="490" y="112" width="125" height="58" rx="8" fill="#cbe5d8" stroke="#a7a7ae"/><text x="552.5" y="137" font-size="13" text-anchor="middle">第 N+1 步</text><text x="552.5" y="157" font-size="13" text-anchor="middle">前向和采样</text>
+  <path d="M155 141H179" fill="none" stroke="#3a3a3c" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M320 141H344" fill="none" stroke="#3a3a3c" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M465 141H489" fill="none" stroke="#3a3a3c" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="180" y="218" width="140" height="58" rx="8" fill="#d5dee8" stroke="#a7a7ae"/><text x="250.0" y="252" font-size="13" text-anchor="middle">拷到锁页内存</text>
+  <rect x="345" y="218" width="120" height="58" rx="8" fill="#d5dee8" stroke="#a7a7ae"/><text x="405.0" y="252" font-size="13" text-anchor="middle">记录 copy_done</text>
+  <path d="M90 170V247H179" fill="none" stroke="#3a3a3c" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M320 247H344" fill="none" stroke="#3a3a3c" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="25" y="310" width="130" height="58" rx="8" fill="#ffffff" stroke="#a7a7ae"/><text x="90.0" y="344" font-size="13" text-anchor="middle">提交第 N+1 步</text>
+  <rect x="345" y="310" width="120" height="58" rx="8" fill="#ffffff" stroke="#a7a7ae"/><text x="405.0" y="344" font-size="13" text-anchor="middle">等 copy_done</text>
+  <rect x="490" y="310" width="125" height="58" rx="8" fill="#ffffff" stroke="#a7a7ae"/><text x="552.5" y="335" font-size="13" text-anchor="middle">追加输出</text><text x="552.5" y="355" font-size="13" text-anchor="middle">判断是否结束</text>
+  <path d="M155 339H344" fill="none" stroke="#3a3a3c" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M405 276V309" fill="none" stroke="#3a3a3c" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M465 339H489" fill="none" stroke="#3a3a3c" stroke-width="2" marker-end="url(#a)"/>
 </g>
 </svg>

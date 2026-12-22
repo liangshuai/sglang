@@ -1,0 +1,29 @@
+/*-- scss:defaults --*/
+// 深色：只换颜色。版式规则全部来自 book.scss。
+$body-bg: #161617;
+$body-color: #f0f0f2;
+$primary: #ff8552;
+$link-color: #ff8552;
+$border-color: #343438;
+$sidebar-bg: #161617;
+$sidebar-fg: #a1a1a6;
+$btn-code-copy-color: #86868b;
+$btn-code-copy-color-active: #ff8552;
+
+/*-- scss:rules --*/
+:root {
+  color-scheme: dark;
+  --paper: #161617;
+  --ink: #f0f0f2;
+  --ink-2: #a1a1a6;
+  --ink-3: #86868b;
+  --line: #343438;
+  --fill: #222224;
+  --fill-2: #3a3a3e;
+  --brand: #f05a23;
+  --brand-text: #ff8552;
+  --brand-soft: #3a2119;
+  --code-string: #6cc5a1;
+  --bar: rgba(22, 22, 23, .8);
+  --figure-dim: .9;
+}

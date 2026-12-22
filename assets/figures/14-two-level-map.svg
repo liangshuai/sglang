@@ -1,76 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" width="640" height="430" role="img" aria-labelledby="t d">
 <title id="t">两级映射与空闲列表</title>
 <desc id="d">req_to_token 有 0 到 3 号四行，0 号留给填充请求，A 占第 3 行，内容是 1、2、3、4、5、9，C 占第 2 行，内容是 11 到 16。行里的数字指向 KV 池的 0 到 16 号槽位，0 号留给填充 token。分配器的空闲列表是 6、7、8、10。</desc>
-<rect width="640" height="430" rx="18" fill="#f1f5ee"/>
-<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#23372a">
+<rect width="640" height="430" fill="#f6f7f8"/>
+<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#1d1d1f">
   <text x="25" y="43" font-size="24" font-weight="700">两级映射与空闲列表</text>
-  <text x="25" y="66" font-size="13" fill="#4f6656">页大小 1，池子 16 个槽位；B 已经结束，C 刚完成预填充</text>
-  <text x="25" y="100" font-size="15" font-weight="700">req_to_token</text><text x="130" y="100" font-size="13" fill="#4f6656">一行一条请求，第几列就是第几个 token</text>
-  <text x="25" y="133" font-size="13">第 0 行</text><text x="82" y="133" font-size="13" fill="#4f6656">填充请求</text>
-  <rect x="160" y="112" width="44" height="28" fill="#dfe5dc" stroke="#819787"/>
-  <rect x="204" y="112" width="44" height="28" fill="#dfe5dc" stroke="#819787"/>
-  <rect x="248" y="112" width="44" height="28" fill="#dfe5dc" stroke="#819787"/>
-  <rect x="292" y="112" width="44" height="28" fill="#dfe5dc" stroke="#819787"/>
-  <rect x="336" y="112" width="44" height="28" fill="#dfe5dc" stroke="#819787"/>
-  <rect x="380" y="112" width="44" height="28" fill="#dfe5dc" stroke="#819787"/>
-  <rect x="424" y="112" width="44" height="28" fill="#dfe5dc" stroke="#819787"/>
-  <rect x="468" y="112" width="44" height="28" fill="#dfe5dc" stroke="#819787"/>
-  <text x="522" y="133" font-size="13" fill="#4f6656">……</text>
-  <text x="25" y="165" font-size="13">第 1 行</text><text x="82" y="165" font-size="13" fill="#4f6656">空闲</text>
-  <rect x="160" y="144" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/>
-  <rect x="204" y="144" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/>
-  <rect x="248" y="144" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/>
-  <rect x="292" y="144" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/>
-  <rect x="336" y="144" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/>
-  <rect x="380" y="144" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/>
-  <rect x="424" y="144" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/>
-  <rect x="468" y="144" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/>
-  <text x="522" y="165" font-size="13" fill="#4f6656">……</text>
-  <text x="25" y="197" font-size="13">第 2 行</text><text x="82" y="197" font-size="13" fill="#4f6656">请求 C</text>
-  <rect x="160" y="176" width="44" height="28" fill="#c9d3ea" stroke="#819787"/><text x="182.0" y="195.0" font-size="13" text-anchor="middle" fill="#23372a">11</text>
-  <rect x="204" y="176" width="44" height="28" fill="#c9d3ea" stroke="#819787"/><text x="226.0" y="195.0" font-size="13" text-anchor="middle" fill="#23372a">12</text>
-  <rect x="248" y="176" width="44" height="28" fill="#c9d3ea" stroke="#819787"/><text x="270.0" y="195.0" font-size="13" text-anchor="middle" fill="#23372a">13</text>
-  <rect x="292" y="176" width="44" height="28" fill="#c9d3ea" stroke="#819787"/><text x="314.0" y="195.0" font-size="13" text-anchor="middle" fill="#23372a">14</text>
-  <rect x="336" y="176" width="44" height="28" fill="#c9d3ea" stroke="#819787"/><text x="358.0" y="195.0" font-size="13" text-anchor="middle" fill="#23372a">15</text>
-  <rect x="380" y="176" width="44" height="28" fill="#c9d3ea" stroke="#819787"/><text x="402.0" y="195.0" font-size="13" text-anchor="middle" fill="#23372a">16</text>
-  <rect x="424" y="176" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/>
-  <rect x="468" y="176" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/>
-  <text x="522" y="197" font-size="13" fill="#4f6656">……</text>
-  <text x="25" y="229" font-size="13">第 3 行</text><text x="82" y="229" font-size="13" fill="#4f6656">请求 A</text>
-  <rect x="160" y="208" width="44" height="28" fill="#bcd6c3" stroke="#819787"/><text x="182.0" y="227.0" font-size="13" text-anchor="middle" fill="#23372a">1</text>
-  <rect x="204" y="208" width="44" height="28" fill="#bcd6c3" stroke="#819787"/><text x="226.0" y="227.0" font-size="13" text-anchor="middle" fill="#23372a">2</text>
-  <rect x="248" y="208" width="44" height="28" fill="#bcd6c3" stroke="#819787"/><text x="270.0" y="227.0" font-size="13" text-anchor="middle" fill="#23372a">3</text>
-  <rect x="292" y="208" width="44" height="28" fill="#bcd6c3" stroke="#819787"/><text x="314.0" y="227.0" font-size="13" text-anchor="middle" fill="#23372a">4</text>
-  <rect x="336" y="208" width="44" height="28" fill="#bcd6c3" stroke="#819787"/><text x="358.0" y="227.0" font-size="13" text-anchor="middle" fill="#23372a">5</text>
-  <rect x="380" y="208" width="44" height="28" fill="#bcd6c3" stroke="#819787"/><text x="402.0" y="227.0" font-size="13" text-anchor="middle" fill="#23372a">9</text>
-  <rect x="424" y="208" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/>
-  <rect x="468" y="208" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/>
-  <text x="522" y="229" font-size="13" fill="#4f6656">……</text>
-  <path d="M320 246v26" stroke="#365b46" stroke-width="2"/><path d="M314 270h12l-6 10z" fill="#365b46"/><text x="336" y="266" font-size="13" fill="#4f6656">槽位号就是 K、V 张量的行号</text>
-  <text x="25" y="300" font-size="15" font-weight="700">KV 池</text><text x="80" y="300" font-size="13" fill="#4f6656">每层一份，编号相同</text>
-  <rect x="25.0" y="312" width="34.7" height="34" fill="#dfe5dc" stroke="#819787"/><text x="42.35" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">0</text>
-  <rect x="59.7" y="312" width="34.7" height="34" fill="#bcd6c3" stroke="#819787"/><text x="77.05000000000001" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">1</text>
-  <rect x="94.4" y="312" width="34.7" height="34" fill="#bcd6c3" stroke="#819787"/><text x="111.75" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">2</text>
-  <rect x="129.10000000000002" y="312" width="34.7" height="34" fill="#bcd6c3" stroke="#819787"/><text x="146.45000000000002" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">3</text>
-  <rect x="163.8" y="312" width="34.7" height="34" fill="#bcd6c3" stroke="#819787"/><text x="181.15" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">4</text>
-  <rect x="198.5" y="312" width="34.7" height="34" fill="#bcd6c3" stroke="#819787"/><text x="215.85" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">5</text>
-  <rect x="233.20000000000002" y="312" width="34.7" height="34" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/><text x="250.55" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">6</text>
-  <rect x="267.90000000000003" y="312" width="34.7" height="34" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/><text x="285.25000000000006" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">7</text>
-  <rect x="302.6" y="312" width="34.7" height="34" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/><text x="319.95000000000005" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">8</text>
-  <rect x="337.3" y="312" width="34.7" height="34" fill="#bcd6c3" stroke="#819787"/><text x="354.65000000000003" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">9</text>
-  <rect x="372.0" y="312" width="34.7" height="34" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/><text x="389.35" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">10</text>
-  <rect x="406.70000000000005" y="312" width="34.7" height="34" fill="#c9d3ea" stroke="#819787"/><text x="424.05000000000007" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">11</text>
-  <rect x="441.40000000000003" y="312" width="34.7" height="34" fill="#c9d3ea" stroke="#819787"/><text x="458.75000000000006" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">12</text>
-  <rect x="476.1" y="312" width="34.7" height="34" fill="#c9d3ea" stroke="#819787"/><text x="493.45000000000005" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">13</text>
-  <rect x="510.80000000000007" y="312" width="34.7" height="34" fill="#c9d3ea" stroke="#819787"/><text x="528.1500000000001" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">14</text>
-  <rect x="545.5" y="312" width="34.7" height="34" fill="#c9d3ea" stroke="#819787"/><text x="562.85" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">15</text>
-  <rect x="580.2" y="312" width="34.7" height="34" fill="#c9d3ea" stroke="#819787"/><text x="597.5500000000001" y="334.0" font-size="13" text-anchor="middle" fill="#23372a">16</text>
+  <text x="25" y="66" font-size="13" fill="#5f5f65">页大小 1，池子 16 个槽位；B 已经结束，C 刚完成预填充</text>
+  <text x="25" y="100" font-size="15" font-weight="700">req_to_token</text><text x="130" y="100" font-size="13" fill="#5f5f65">一行一条请求，第几列就是第几个 token</text>
+  <text x="25" y="133" font-size="13">第 0 行</text><text x="82" y="133" font-size="13" fill="#5f5f65">填充请求</text>
+  <rect x="160" y="112" width="44" height="28" fill="#e5e5ea" stroke="#a7a7ae"/>
+  <rect x="204" y="112" width="44" height="28" fill="#e5e5ea" stroke="#a7a7ae"/>
+  <rect x="248" y="112" width="44" height="28" fill="#e5e5ea" stroke="#a7a7ae"/>
+  <rect x="292" y="112" width="44" height="28" fill="#e5e5ea" stroke="#a7a7ae"/>
+  <rect x="336" y="112" width="44" height="28" fill="#e5e5ea" stroke="#a7a7ae"/>
+  <rect x="380" y="112" width="44" height="28" fill="#e5e5ea" stroke="#a7a7ae"/>
+  <rect x="424" y="112" width="44" height="28" fill="#e5e5ea" stroke="#a7a7ae"/>
+  <rect x="468" y="112" width="44" height="28" fill="#e5e5ea" stroke="#a7a7ae"/>
+  <text x="522" y="133" font-size="13" fill="#5f5f65">……</text>
+  <text x="25" y="165" font-size="13">第 1 行</text><text x="82" y="165" font-size="13" fill="#5f5f65">空闲</text>
+  <rect x="160" y="144" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/>
+  <rect x="204" y="144" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/>
+  <rect x="248" y="144" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/>
+  <rect x="292" y="144" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/>
+  <rect x="336" y="144" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/>
+  <rect x="380" y="144" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/>
+  <rect x="424" y="144" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/>
+  <rect x="468" y="144" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/>
+  <text x="522" y="165" font-size="13" fill="#5f5f65">……</text>
+  <text x="25" y="197" font-size="13">第 2 行</text><text x="82" y="197" font-size="13" fill="#5f5f65">请求 C</text>
+  <rect x="160" y="176" width="44" height="28" fill="#d5dee8" stroke="#a7a7ae"/><text x="182.0" y="195.0" font-size="13" text-anchor="middle" fill="#1d1d1f">11</text>
+  <rect x="204" y="176" width="44" height="28" fill="#d5dee8" stroke="#a7a7ae"/><text x="226.0" y="195.0" font-size="13" text-anchor="middle" fill="#1d1d1f">12</text>
+  <rect x="248" y="176" width="44" height="28" fill="#d5dee8" stroke="#a7a7ae"/><text x="270.0" y="195.0" font-size="13" text-anchor="middle" fill="#1d1d1f">13</text>
+  <rect x="292" y="176" width="44" height="28" fill="#d5dee8" stroke="#a7a7ae"/><text x="314.0" y="195.0" font-size="13" text-anchor="middle" fill="#1d1d1f">14</text>
+  <rect x="336" y="176" width="44" height="28" fill="#d5dee8" stroke="#a7a7ae"/><text x="358.0" y="195.0" font-size="13" text-anchor="middle" fill="#1d1d1f">15</text>
+  <rect x="380" y="176" width="44" height="28" fill="#d5dee8" stroke="#a7a7ae"/><text x="402.0" y="195.0" font-size="13" text-anchor="middle" fill="#1d1d1f">16</text>
+  <rect x="424" y="176" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/>
+  <rect x="468" y="176" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/>
+  <text x="522" y="197" font-size="13" fill="#5f5f65">……</text>
+  <text x="25" y="229" font-size="13">第 3 行</text><text x="82" y="229" font-size="13" fill="#5f5f65">请求 A</text>
+  <rect x="160" y="208" width="44" height="28" fill="#cbe5d8" stroke="#a7a7ae"/><text x="182.0" y="227.0" font-size="13" text-anchor="middle" fill="#1d1d1f">1</text>
+  <rect x="204" y="208" width="44" height="28" fill="#cbe5d8" stroke="#a7a7ae"/><text x="226.0" y="227.0" font-size="13" text-anchor="middle" fill="#1d1d1f">2</text>
+  <rect x="248" y="208" width="44" height="28" fill="#cbe5d8" stroke="#a7a7ae"/><text x="270.0" y="227.0" font-size="13" text-anchor="middle" fill="#1d1d1f">3</text>
+  <rect x="292" y="208" width="44" height="28" fill="#cbe5d8" stroke="#a7a7ae"/><text x="314.0" y="227.0" font-size="13" text-anchor="middle" fill="#1d1d1f">4</text>
+  <rect x="336" y="208" width="44" height="28" fill="#cbe5d8" stroke="#a7a7ae"/><text x="358.0" y="227.0" font-size="13" text-anchor="middle" fill="#1d1d1f">5</text>
+  <rect x="380" y="208" width="44" height="28" fill="#cbe5d8" stroke="#a7a7ae"/><text x="402.0" y="227.0" font-size="13" text-anchor="middle" fill="#1d1d1f">9</text>
+  <rect x="424" y="208" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/>
+  <rect x="468" y="208" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/>
+  <text x="522" y="229" font-size="13" fill="#5f5f65">……</text>
+  <path d="M320 246v26" stroke="#3a3a3c" stroke-width="2"/><path d="M314 270h12l-6 10z" fill="#3a3a3c"/><text x="336" y="266" font-size="13" fill="#5f5f65">槽位号就是 K、V 张量的行号</text>
+  <text x="25" y="300" font-size="15" font-weight="700">KV 池</text><text x="80" y="300" font-size="13" fill="#5f5f65">每层一份，编号相同</text>
+  <rect x="25.0" y="312" width="34.7" height="34" fill="#e5e5ea" stroke="#a7a7ae"/><text x="42.35" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">0</text>
+  <rect x="59.7" y="312" width="34.7" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="77.05000000000001" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">1</text>
+  <rect x="94.4" y="312" width="34.7" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="111.75" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">2</text>
+  <rect x="129.10000000000002" y="312" width="34.7" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="146.45000000000002" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">3</text>
+  <rect x="163.8" y="312" width="34.7" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="181.15" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">4</text>
+  <rect x="198.5" y="312" width="34.7" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="215.85" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">5</text>
+  <rect x="233.20000000000002" y="312" width="34.7" height="34" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/><text x="250.55" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">6</text>
+  <rect x="267.90000000000003" y="312" width="34.7" height="34" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/><text x="285.25000000000006" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">7</text>
+  <rect x="302.6" y="312" width="34.7" height="34" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/><text x="319.95000000000005" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">8</text>
+  <rect x="337.3" y="312" width="34.7" height="34" fill="#cbe5d8" stroke="#a7a7ae"/><text x="354.65000000000003" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">9</text>
+  <rect x="372.0" y="312" width="34.7" height="34" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/><text x="389.35" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">10</text>
+  <rect x="406.70000000000005" y="312" width="34.7" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="424.05000000000007" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">11</text>
+  <rect x="441.40000000000003" y="312" width="34.7" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="458.75000000000006" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">12</text>
+  <rect x="476.1" y="312" width="34.7" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="493.45000000000005" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">13</text>
+  <rect x="510.80000000000007" y="312" width="34.7" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="528.1500000000001" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">14</text>
+  <rect x="545.5" y="312" width="34.7" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="562.85" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">15</text>
+  <rect x="580.2" y="312" width="34.7" height="34" fill="#d5dee8" stroke="#a7a7ae"/><text x="597.5500000000001" y="334.0" font-size="13" text-anchor="middle" fill="#1d1d1f">16</text>
   <text x="25" y="382" font-size="15" font-weight="700">空闲列表</text>
-  <rect x="105" y="364" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/><text x="127.0" y="383.0" font-size="13" text-anchor="middle" fill="#23372a">6</text>
-  <rect x="149" y="364" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/><text x="171.0" y="383.0" font-size="13" text-anchor="middle" fill="#23372a">7</text>
-  <rect x="193" y="364" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/><text x="215.0" y="383.0" font-size="13" text-anchor="middle" fill="#23372a">8</text>
-  <rect x="237" y="364" width="44" height="28" fill="#fffefa" stroke="#819787" stroke-dasharray="3 3"/><text x="259.0" y="383.0" font-size="13" text-anchor="middle" fill="#23372a">10</text>
-  <text x="296" y="383" font-size="13" fill="#8a522b">B 还回来的四个，接在末尾</text>
-  <text x="25" y="414" font-size="13" fill="#4f6656">0 号行和 0 号槽位接住填充数据，从不分配。</text>
+  <rect x="105" y="364" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/><text x="127.0" y="383.0" font-size="13" text-anchor="middle" fill="#1d1d1f">6</text>
+  <rect x="149" y="364" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/><text x="171.0" y="383.0" font-size="13" text-anchor="middle" fill="#1d1d1f">7</text>
+  <rect x="193" y="364" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/><text x="215.0" y="383.0" font-size="13" text-anchor="middle" fill="#1d1d1f">8</text>
+  <rect x="237" y="364" width="44" height="28" fill="#ffffff" stroke="#a7a7ae" stroke-dasharray="3 3"/><text x="259.0" y="383.0" font-size="13" text-anchor="middle" fill="#1d1d1f">10</text>
+  <text x="296" y="383" font-size="13" fill="#b83c0a">B 还回来的四个，接在末尾</text>
+  <text x="25" y="414" font-size="13" fill="#5f5f65">0 号行和 0 号槽位接住填充数据，从不分配。</text>
 </g>
 </svg>
