@@ -41,7 +41,7 @@
    <small>ReqToTokenPool 与 TokenToKVPool 的两级映射；TokenToKVPoolAllocator 与 PagedTokenToKVPoolAllocator 的空闲链表；page_size 的取舍；分配失败时的路径</small>
 15. [Radix Cache：前缀树、锁与逐出](chapters/15.md)  
    <small>RadixKey、TreeNode 与 match_prefix；节点分裂；inc_lock_ref/dec_lock_ref 保护正在使用的前缀；cache_finished_req 与 cache_unfinished_req；evict_policy 的 LRU、LFU 等策略；页对齐</small>
-16. 准入与调度策略：PrefillAdder 与 Chunked Prefill[待写]{.pending}  
+16. [准入与调度策略：PrefillAdder 与 Chunked Prefill](chapters/16.md)  
    <small>schedule_policy 的 LPM、DFS_WEIGHT、FCFS、LOF；PrefillAdder 怎样按显存和 token 预算决定一批收谁；new_token_ratio 的估计；长 prompt 分块与 chunked_req；动态分块与 prefill 延迟</small>
 17. 显存不够时：撤回、延迟与中止[待写]{.pending}  
    <small>decode 途中显存耗尽时 retract_decode 怎样挑请求退回队列；new_token_ratio 的回调；最小空闲槽位延迟；超长、超时与客户端断连的中止路径</small>
