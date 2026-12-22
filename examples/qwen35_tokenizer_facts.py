@@ -13,7 +13,7 @@ from tokenizers import Tokenizer
 
 REPO = "Qwen/Qwen3.5-0.8B"
 REVISION = "2fc06364715b967f1860aea9cf38778875588b17"
-TEXTS = ["预计周五送达", "周", "五", "周五", "法国的首都是", "巴黎", "法国的首都是巴黎。"]
+TEXTS = ["预计周五送达", "周", "五", "周五", "法国的首都是", "巴黎", "法国的首都是巴黎。", "龘", "犇", "Hello, world"]
 MESSAGES = [
     {"role": "system", "content": "用一句话回答。"},
     {"role": "user", "content": "法国的首都是哪里？"},
@@ -36,6 +36,13 @@ for text in TEXTS:
 for name in ["<|im_start|>", "<|im_end|>", "<|endoftext|>", "<think>", "</think>"]:
     facts["special"][name] = tok.token_to_id(name)
 facts["eos_token"] = tok_cfg.get("eos_token")
+raw = json.load(open(fetch("tokenizer.json"), encoding="utf-8"))
+facts["tokenizer_model_type"] = raw["model"]["type"]
+facts["merges_count"] = len(raw["model"].get("merges", []))
+facts["pre_tokenizer"] = raw.get("pre_tokenizer")
+facts["utf8_bytes"] = {c: len(c.encode("utf-8")) for c in ["周", "龘", "犇"]}
+gen = "generation_config.json"
+facts["generation_config"] = json.load(open(fetch(gen), encoding="utf-8")) if gen in files else None
 facts["vocab_size_with_added_tokens"] = tok.get_vocab_size(with_added_tokens=True)
 
 env = jinja2.Environment(trim_blocks=True, lstrip_blocks=True, extensions=["jinja2.ext.loopcontrols"])
