@@ -58,7 +58,7 @@
 ::: {.outline}
 21. [注意力后端](chapters/21.md)  
    <small>FlashInfer、FlashAttention、Triton、FlashMLA 等后端在同一接口下的差异；页表与 kv_indices 的构造；MLA 的压缩 KV；怎样选择后端</small>
-22. CUDA Graph 与 torch.compile[待写]{.pending}  
+22. [CUDA Graph 与 torch.compile](chapters/22.md)  
    <small>为什么小批 decode 受 CPU 启动开销限制；DecodeCudaGraphRunner 的 capture 与 replay、批大小分档与填充；full、breakable、piecewise 三种图后端；compilation/ 的分段编译</small>
 :::
 
