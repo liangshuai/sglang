@@ -48,6 +48,9 @@ book:
       chapters:
         - chapters/21.md
         - chapters/22.md
+    - part: "控制输出与加速生成"
+      chapters:
+        - chapters/23.md
 
 crossref:
   fig-prefix: 图

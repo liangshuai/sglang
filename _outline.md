@@ -65,7 +65,7 @@
 ### 第 5 部 · 控制输出与加速生成 {.unnumbered .outline-part}
 
 ::: {.outline}
-23. 结构化输出：语法约束解码[待写]{.pending}  
+23. [结构化输出：语法约束解码](chapters/23.md)  
    <small>JSON Schema、正则与 EBNF 怎样编译成 token 级的有限状态；GrammarManager 的异步编译；xgrammar、outlines、llguidance 后端；词表掩码在采样前的应用；与思考内容并存</small>
 24. 工具调用与思考内容解析[待写]{.pending}  
    <small>FunctionCallParser 与各模型的 detector；流式解析时的缓冲与边界；ReasoningParser 切分思考内容；harmony 格式</small>
