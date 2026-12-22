@@ -42,6 +42,7 @@ book:
         - chapters/16.md
         - chapters/17.md
         - chapters/18.md
+        - chapters/19.md
 
 crossref:
   fig-prefix: 图
