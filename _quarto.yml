@@ -57,7 +57,15 @@ fig-align: center
 
 format:
   html:
-    theme: [cosmo, assets/book.scss]
+    theme: [default, assets/book.scss]
+    language:
+      search-text-placeholder: 搜索全书
+      tools-download: 下载
+    grid:
+      sidebar-width: 278px
+      body-width: 820px
+      margin-width: 218px
+      gutter-width: 1.75rem
     toc: true
     toc-title: 本章内容
     code-copy: true
