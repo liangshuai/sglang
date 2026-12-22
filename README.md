@@ -8,4 +8,4 @@
 - 本地：需要 Node.js 20+、npm 和 Python 3。执行 `npm ci && npm run check`，再执行 `python3 -m http.server 8000 --directory dist`。打开 `http://localhost:8000/`。
 - 发布：`main` 保存书稿；`gh-pages` 根目录保存生成的静态站。设置 GitHub Pages 的部署来源为分支 `gh-pages`、目录 `/ (root)`。不在源分支提交 `dist/`。
 
-详见 [写作与发布约定](EDITORIAL.md)。
+写作、核对与发布规范见 [AGENTS.md](AGENTS.md)（`CLAUDE.md` 是它的软链接）。
