@@ -8,7 +8,7 @@
 <rect width="460" height="620" rx="18" fill="#f1f5ee"/>
 <g font-family="system-ui, sans-serif" fill="#23372a">
   <text x="26" y="39" font-size="25" font-weight="700">一条请求，四站往返</text>
-  <text x="26" y="68" font-size="17" fill="#3c5143">以「海水为什么是咸的？」为例</text>
+  <text x="26" y="68" font-size="17" fill="#3c5143">以「法国的首都是哪里？」为例</text>
   <g stroke="#819787">
     <rect x="24" y="92" width="344" height="82" rx="12" fill="#fffefa"/>
     <rect x="24" y="213" width="344" height="82" rx="12" fill="#fffefa"/>

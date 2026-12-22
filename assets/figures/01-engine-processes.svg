@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 640" width="460" height="640" role="img" aria-labelledby="t d">
+<title id="t">SGLang 推理服务的三个进程</title>
+<desc id="d">主进程里有 HTTP 层和 TokenizerManager。TokenizerManager 把编号后的请求发给调度器进程；调度器每算一轮，把新编号发给反分词进程；反分词进程把文字发回 TokenizerManager，后者唤醒等待中的 HTTP 处理函数。</desc>
+<defs><marker id="go" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#365b46"/></marker><marker id="back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8a522b"/></marker></defs>
+<rect width="460" height="640" rx="18" fill="#f1f5ee"/>
+<g font-family="system-ui,sans-serif" fill="#23372a">
+  <text x="25" y="43" font-size="24" font-weight="700">一条请求经过的三个进程</text>
+  <rect x="25" y="66" width="410" height="196" rx="12" fill="none" stroke="#819787" stroke-dasharray="6 5"/>
+  <text x="41" y="92" font-size="16" fill="#4f6656">主进程（asyncio 事件循环）</text>
+  <g stroke="#819787" fill="#fffefa">
+    <rect x="41" y="104" width="378" height="58" rx="10"/>
+    <rect x="41" y="184" width="378" height="62" rx="10"/>
+    <rect x="41" y="330" width="378" height="92" rx="12"/>
+    <rect x="41" y="512" width="378" height="72" rx="12"/>
+  </g>
+  <g font-size="18" font-weight="700">
+    <text x="57" y="130">HTTP 层（FastAPI）</text>
+    <text x="57" y="210">TokenizerManager</text>
+    <text x="57" y="356">Scheduler 子进程</text>
+    <text x="57" y="538">DetokenizerManager 子进程</text>
+  </g>
+  <g font-size="15">
+    <text x="57" y="151">解析 JSON，await 结果，再序列化返回</text>
+    <text x="57" y="233">分词；按 rid 记住每个请求，结果到了就唤醒</text>
+    <text x="57" y="380">持有模型；每一轮挑一批请求</text>
+    <text x="57" y="402">在 GPU 上算一步，再把新编号发出</text>
+    <text x="57" y="562">把编号还原成文字</text>
+  </g>
+  <g fill="none" stroke="#365b46" stroke-width="2.6" marker-end="url(#go)">
+    <path d="M90 162V180"/>
+    <path d="M90 248V326"/>
+    <path d="M90 424V508"/>
+  </g>
+  <g font-size="14" fill="#365b46">
+    <text x="104" y="280">TokenizedGenerateReqInput</text>
+    <text x="104" y="300">（编号 + 采样参数）</text>
+    <text x="104" y="460">BatchTokenIDOutput</text>
+    <text x="104" y="480">（这一轮的新编号）</text>
+  </g>
+  <g fill="none" stroke="#8a522b" stroke-width="2.6" marker-end="url(#back)"><path d="M421 548H444V215H423"/></g>
+  <text x="300" y="460" font-size="14" fill="#8a522b">BatchStrOutput</text>
+  <text x="300" y="480" font-size="14" fill="#8a522b">（文字）</text>
+  <text x="25" y="616" font-size="14" fill="#4f6656">绿线和橙线都是 ZMQ 管道；一条请求会沿环路走很多轮。</text>
+</g>
+</svg>

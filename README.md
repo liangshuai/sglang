@@ -1,6 +1,6 @@
 # SGLang 源码解析
 
-给有传统软件开发经验、但没有大模型背景的读者写的中文开源技术书。先从普通业务功能讲清模型与推理服务，再讲文本生成、分词和消息格式；第 5 章才进入 Chat Completions，之后逐步深入模型计算、调度、显存和 GPU 执行。非 SGLang 官方文档。
+给有传统软件开发经验、但没有大模型背景的读者写的中文开源技术书。从启动一个 SGLang 服务、发出一个请求讲起，沿这条请求读完入口、生成循环、分词、聊天模板与流式输出（第 1–6 章），再深入模型计算、调度、显存和 GPU 执行。非 SGLang 官方文档。
 
 - 发布位置：[GitHub Pages](https://liangshuai.github.io/sglang/)
 - 源码基线：[SGLang v1.0.0](https://github.com/sgl-project/sglang/releases/tag/v1.0.0)，提交 `168f85b3a1d85935da845cef2dd7fdd777329db1`。

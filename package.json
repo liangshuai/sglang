@@ -2,6 +2,6 @@
   "name": "sglang-source-book",
   "private": true,
   "type": "module",
-  "scripts": {"build": "node scripts/build.mjs", "check": "npm run build && node scripts/check.mjs && python3 examples/01_stream.py --self-test"},
+  "scripts": {"build": "node scripts/build.mjs", "check": "npm run build && node scripts/check.mjs && python3 examples/06_stream.py --self-test"},
   "dependencies": {"markdown-it": "14.1.1"}
 }
