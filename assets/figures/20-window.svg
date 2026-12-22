@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-labelledby="t d">
+<title id="t">末尾够不够一个窗口</title>
+<desc id="d">20 个 token 的旧请求，窗口 KV 留下最后 8 个；相同 20 个时命中 20，相同 15 个时命中 0。</desc>
+<rect width="640" height="400" rx="18" fill="#f1f5ee"/>
+<g font-family="system-ui,'Noto Sans CJK SC',sans-serif" fill="#23372a">
+  <text x="25" y="43" font-size="24" font-weight="700">末尾够不够一个窗口</text>
+  <text x="25" y="66" font-size="13" fill="#4f6656">窗口长度 8；数字是 token 的位置</text>
+  <text x="25" y="100" font-size="16" font-weight="700">旧请求结束后，树里有什么</text>
+  <text x="25" y="135" font-size="13">全注意力 KV</text>
+  <rect x="125.0" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="137.2" y="135" font-size="13" text-anchor="middle" fill="#23372a">1</text>
+  <rect x="149.5" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="161.7" y="135" font-size="13" text-anchor="middle" fill="#23372a">2</text>
+  <rect x="174.0" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="186.2" y="135" font-size="13" text-anchor="middle" fill="#23372a">3</text>
+  <rect x="198.5" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="210.7" y="135" font-size="13" text-anchor="middle" fill="#23372a">4</text>
+  <rect x="223.0" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="235.2" y="135" font-size="13" text-anchor="middle" fill="#23372a">5</text>
+  <rect x="247.5" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="259.7" y="135" font-size="13" text-anchor="middle" fill="#23372a">6</text>
+  <rect x="272.0" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="284.2" y="135" font-size="13" text-anchor="middle" fill="#23372a">7</text>
+  <rect x="296.5" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="308.7" y="135" font-size="13" text-anchor="middle" fill="#23372a">8</text>
+  <rect x="321.0" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="333.2" y="135" font-size="13" text-anchor="middle" fill="#23372a">9</text>
+  <rect x="345.5" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="357.7" y="135" font-size="13" text-anchor="middle" fill="#23372a">10</text>
+  <rect x="370.0" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="382.2" y="135" font-size="13" text-anchor="middle" fill="#23372a">11</text>
+  <rect x="394.5" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="406.7" y="135" font-size="13" text-anchor="middle" fill="#23372a">12</text>
+  <rect x="419.0" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="431.2" y="135" font-size="13" text-anchor="middle" fill="#23372a">13</text>
+  <rect x="443.5" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="455.7" y="135" font-size="13" text-anchor="middle" fill="#23372a">14</text>
+  <rect x="468.0" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="480.2" y="135" font-size="13" text-anchor="middle" fill="#23372a">15</text>
+  <rect x="492.5" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="504.7" y="135" font-size="13" text-anchor="middle" fill="#23372a">16</text>
+  <rect x="517.0" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="529.2" y="135" font-size="13" text-anchor="middle" fill="#23372a">17</text>
+  <rect x="541.5" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="553.7" y="135" font-size="13" text-anchor="middle" fill="#23372a">18</text>
+  <rect x="566.0" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="578.2" y="135" font-size="13" text-anchor="middle" fill="#23372a">19</text>
+  <rect x="590.5" y="114" width="24.5" height="32" fill="#bcd6c3" stroke="#819787"/><text x="602.7" y="135" font-size="13" text-anchor="middle" fill="#23372a">20</text>
+  <text x="25" y="177" font-size="13">窗口 KV</text>
+  <rect x="125.0" y="156" width="24.5" height="32" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="137.2" y="177" font-size="13" text-anchor="middle" fill="#819787">1</text>
+  <rect x="149.5" y="156" width="24.5" height="32" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="161.7" y="177" font-size="13" text-anchor="middle" fill="#819787">2</text>
+  <rect x="174.0" y="156" width="24.5" height="32" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="186.2" y="177" font-size="13" text-anchor="middle" fill="#819787">3</text>
+  <rect x="198.5" y="156" width="24.5" height="32" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="210.7" y="177" font-size="13" text-anchor="middle" fill="#819787">4</text>
+  <rect x="223.0" y="156" width="24.5" height="32" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="235.2" y="177" font-size="13" text-anchor="middle" fill="#819787">5</text>
+  <rect x="247.5" y="156" width="24.5" height="32" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="259.7" y="177" font-size="13" text-anchor="middle" fill="#819787">6</text>
+  <rect x="272.0" y="156" width="24.5" height="32" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="284.2" y="177" font-size="13" text-anchor="middle" fill="#819787">7</text>
+  <rect x="296.5" y="156" width="24.5" height="32" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="308.7" y="177" font-size="13" text-anchor="middle" fill="#819787">8</text>
+  <rect x="321.0" y="156" width="24.5" height="32" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="333.2" y="177" font-size="13" text-anchor="middle" fill="#819787">9</text>
+  <rect x="345.5" y="156" width="24.5" height="32" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="357.7" y="177" font-size="13" text-anchor="middle" fill="#819787">10</text>
+  <rect x="370.0" y="156" width="24.5" height="32" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="382.2" y="177" font-size="13" text-anchor="middle" fill="#819787">11</text>
+  <rect x="394.5" y="156" width="24.5" height="32" fill="#fffefa" stroke="#819787" stroke-dasharray="4 3"/><text x="406.7" y="177" font-size="13" text-anchor="middle" fill="#819787">12</text>
+  <rect x="419.0" y="156" width="24.5" height="32" fill="#f0d9b8" stroke="#819787"/><text x="431.2" y="177" font-size="13" text-anchor="middle" fill="#23372a">13</text>
+  <rect x="443.5" y="156" width="24.5" height="32" fill="#f0d9b8" stroke="#819787"/><text x="455.7" y="177" font-size="13" text-anchor="middle" fill="#23372a">14</text>
+  <rect x="468.0" y="156" width="24.5" height="32" fill="#f0d9b8" stroke="#819787"/><text x="480.2" y="177" font-size="13" text-anchor="middle" fill="#23372a">15</text>
+  <rect x="492.5" y="156" width="24.5" height="32" fill="#f0d9b8" stroke="#819787"/><text x="504.7" y="177" font-size="13" text-anchor="middle" fill="#23372a">16</text>
+  <rect x="517.0" y="156" width="24.5" height="32" fill="#f0d9b8" stroke="#819787"/><text x="529.2" y="177" font-size="13" text-anchor="middle" fill="#23372a">17</text>
+  <rect x="541.5" y="156" width="24.5" height="32" fill="#f0d9b8" stroke="#819787"/><text x="553.7" y="177" font-size="13" text-anchor="middle" fill="#23372a">18</text>
+  <rect x="566.0" y="156" width="24.5" height="32" fill="#f0d9b8" stroke="#819787"/><text x="578.2" y="177" font-size="13" text-anchor="middle" fill="#23372a">19</text>
+  <rect x="590.5" y="156" width="24.5" height="32" fill="#f0d9b8" stroke="#819787"/><text x="602.7" y="177" font-size="13" text-anchor="middle" fill="#23372a">20</text>
+  <text x="25" y="230" font-size="16" font-weight="700">新请求与它相同 20 个</text>
+  <path d="M419.0 242v8H615.0v-8" fill="none" stroke="#365b46" stroke-width="2"/><text x="517.0" y="269" font-size="13" text-anchor="middle" fill="#365b46">连续存活 8 个，够一个窗口</text>
+  <text x="25" y="262" font-size="13" font-weight="700" fill="#365b46">命中 20</text>
+  <text x="25" y="312" font-size="16" font-weight="700">新请求与它相同 15 个</text>
+  <path d="M419.0 324v8H492.5v-8" fill="none" stroke="#8a522b" stroke-width="2"/><text x="455.75" y="351" font-size="13" text-anchor="middle" fill="#8a522b">连续存活 3 个，不够</text>
+  <text x="25" y="344" font-size="13" font-weight="700" fill="#8a522b">命中 0</text>
+  <text x="25" y="380" font-size="13" fill="#4f6656">虚线格的窗口 KV 已经归还，全注意力的 KV 仍然完整。</text>
+</g>
+</svg>
