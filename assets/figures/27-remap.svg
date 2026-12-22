@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" font-family="system-ui,'Noto Sans CJK SC',sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#365b46"/></marker></defs>
+<rect width="640" height="360" rx="18" fill="#f1f5ee"/>
+<text x="28" y="43" font-size="24" fill="#23372a" text-anchor="start" font-weight="700">换祖先只改映射</text>
+<text x="28" y="66" font-size="13" fill="#4f6656" text-anchor="start" font-weight="400">每行格子里是 req_to_token 记录的槽位号，prompt 占 1 到 4</text>
+<text x="28" y="100" font-size="14" fill="#23372a" text-anchor="start" font-weight="700">重排之前</text>
+<text x="28" y="134" font-size="12" fill="#4f6656" text-anchor="start" font-weight="400">第 0 行：巴黎</text>
+<rect x="28" y="142" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="47" y="162" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">1</text>
+<rect x="70" y="142" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="89" y="162" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">2</text>
+<rect x="112" y="142" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="131" y="162" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">3</text>
+<rect x="154" y="142" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="173" y="162" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">4</text>
+<rect x="196" y="142" width="38" height="30" rx="4" fill="#f0d9b8" stroke="#819787"/>
+<text x="215" y="162" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">5</text>
+<text x="215" y="186" font-size="11" fill="#8a522b" text-anchor="middle" font-weight="400">巴黎</text>
+<text x="28" y="208" font-size="12" fill="#4f6656" text-anchor="start" font-weight="400">第 1 行：里昂</text>
+<rect x="28" y="216" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="47" y="236" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">1</text>
+<rect x="70" y="216" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="89" y="236" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">2</text>
+<rect x="112" y="216" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="131" y="236" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">3</text>
+<rect x="154" y="216" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="173" y="236" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">4</text>
+<rect x="196" y="216" width="38" height="30" rx="4" fill="#bcd6c3" stroke="#819787"/>
+<text x="215" y="236" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">6</text>
+<text x="215" y="260" font-size="11" fill="#8a522b" text-anchor="middle" font-weight="400">里昂</text>
+<text x="340" y="100" font-size="14" fill="#23372a" text-anchor="start" font-weight="700">重排并写入下一个 token</text>
+<text x="340" y="134" font-size="12" fill="#4f6656" text-anchor="start" font-weight="400">第 0 行：里昂。</text>
+<rect x="340" y="142" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="359" y="162" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">1</text>
+<rect x="382" y="142" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="401" y="162" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">2</text>
+<rect x="424" y="142" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="443" y="162" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">3</text>
+<rect x="466" y="142" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="485" y="162" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">4</text>
+<rect x="508" y="142" width="38" height="30" rx="4" fill="#bcd6c3" stroke="#819787"/>
+<text x="527" y="162" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">6</text>
+<text x="527" y="186" font-size="11" fill="#8a522b" text-anchor="middle" font-weight="400">里昂</text>
+<rect x="550" y="142" width="38" height="30" rx="4" fill="#c9d3ea" stroke="#819787"/>
+<text x="569" y="162" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">7</text>
+<text x="569" y="186" font-size="11" fill="#8a522b" text-anchor="middle" font-weight="400">。</text>
+<text x="340" y="208" font-size="12" fill="#4f6656" text-anchor="start" font-weight="400">第 1 行：里昂的</text>
+<rect x="340" y="216" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="359" y="236" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">1</text>
+<rect x="382" y="216" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="401" y="236" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">2</text>
+<rect x="424" y="216" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="443" y="236" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">3</text>
+<rect x="466" y="216" width="38" height="30" rx="4" fill="#dfe5dc" stroke="#819787"/>
+<text x="485" y="236" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">4</text>
+<rect x="508" y="216" width="38" height="30" rx="4" fill="#bcd6c3" stroke="#819787"/>
+<text x="527" y="236" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">6</text>
+<text x="527" y="260" font-size="11" fill="#8a522b" text-anchor="middle" font-weight="400">里昂</text>
+<rect x="550" y="216" width="38" height="30" rx="4" fill="#c9d3ea" stroke="#819787"/>
+<text x="569" y="236" font-size="13" fill="#23372a" text-anchor="middle" font-weight="400">8</text>
+<text x="569" y="260" font-size="11" fill="#8a522b" text-anchor="middle" font-weight="400">的</text>
+<path d="M262 196L320 196" stroke="#365b46" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="28" y="300" font-size="13" fill="#23372a" text-anchor="start" font-weight="400">槽位 5 没有行再指向它，推迟到处理结果时归还。</text>
+<text x="28" y="324" font-size="13" fill="#23372a" text-anchor="start" font-weight="400">槽位 6 被两行同时指着，KV 数据没有复制。</text>
+</svg>

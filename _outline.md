@@ -73,7 +73,7 @@
    <small>draft 与 verify 的分工；EAGLEWorkerV2 与 EagleDraftWorker；候选树、接受长度与 KV 的回收；draft 侧的 CUDA Graph；何时能省时间</small>
 26. [推测解码（二）：N-gram、Standalone 与自适应](chapters/26.md)  
    <small>NGRAMWorker 从已有文本找候选；独立小模型作 draft；按接受率动态调整步数；推测解码与约束解码、采样的配合</small>
-27. 一次请求多条输出：并行采样、Beam Search 与会话[待写]{.pending}  
+27. [一次请求多条输出：并行采样、Beam Search 与会话](chapters/27.md)  
    <small>n>1 怎样共享 prompt 的 KV；beam_search/ 的分支、打分与裁剪；session/ 的多轮续写</small>
 :::
 
