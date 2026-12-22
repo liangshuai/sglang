@@ -46,8 +46,8 @@ fs.cpSync('assets/figures', path.join(out, 'assets', 'figures'), {recursive: tru
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 fs.writeFileSync(path.join(out, 'book-state.json'),
   JSON.stringify({sourceCommit: book.commit, chapters: done.map(ch => ch.id)}, null, 2) + '\n');
-const partNames = ['先认识推理', '深入引擎', '走向生产'];
-const slices = [chapters.slice(0, 10), chapters.slice(10, 18), chapters.slice(18)];
+const partNames = ['从外面看一条请求', '模型如何计算', '引擎：让许多请求共享一块 GPU', '生成之上', '走向生产'];
+const slices = [chapters.slice(0, 6), chapters.slice(6, 10), chapters.slice(10, 17), chapters.slice(17, 19), chapters.slice(19)];
 const home = '<section class="hero"><p class="eyebrow">给传统开发者的推理入门</p><h1>' +
   escape(book.title) + '</h1><p>从一个普通的电商客服功能出发：数据库能查订单，语言模型为什么还能写出回复？从这个问题认识推理服务，再一步步读懂模型计算、调度与内存。不需要用过大模型接口。</p>' +
   (done.length ? '<a class="cta" href="' + slug(done[0].id) + '">阅读第 1 章</a>' : '') +

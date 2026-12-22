@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 600" width="460" height="600" role="img" aria-labelledby="t d">
+<title id="t">聊天模板把消息列表排成一段文本</title>
+<desc id="d">上方是带 role 的两条消息；聊天模板用特殊标记包住每条消息，并在末尾加上助手回合的开头；渲染出的文本再经分词得到 input_ids。</desc>
+<defs><marker id="go" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#365b46"/></marker></defs>
+<rect width="460" height="600" rx="18" fill="#f1f5ee"/>
+<g font-family="system-ui,sans-serif" fill="#23372a">
+  <text x="25" y="43" font-size="24" font-weight="700">从消息列表到一段文本</text>
+  <g stroke="#819787" fill="#fffefa">
+    <rect x="25" y="66" width="410" height="104" rx="12"/>
+    <rect x="25" y="230" width="410" height="246" rx="12"/>
+    <rect x="25" y="528" width="410" height="48" rx="12"/>
+  </g>
+  <text x="41" y="92" font-size="15" fill="#4f6656">应用发送的 messages</text>
+  <g font-size="15" font-family="ui-monospace,monospace">
+    <text x="41" y="120">{"role":"system","content":"你是客服…"}</text>
+    <text x="41" y="148">{"role":"user","content":"赶得上吗？"}</text>
+  </g>
+  <path d="M60 172V226" fill="none" stroke="#365b46" stroke-width="2.6" marker-end="url(#go)"/>
+  <text x="76" y="204" font-size="14" fill="#365b46">聊天模板（Jinja 程序）渲染</text>
+  <text x="41" y="256" font-size="15" fill="#4f6656">渲染结果（Qwen2.5 的格式）</text>
+  <g font-size="15" font-family="ui-monospace,monospace">
+    <text x="41" y="286" fill="#8a522b">&lt;|im_start|&gt;</text><text x="161" y="286">system</text>
+    <text x="41" y="310">你是客服…</text><text x="128" y="310" fill="#8a522b">&lt;|im_end|&gt;</text>
+    <text x="41" y="344" fill="#8a522b">&lt;|im_start|&gt;</text><text x="161" y="344">user</text>
+    <text x="41" y="368">赶得上吗？</text><text x="128" y="368" fill="#8a522b">&lt;|im_end|&gt;</text>
+    <text x="41" y="402" fill="#8a522b">&lt;|im_start|&gt;</text><text x="161" y="402">assistant</text>
+  </g>
+  <rect x="35" y="384" width="392" height="28" rx="6" fill="none" stroke="#8a522b" stroke-dasharray="5 4"/>
+  <text x="41" y="438" font-size="14" fill="#8a522b">橙色：特殊 token，每个只占一个编号</text>
+  <text x="41" y="460" font-size="14" fill="#8a522b">虚线框：生成起点，模型从这里接着写</text>
+  <path d="M60 478V524" fill="none" stroke="#365b46" stroke-width="2.6" marker-end="url(#go)"/>
+  <text x="76" y="506" font-size="14" fill="#365b46">分词</text>
+  <text x="41" y="558" font-size="15">input_ids：一串整数，交给引擎</text>
+</g>
+</svg>
