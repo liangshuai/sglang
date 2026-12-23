@@ -42,8 +42,6 @@ $btn-code-copy-color-active: #c2410c !default;
   --fill-2: #ececef;
   --brand: #f05a23;
   --brand-text: #c2410c;
-  --brand-soft: #fff1ea;
-  --on-brand: #ffffff;
   --code-string: #187552;
   --bar: rgba(255, 255, 255, .82);
   --figure-dim: 1;
@@ -599,7 +597,6 @@ main.content blockquote { margin: 1.6em 0; padding: 0 0 0 1.2em; border-left: 2p
   main.content .code-copy-outer-scaffold:not(.source-listing > *) pre { padding-right: 3.25rem; }
   main.content .table-scroll { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
   main.content table :is(th, td) { min-width: 5.5em; }
-  body.book-home #title-block-header .quarto-title-meta p { flex: 1 0 100%; margin-top: .25rem; }
 }
 
 /* ———— 首页 ———— */
@@ -641,9 +638,9 @@ body.book-home #quarto-content.page-columns {
   body.book-home #quarto-sidebar .sidebar-search { margin: 0; }
   body.book-home main.content { grid-column: body-content-start / body-content-end; grid-row: 2; }
 }
-body.book-home #title-block-header { margin: 0 !important; padding: clamp(2.5rem, 7vw, 6.5rem) 0 0; }
+body.book-home #title-block-header { margin: 0 !important; padding: clamp(2.25rem, 3vw, 4rem) 0 0; }
 body.book-home h1.title {
-  font-size: clamp(3.25rem, 1.5rem + 6.2vw, 8.5rem);
+  font-size: clamp(3.25rem, 1.9rem + 4.4vw, 7rem);
   font-weight: 700;
   line-height: 1.1;
   text-wrap: wrap;
@@ -655,34 +652,96 @@ body.book-home #title-block-header .quarto-title { display: contents; }
 body.book-home h1.title { flex: 1 0 100%; }
 body.book-home #title-block-header :is(.quarto-title-meta, .quarto-title-meta div) { display: contents; }
 body.book-home #title-block-header .quarto-title-meta .quarto-title-meta-heading { display: none; }
+@media (max-width: 767.98px) {
+  body.book-home #title-block-header .quarto-title-meta p { flex: 1 0 100%; margin-top: .125rem; }
+}
 
-/* 封面：全书跟着走的那条请求。灰底是输入的 token，橙底是模型逐个写出来的 token。 */
-.cover-request { container-type: inline-size; margin: clamp(2rem, 4vw, 4rem) 0 0; }
-// 9 个字加上内边距和间隔共 11.9em，字号按容器宽度反推，一行正好从左边排到右边；
-// 窄屏分两行，第一行（输入）7.9em 占满。
-main.content .cover-tokens p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .1em;
-  margin: 0;
-  font-size: calc(100cqi / 7.95);
-  font-weight: 600;
-  line-height: 1;
+/* 封面：左边说清这是本什么书，背景图画出 SGLang 各个模块怎样配合。
+   图由 scripts/cover.py 生成，颜色用下面的 --c-* 变量，深色在 book-dark.scss 里换。 */
+body.book-home #quarto-content { overflow-x: clip; }
+.cover-intro { position: relative; }
+// 整个首屏的灰底：从封面底部一直铺到页面最上面，左右铺满窗口
+.cover-intro::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -100vh auto 0 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: var(--c-ground);
 }
-@container (min-width: 40rem) {
-  main.content .cover-tokens p { font-size: calc(100cqi / 11.95); }
-}
-.cover-tokens span { padding: .26em .2em .3em; border-radius: .14em; background: var(--fill); }
-.cover-tokens span.out { background: var(--brand); color: var(--on-brand); }
-main.content .cover-note p { margin: 1.5rem 0 0; text-wrap: pretty; color: var(--ink-2); font-size: calc(var(--fs) * .94); }
-main.content .cover-actions p { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; margin: clamp(1.5rem, 2.5vw, 2.25rem) 0 0; }
+main.content .cover-lead { margin-top: clamp(1.25rem, 2vw, 1.75rem); }
+main.content .cover-lead p { max-width: 22em; margin: 0; font-size: calc(var(--fs) * 1.2); line-height: 1.7; }
+main.content .cover-lead p + p { margin-top: .5em; color: var(--ink-2); }
+main.content .cover-actions p { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; margin: clamp(1.75rem, 2.5vw, 2.25rem) 0 0; }
 main.content .cover-actions a:not(.anchorjs-link) { color: var(--brand-text); font-weight: 600; text-decoration: none; }
 main.content .cover-actions a:not(.anchorjs-link):first-child { padding: .62em 1.4em; border-radius: 99px; background: var(--ink); color: var(--paper); line-height: 1.5; }
 main.content .cover-actions a:not(.anchorjs-link):first-child:hover { background: var(--brand-text); color: #fff; }
+
+:root {
+  --c-ground: #f6f7f8;
+  --c-top: #ffffff;
+  --c-left: #e3e5ea;
+  --c-right: #cfd2da;
+  --c-belt: #e9ebef;
+  --c-tray: #fff1ea;
+  --c-shadow: rgba(40, 44, 60, .16);
+  --c-in: #c3c7d1;
+  --c-in-s: #a6abb8;
+  --c-soft: #ffc7ab;
+  --c-soft-s: #eda888;
+  --c-on: #f05a23;
+  --c-on-s: #c5400f;
+  --c-hit: #58ad8c;
+  --c-hit-s: #3a8a6b;
+  --c-free: #eef0f3;
+  --c-free-s: #d9dce2;
+}
+.cover-art {
+  z-index: -1;
+  height: auto;
+  overflow: visible;
+  // 左边两条传送带从文字下面淡出
+  -webkit-mask-image: linear-gradient(to right, transparent 1%, #000 8%);
+  mask-image: linear-gradient(to right, transparent 1%, #000 8%);
+  text { fill: var(--ink); font-family: $font-family-sans-serif; font-size: 23px; font-weight: 600; }
+  .body-t { fill: var(--c-top); }
+  .body-l { stop-color: var(--c-left); }
+  .body-r { stop-color: var(--c-right); }
+  .belt { fill: var(--c-belt); }
+  .tray { fill: var(--c-tray); }
+  .shadow { fill: var(--c-shadow); }
+  .in { --a: var(--c-in); --b: var(--c-in-s); }     // 输入
+  .hit { --a: var(--c-hit); --b: var(--c-hit-s); }   // 命中的公共前缀
+  .soft { --a: var(--c-soft); --b: var(--c-soft-s); } // 这条请求自己的上文
+  .on { --a: var(--c-on); --b: var(--c-on-s); }     // 模型新写出的
+  .free { --a: var(--c-free); --b: var(--c-free-s); }
+  @for $i from 0 through 4 {
+    .layer#{$i}-t { fill: color-mix(in srgb, var(--c-on) #{14% + 10% * $i}, var(--c-top)); }
+    .layer#{$i}-l { stop-color: color-mix(in srgb, var(--c-on) #{44% + 6% * $i}, var(--c-top)); }
+    .layer#{$i}-r { stop-color: color-mix(in srgb, var(--c-on-s) #{48% + 6% * $i}, var(--c-top)); }
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .cover-tokens span.out { animation: token-out 1ms steps(1) .9s backwards; }
-  .cover-tokens span.out + span.out { animation-delay: 1.6s; }
-  @keyframes token-out { from { opacity: 0; } to { opacity: 1; } }
+  .cover-art .flow { animation: cover-flow var(--t) linear infinite; }
+  @keyframes cover-flow { to { transform: translate(var(--dx), var(--dy)); } }
+}
+@media (min-width: 992px) {
+  // 书名排成两行，给右边的图让出位置
+  body.book-home h1.title { padding-right: calc(100% - 5em); }
+  .cover-intro { padding-bottom: clamp(4rem, 8vw, 8rem); }
+  // 从文字栏右侧开始，一直用到窗口右边；特别宽的屏幕上不再继续放大
+  .cover-art { position: absolute; left: calc(var(--fs) * 25); bottom: 1.5rem; width: calc(50vw + 50% - var(--fs) * 25); max-width: calc(var(--fs) * 54); }
+  body.book-home #quarto-sidebar, body.book-home #quarto-sidebar .sidebar-header { background: none; }
+  body.book-home #quarto-search .aa-Form { background: var(--paper) !important; }
+}
+@media (min-width: 992px) and (max-width: 1279.98px) { .cover-art text { font-size: 28px; } }
+@media (max-width: 991.98px) {
+  // 图放在文字下面，左右出血，字放大到看得清
+  .cover-art { display: block; width: 108vw; max-width: none; margin: 1.5rem 0 0 calc(50% - 57.5vw); }
+  .cover-art text { font-size: 31px; }
+  .cover-intro { padding-bottom: 1rem; }
+  main.content .cover-lead p { font-size: calc(var(--fs) * 1.1); }
 }
 
 /* 前言与全书目录：左边是名字，右边是内容 */

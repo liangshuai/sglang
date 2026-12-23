@@ -234,6 +234,7 @@ curl http://localhost:30000/generate \
 - 书用 [Quarto](https://quarto.org/) 构建，配置在 `_quarto.yml`。章节文件为 `chapters/NN.md`，第一行必须是 `book.json` 里该章的标题（前置 `# `），不加章号，章号由 Quarto 生成。
 - 新增一章时同时改三处：写 `chapters/NN.md`；在 `_quarto.yml` 的对应 `part` 下加一行 `chapters/NN.md`（这一部第一次有章时先加 `part`，名称与 `book.json` 的 `parts` 一致）；运行 `python3 scripts/outline.py` 更新首页目录 `_outline.md`。`npm run check` 会核对三者是否一致。
 - 网页的样子由四个文件决定：`assets/book.scss`（版式与浅色）、`assets/book-dark.scss`（深色，只改颜色）、`assets/web/reader.lua`（代码块上的源文件路径、公式后的标点）、`assets/web/reader.html`（窄屏的本章内容和代码折行、点图放大）。代码块上的路径取自引出代码的那一段里最后一处源码链接，所以摘录自哪个文件，最后一处链接就写哪个文件。
+- 首页背景图是 `assets/web/cover.svg`，由 `scripts/cover.py` 生成，不要手改；要改图就改脚本，再运行 `python3 scripts/cover.py`。颜色在两份 scss 的 `--c-*` 变量里。
 - 正文只用 Pandoc Markdown 的通用写法：标题、段落、列表、表格、代码块、链接和上面的插图写法。不要写 HTML 标签，不用只在某一种输出格式里生效的语法，保证网页、PDF 和 EPUB 都能正常显示。代码块标明语言；单行不要过长，PDF 里会自动折行，但折行处不好读。
 - 章与章之间的引用写“第 N 章”，指向本仓库其他文件的链接用相对路径。
 - 可以为本章增加配套文件或扩展检查，但不要顺手改动已发布章节；确需改动时，在提交说明里写明原因。
