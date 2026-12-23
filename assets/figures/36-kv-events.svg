@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" font-family="system-ui,'Noto Sans CJK SC',sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker></defs>
+<rect width="640" height="400" fill="#f6f7f8"/>
+<text x="28" y="43" font-size="24" fill="#1d1d1f" text-anchor="start" font-weight="700">从缓存事件到路由决定</text>
+<text x="28" y="66" font-size="13" fill="#5f5f65" text-anchor="start" font-weight="400">每个节点是一页，记着哪些实例有它</text>
+<text x="100" y="98" font-size="14" fill="#1d1d1f" text-anchor="middle" font-weight="700">实例发布事件</text>
+<text x="320" y="98" font-size="14" fill="#1d1d1f" text-anchor="middle" font-weight="700">路由里的树</text>
+<text x="538" y="98" font-size="14" fill="#1d1d1f" text-anchor="middle" font-weight="700">新请求</text>
+<rect x="28" y="124" width="144" height="62" rx="6" fill="#cbe5d8" stroke="#a7a7ae"/>
+<text x="100.0" y="150.5" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="600">实例 A</text>
+<text x="100.0" y="168.5" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">存有 h1 h2 h3</text>
+<rect x="28" y="236" width="144" height="62" rx="6" fill="#ffd2bd" stroke="#a7a7ae"/>
+<text x="100.0" y="262.5" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="600">实例 B</text>
+<text x="100.0" y="280.5" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">存有 h1</text>
+<rect x="250" y="112" width="140" height="40" rx="6" fill="#d5dee8" stroke="#a7a7ae"/>
+<text x="320.0" y="127.5" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="600">h1</text>
+<text x="320.0" y="145.5" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">A、B</text>
+<rect x="250" y="186" width="140" height="40" rx="6" fill="#cbe5d8" stroke="#a7a7ae"/>
+<text x="320.0" y="201.5" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="600">h2</text>
+<text x="320.0" y="219.5" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">A</text>
+<rect x="250" y="260" width="140" height="40" rx="6" fill="#cbe5d8" stroke="#a7a7ae"/>
+<text x="320.0" y="275.5" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="600">h3</text>
+<text x="320.0" y="293.5" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">A</text>
+<path d="M320 154L320 183" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M320 228L320 257" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M174 150L246 134" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M174 258L246 146" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="470" y="112" width="136" height="34" rx="4" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="538" y="134" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">第 1 页  h1</text>
+<rect x="470" y="156" width="136" height="34" rx="4" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="538" y="178" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">第 2 页  h2</text>
+<rect x="470" y="200" width="136" height="34" rx="4" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="538" y="222" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">第 3 页  h3</text>
+<rect x="470" y="244" width="136" height="34" rx="4" fill="#ffffff" stroke="#a7a7ae"/>
+<text x="538" y="266" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="400">第 4 页  h4</text>
+<text x="470" y="312" font-size="13" fill="#b83c0a" text-anchor="start" font-weight="700">A 命中 3 页</text>
+<text x="470" y="334" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="700">B 命中 1 页</text>
+<text x="28" y="366" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">h3 代表从开头到第 3 页的全部内容，所以命中 h3 就等于命中前三页。</text>
+<text x="28" y="388" font-size="12" fill="#5f5f65" text-anchor="start" font-weight="400">淘汰一页时实例发 BlockRemoved，路由把它从对应节点上去掉。</text>
+</svg>

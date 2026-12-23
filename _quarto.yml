@@ -70,6 +70,7 @@ book:
         - chapters/33.md
         - chapters/34.md
         - chapters/35.md
+        - chapters/36.md
 
 crossref:
   fig-prefix: 图
