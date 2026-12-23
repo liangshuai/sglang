@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1156" font-family="system-ui,'Noto Sans CJK SC',sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b83c0a"/></marker><marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker></defs>
+<rect width="900" height="1156" fill="#f6f7f8"/>
+<text x="28" y="46" font-size="28" fill="#1d1d1f" text-anchor="start" font-weight="700">路由、PD 分离与多卡放在一起</text>
+<text x="28" y="74" font-size="16" fill="#5f5f65" text-anchor="start" font-weight="400">2 个预填充实例、2 个解码实例，每个实例用 2 张卡做张量并行</text>
+<rect x="330" y="96" width="240" height="44" rx="8" fill="#d5dee8" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="450" y="124" font-size="18" fill="#1d1d1f" text-anchor="middle" font-weight="700">客户端</text>
+<rect x="24" y="196" width="852" height="112" rx="8" fill="#d5dee8" stroke="#a7a7ae" stroke-width="1.5" />
+<rect x="40" y="181" width="120" height="30" rx="6" fill="#1d1d1f" stroke="#1d1d1f" stroke-width="1.5" />
+<text x="100.0" y="202" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">sgl-router</text>
+<rect x="44" y="222" width="256" height="70" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="172" y="250" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">实例的负载</text>
+<text x="172" y="274" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">排队、运行、KV 占用</text>
+<rect x="322" y="222" width="256" height="70" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="450" y="250" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">KV 事件汇成的树</text>
+<text x="450" y="274" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">哪个实例有哪些页</text>
+<rect x="600" y="222" width="256" height="70" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="728" y="250" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">挑两个实例</text>
+<text x="728" y="274" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">先预填充，再解码</text>
+<path d="M 410 140 L 410 194" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M 490 196 L 490 142" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="398" y="170" font-size="15" fill="#1d1d1f" text-anchor="end" font-weight="400">一次请求</text>
+<text x="502" y="170" font-size="15" fill="#1d1d1f" text-anchor="start" font-weight="400">解码实例的输出</text>
+<rect x="24" y="430" width="376" height="452" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<rect x="68" y="415" width="130" height="30" rx="6" fill="#1d1d1f" stroke="#1d1d1f" stroke-width="1.5" />
+<text x="133.0" y="436" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">预填充实例 1</text>
+<rect x="60" y="460" width="304" height="62" rx="8" fill="#f6f7f8" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="212" y="486" font-size="16" fill="#1d1d1f" text-anchor="middle" font-weight="700">主进程 TokenizerManager</text>
+<text x="212" y="508" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">输出不交给客户端</text>
+<rect x="60" y="566" width="304" height="116" rx="8" fill="#cbe5d8" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="212" y="592" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">卡 0：调度器 rank 0</text>
+<text x="212" y="618" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">接收请求，广播给组内</text>
+<text x="212" y="640" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">同样的批次和槽位编号</text>
+<text x="212" y="664" font-size="15" fill="#1d1d1f" text-anchor="middle" font-weight="400">KV：第 1 部分注意力头</text>
+<rect x="60" y="736" width="304" height="116" rx="8" fill="#cbe5d8" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="212" y="762" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">卡 1：调度器 rank 1</text>
+<text x="212" y="788" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">从 rank 0 收到同一条请求</text>
+<text x="212" y="810" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">同样的批次和槽位编号</text>
+<text x="212" y="834" font-size="15" fill="#1d1d1f" text-anchor="middle" font-weight="400">KV：第 2 部分注意力头</text>
+<path d="M 212 522 L 212 564" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="224" y="549" font-size="14" fill="#5f5f65" text-anchor="start" font-weight="400">ZMQ</text>
+<path d="M 212 682 L 212 734" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="224" y="705" font-size="14" fill="#5f5f65" text-anchor="start" font-weight="400">all-reduce</text>
+<text x="224" y="723" font-size="14" fill="#5f5f65" text-anchor="start" font-weight="400">每一层都要合并</text>
+<rect x="500" y="430" width="376" height="452" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<rect x="544" y="415" width="130" height="30" rx="6" fill="#1d1d1f" stroke="#1d1d1f" stroke-width="1.5" />
+<text x="609.0" y="436" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">解码实例 1</text>
+<rect x="536" y="460" width="304" height="62" rx="8" fill="#f6f7f8" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="688" y="486" font-size="16" fill="#1d1d1f" text-anchor="middle" font-weight="700">主进程 TokenizerManager</text>
+<text x="688" y="508" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">反分词后返回文字</text>
+<rect x="536" y="566" width="304" height="116" rx="8" fill="#ffd2bd" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="688" y="592" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">卡 0：调度器 rank 0</text>
+<text x="688" y="618" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">接收请求，广播给组内</text>
+<text x="688" y="640" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">同样的批次和槽位编号</text>
+<text x="688" y="664" font-size="15" fill="#1d1d1f" text-anchor="middle" font-weight="400">KV：第 1 部分注意力头</text>
+<rect x="536" y="736" width="304" height="116" rx="8" fill="#ffd2bd" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="688" y="762" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">卡 1：调度器 rank 1</text>
+<text x="688" y="788" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">从 rank 0 收到同一条请求</text>
+<text x="688" y="810" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">同样的批次和槽位编号</text>
+<text x="688" y="834" font-size="15" fill="#1d1d1f" text-anchor="middle" font-weight="400">KV：第 2 部分注意力头</text>
+<path d="M 688 522 L 688 564" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="700" y="549" font-size="14" fill="#5f5f65" text-anchor="start" font-weight="400">ZMQ</text>
+<path d="M 688 682 L 688 734" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="700" y="705" font-size="14" fill="#5f5f65" text-anchor="start" font-weight="400">all-reduce</text>
+<text x="700" y="723" font-size="14" fill="#5f5f65" text-anchor="start" font-weight="400">每一层都要合并</text>
+<path d="M 280 308 L 280 458" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M 716 308 L 716 458" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M 786 460 L 786 310" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="498" y="346" font-size="15" fill="#1d1d1f" text-anchor="middle" font-weight="400">同一条请求发两份，</text>
+<text x="498" y="367" font-size="15" fill="#1d1d1f" text-anchor="middle" font-weight="400">带同一个 bootstrap_room</text>
+<text x="774" y="346" font-size="15" fill="#1d1d1f" text-anchor="end" font-weight="400">输出</text>
+<path d="M 60 612 L 40 612 L 40 310" fill="none" stroke="#b83c0a" stroke-width="2.2" marker-end="url(#b)" stroke-dasharray="6 5"/>
+<path d="M 840 612 L 860 612 L 860 310" fill="none" stroke="#b83c0a" stroke-width="2.2" marker-end="url(#b)" stroke-dasharray="6 5"/>
+<text x="54" y="346" font-size="15" fill="#b83c0a" text-anchor="start" font-weight="400">负载、KV 事件</text>
+<text x="848" y="392" font-size="15" fill="#b83c0a" text-anchor="end" font-weight="400">负载</text>
+<path d="M 366 624 L 534 624" fill="none" stroke="#3a3a3c" stroke-width="5" marker-end="url(#k)"/>
+<path d="M 366 794 L 534 794" fill="none" stroke="#3a3a3c" stroke-width="5" marker-end="url(#k)"/>
+<text x="450" y="610" font-size="18" fill="#1d1d1f" text-anchor="middle" font-weight="700">KV</text>
+<text x="450" y="650" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400">同号的卡</text>
+<text x="450" y="667" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400">直接传</text>
+<text x="450" y="780" font-size="18" fill="#1d1d1f" text-anchor="middle" font-weight="700">KV</text>
+<text x="450" y="820" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400">同号的卡</text>
+<text x="450" y="837" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400">直接传</text>
+<rect x="24" y="912" width="376" height="66" rx="8" fill="#cbe5d8" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="212" y="940" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">预填充实例 2</text>
+<text x="212" y="963" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">结构相同，2 张卡</text>
+<rect x="500" y="912" width="376" height="66" rx="8" fill="#ffd2bd" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="688" y="940" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">解码实例 2</text>
+<text x="688" y="963" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400">结构相同，2 张卡</text>
+<rect x="24" y="1006" width="852" height="126" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<path d="M 48 1036 L 98 1036" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="112" y="1042" font-size="15" fill="#1d1d1f" text-anchor="start" font-weight="400">请求与输出：实例之外走 HTTP，实例之内走 ZMQ</text>
+<path d="M 48 1062 L 98 1062" fill="none" stroke="#b83c0a" stroke-width="2.2" marker-end="url(#b)" stroke-dasharray="6 5"/>
+<text x="112" y="1067" font-size="15" fill="#1d1d1f" text-anchor="start" font-weight="400">实例发布给路由的消息，要用启动参数打开，走 ZMQ</text>
+<path d="M 48 1088 L 98 1088" fill="none" stroke="#3a3a3c" stroke-width="5" marker-end="url(#k)"/>
+<text x="112" y="1093" font-size="15" fill="#1d1d1f" text-anchor="start" font-weight="400">KV 传输，不经过路由</text>
+<path d="M 48 1114 L 98 1114" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="112" y="1119" font-size="15" fill="#1d1d1f" text-anchor="start" font-weight="400">同一实例的两张卡之间的集合通信</text>
+</svg>
