@@ -97,7 +97,7 @@
    <small>parallel_state 的进程组；列并行与行并行线性层、词表并行；all-reduce 的位置与 custom all-reduce；TP 对 KV 池容量的影响</small>
 33. [流水线并行、数据并行与 DP Attention](chapters/33.md)  
    <small>SchedulerPPMixin 的微批流水；DataParallelController 的负载均衡；DP Attention：注意力按数据并行、MLP 按张量并行</small>
-34. MoE 与专家并行[待写]{.pending}  
+34. [MoE 与专家并行](chapters/34.md)  
    <small>路由 top-k；fused_moe_triton 的分组矩阵乘；专家并行的 token 分发与收集；EPLB 的专家负载统计与重排；两批重叠</small>
 35. PD 分离：KV 传输与两类调度[待写]{.pending}  
    <small>为什么把 prefill 和 decode 拆到不同实例；PrefillBootstrapQueue、DecodePreallocQueue 与 DecodeTransferQueue；mooncake、nixl 传输后端；失败与重试</small>
