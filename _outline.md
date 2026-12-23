@@ -86,7 +86,7 @@
    <small>LoRAManager 与 lora_registry；适配器显存池与换入换出；一批里不同请求用不同适配器时的分段矩阵乘</small>
 30. [多模态：图像怎样进入模型](chapters/30.md)  
    <small>处理器把图像和视频变成占位 token 与特征；mm_utils 在嵌入层替换占位；多模态位置编码；编码结果缓存</small>
-31. Engine API、权重更新与非生成接口[待写]{.pending}  
+31. [Engine API、权重更新与非生成接口](chapters/31.md)  
    <small>entrypoints/engine.py 的离线引擎；在线更新权重与刷新缓存（强化学习训练的用法）；embedding、rerank 与打分接口</small>
 :::
 

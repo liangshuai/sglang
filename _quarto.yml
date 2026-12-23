@@ -63,6 +63,7 @@ book:
         - chapters/28.md
         - chapters/29.md
         - chapters/30.md
+        - chapters/31.md
 
 crossref:
   fig-prefix: 图
