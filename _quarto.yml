@@ -61,6 +61,7 @@ book:
     - part: "扩展能力"
       chapters:
         - chapters/28.md
+        - chapters/29.md
 
 crossref:
   fig-prefix: 图
