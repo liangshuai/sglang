@@ -99,7 +99,7 @@
    <small>SchedulerPPMixin 的微批流水；DataParallelController 的负载均衡；DP Attention：注意力按数据并行、MLP 按张量并行</small>
 34. [MoE 与专家并行](chapters/34.md)  
    <small>路由 top-k；fused_moe_triton 的分组矩阵乘；专家并行的 token 分发与收集；EPLB 的专家负载统计与重排；两批重叠</small>
-35. PD 分离：KV 传输与两类调度[待写]{.pending}  
+35. [PD 分离：KV 传输与两类调度](chapters/35.md)  
    <small>为什么把 prefill 和 decode 拆到不同实例；PrefillBootstrapQueue、DecodePreallocQueue 与 DecodeTransferQueue；mooncake、nixl 传输后端；失败与重试</small>
 36. sgl-router：负载均衡与缓存感知路由[待写]{.pending}  
    <small>Rust 实现的路由层；round robin、power of two、cache_aware 等策略；KV 事件与前缀索引；PD 模式下的配对与健康检查</small>
