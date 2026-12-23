@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" font-family="system-ui,'Noto Sans CJK SC',sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker></defs>
+<rect width="640" height="420" fill="#f6f7f8"/>
+<text x="28" y="43" font-size="24" fill="#1d1d1f" text-anchor="start" font-weight="700">越过容量之后</text>
+<text x="28" y="66" font-size="13" fill="#5f5f65" text-anchor="start" font-weight="400">容量是每秒 8 条；要求首字不超过 0.5 秒</text>
+<line x1="70" x2="600" y1="330" y2="330" stroke="#a7a7ae" stroke-width="1"/>
+<text x="60" y="334" font-size="12" fill="#5f5f65" text-anchor="end" font-weight="400">0</text>
+<line x1="70" x2="600" y1="278" y2="278" stroke="#a7a7ae" stroke-width="0.4"/>
+<text x="60" y="282" font-size="12" fill="#5f5f65" text-anchor="end" font-weight="400">2</text>
+<line x1="70" x2="600" y1="226" y2="226" stroke="#a7a7ae" stroke-width="0.4"/>
+<text x="60" y="230" font-size="12" fill="#5f5f65" text-anchor="end" font-weight="400">4</text>
+<line x1="70" x2="600" y1="174" y2="174" stroke="#a7a7ae" stroke-width="0.4"/>
+<text x="60" y="178" font-size="12" fill="#5f5f65" text-anchor="end" font-weight="400">6</text>
+<line x1="70" x2="600" y1="122" y2="122" stroke="#a7a7ae" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="60" y="126" font-size="12" fill="#5f5f65" text-anchor="end" font-weight="400">8</text>
+<text x="600" y="114" font-size="12" fill="#5f5f65" text-anchor="end" font-weight="400">容量 8</text>
+<polyline fill="none" stroke="#3a3a3c" stroke-width="2.5" points="125.0,224.7 265.0,172.44 335.0,146.44 405.0,128.5 545.0,123.56"/>
+<circle cx="125.0" cy="224.7" r="4" fill="#3a3a3c"/>
+<circle cx="265.0" cy="172.44" r="4" fill="#3a3a3c"/>
+<circle cx="335.0" cy="146.44" r="4" fill="#3a3a3c"/>
+<circle cx="405.0" cy="128.5" r="4" fill="#3a3a3c"/>
+<circle cx="545.0" cy="123.56" r="4" fill="#3a3a3c"/>
+<polyline fill="none" stroke="#b83c0a" stroke-width="2.5" points="125.0,224.95999999999998 265.0,179.20000000000002 335.0,205.98000000000002 405.0,282.94 545.0,318.3"/>
+<circle cx="125.0" cy="224.95999999999998" r="4" fill="#b83c0a"/>
+<circle cx="265.0" cy="179.20000000000002" r="4" fill="#b83c0a"/>
+<circle cx="335.0" cy="205.98000000000002" r="4" fill="#b83c0a"/>
+<circle cx="405.0" cy="282.94" r="4" fill="#b83c0a"/>
+<circle cx="545.0" cy="318.3" r="4" fill="#b83c0a"/>
+<text x="125.0" y="350" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">4</text>
+<text x="265.0" y="350" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">6</text>
+<text x="335.0" y="350" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">7</text>
+<text x="405.0" y="350" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">8</text>
+<text x="545.0" y="350" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">10</text>
+<text x="335" y="374" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">到达速率（条/秒）</text>
+<text x="553.0" y="143.56" font-size="13" fill="#1d1d1f" text-anchor="end" font-weight="700">总吞吐</text>
+<text x="431.0" y="276.6" font-size="13" fill="#b83c0a" text-anchor="start" font-weight="700">有效吞吐</text>
+<text x="28" y="404" font-size="12" fill="#5f5f65" text-anchor="start" font-weight="400">数字来自 examples/38_load_model.py 的排队模型，不是 SGLang 的性能。</text>
+</svg>
