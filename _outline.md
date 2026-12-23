@@ -80,7 +80,7 @@
 ### [第 6 部]{.part-number} 扩展能力 {.unnumbered .outline-part}
 
 ::: {.outline}
-28. 量化：权重、激活与 KV Cache[待写]{.pending}  
+28. [量化：权重、激活与 KV Cache](chapters/28.md)  
    <small>位宽与精度；QuantizationConfig 与 QuantizeMethod 怎样接管线性层；FP8、AWQ、GPTQ、compressed-tensors；KV Cache 的低精度存储</small>
 29. LoRA：多适配器同批服务[待写]{.pending}  
    <small>LoRAManager 与 lora_registry；适配器显存池与换入换出；一批里不同请求用不同适配器时的分段矩阵乘</small>

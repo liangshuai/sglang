@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 500" font-family="system-ui,'Noto Sans CJK SC',sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker></defs>
+<rect width="640" height="500" fill="#f6f7f8"/>
+<text x="28" y="43" font-size="24" fill="#1d1d1f" text-anchor="start" font-weight="700">quant_method 接管线性层</text>
+<text x="28" y="66" font-size="13" fill="#5f5f65" text-anchor="start" font-weight="400">qkv_proj，--quantization fp8，读入 bf16 检查点</text>
+<rect x="20" y="92" width="600" height="118" rx="8" fill="#ffffff" stroke="#a7a7ae"/>
+<text x="604" y="118" font-size="15" fill="#1d1d1f" text-anchor="end" font-weight="700">构造时</text>
+<text x="550" y="118" font-size="13" fill="#b83c0a" text-anchor="end" font-weight="400">create_weights</text>
+<rect x="20" y="226" width="600" height="118" rx="8" fill="#ffffff" stroke="#a7a7ae"/>
+<text x="604" y="252" font-size="15" fill="#1d1d1f" text-anchor="end" font-weight="700">加载后</text>
+<text x="550" y="252" font-size="13" fill="#b83c0a" text-anchor="end" font-weight="400">process_weights_after_loading</text>
+<rect x="20" y="360" width="600" height="118" rx="8" fill="#ffffff" stroke="#a7a7ae"/>
+<text x="604" y="386" font-size="15" fill="#1d1d1f" text-anchor="end" font-weight="700">前向时</text>
+<text x="550" y="386" font-size="13" fill="#b83c0a" text-anchor="end" font-weight="400">apply</text>
+<rect x="36" y="136" width="200" height="56" rx="6" fill="#ffd2bd" stroke="#a7a7ae"/>
+<text x="136.0" y="159.5" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="600">weight</text>
+<text x="136.0" y="177.5" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">[5120, 1024]，bf16</text>
+<text x="256" y="160" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">参数的形状和类型由方法决定，</text>
+<text x="256" y="180" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">检查点按原来的流程读进来。</text>
+<path d="M136 194L136 268" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="36" y="270" width="200" height="56" rx="6" fill="#cbe5d8" stroke="#a7a7ae"/>
+<text x="136.0" y="293.5" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="600">weight</text>
+<text x="136.0" y="311.5" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">[1024, 5120]，fp8</text>
+<rect x="250" y="270" width="170" height="56" rx="6" fill="#d5dee8" stroke="#a7a7ae"/>
+<text x="335.0" y="293.5" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="600">weight_scale</text>
+<text x="335.0" y="311.5" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">[5120, 1]，float32</text>
+<text x="436" y="294" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">bf16 的那份换掉，</text>
+<text x="436" y="314" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">每个输出通道一个 scale</text>
+<path d="M136 328V352H426V402" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="36" y="404" width="130" height="56" rx="6" fill="#ffd2bd" stroke="#a7a7ae"/>
+<text x="101.0" y="427.5" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="600">x</text>
+<text x="101.0" y="445.5" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">[n, 1024]，bf16</text>
+<path d="M168 432L194 432" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="198" y="404" width="150" height="56" rx="6" fill="#cbe5d8" stroke="#a7a7ae"/>
+<text x="273.0" y="427.5" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="600">qx 与 n 个 scale</text>
+<text x="273.0" y="445.5" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">fp8，每 token 一个</text>
+<path d="M350 432L376 432" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="380" y="404" width="92" height="56" rx="6" fill="#d5dee8" stroke="#a7a7ae"/>
+<text x="426.0" y="427.5" font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="600">8 位乘法</text>
+<text x="426.0" y="445.5" font-size="11" fill="#5f5f65" text-anchor="middle" font-weight="400">再乘两边 scale</text>
+<path d="M474 432L490 432" stroke="#3a3a3c" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="494" y="404" width="114" height="56" rx="6" fill="#ffd2bd" stroke="#a7a7ae"/>
+<text x="551.0" y="427.5" font-size="13" fill="#1d1d1f" text-anchor="middle" font-weight="600">输出</text>
+<text x="551.0" y="445.5" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">[n, 5120]，bf16</text>
+</svg>
