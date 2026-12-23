@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1300" font-family="system-ui,'Noto Sans CJK SC',sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker></defs>
+<rect width="900" height="1300" fill="#f6f7f8"/>
+<text x="28" y="46" font-size="28" fill="#1d1d1f" text-anchor="start" font-weight="700">一个 SGLang 服务的总体结构</text>
+<text x="28" y="74" font-size="16" fill="#5f5f65" text-anchor="start" font-weight="400">单卡、普通文本生成。灰字是源码位置，都在 python/sglang/srt/ 之下</text>
+<rect x="270" y="96" width="240" height="44" rx="8" fill="#d5dee8" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="390" y="124" font-size="18" fill="#1d1d1f" text-anchor="middle" font-weight="700">客户端</text>
+<text x="348" y="170" font-size="15" fill="#1d1d1f" text-anchor="end" font-weight="400">HTTP 请求</text>
+<text x="432" y="170" font-size="15" fill="#1d1d1f" text-anchor="start" font-weight="400">JSON 或事件流</text>
+<rect x="24" y="186" width="852" height="150" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<rect x="40" y="171" width="90" height="30" rx="6" fill="#1d1d1f" stroke="#1d1d1f" stroke-width="1.5" />
+<text x="85.0" y="192" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">主进程</text>
+<rect x="270" y="210" width="240" height="92" rx="8" fill="#d5dee8" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="390.0" y="251.0" font-size="18" fill="#1d1d1f" text-anchor="middle" font-weight="700">HTTP 接口</text>
+<text x="390.0" y="275.0" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">entrypoints/</text>
+<path d="M 360 140 L 360 208" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M 420 210 L 420 142" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="40" y="210" width="200" height="92" rx="8" fill="#d5dee8" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="140.0" y="251.0" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">模板与输出解析</text>
+<text x="140.0" y="275.0" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">parser/ function_call/</text>
+<rect x="560" y="210" width="296" height="92" rx="8" fill="#d5dee8" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="708.0" y="251.0" font-size="18" fill="#1d1d1f" text-anchor="middle" font-weight="700">TokenizerManager</text>
+<text x="708.0" y="275.0" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">managers/tokenizer_manager.py</text>
+<path d="M 240 256 L 270 256" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M 510 256 L 560 256" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="588" y="362" font-size="15" fill="#1d1d1f" text-anchor="end" font-weight="400">编号与采样参数</text>
+<text x="588" y="382" font-size="14" fill="#5f5f65" text-anchor="end" font-weight="400">ZMQ</text>
+<rect x="24" y="392" width="640" height="884" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<rect x="40" y="377" width="120" height="30" rx="6" fill="#1d1d1f" stroke="#1d1d1f" stroke-width="1.5" />
+<text x="100.0" y="398" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">调度器进程</text>
+<rect x="44" y="414" width="600" height="120" rx="8" fill="#cbe5d8" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="60" y="440" font-size="18" fill="#1d1d1f" text-anchor="start" font-weight="700">主循环 Scheduler</text>
+<text x="300" y="440" font-size="14" fill="#5f5f65" text-anchor="start" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">managers/scheduler.py</text>
+<path d="M 600 302 L 600 412" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="60" y="456" width="130" height="42" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="125" y="483" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="400">收请求</text>
+<rect x="206" y="456" width="130" height="42" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="271" y="483" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="400">选批次</text>
+<rect x="352" y="456" width="130" height="42" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="417" y="483" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="400">执行一步</text>
+<rect x="498" y="456" width="130" height="42" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="563" y="483" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="400">处理结果</text>
+<path d="M 190 477 L 206 477" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M 336 477 L 352 477" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M 482 477 L 498 477" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M 563 498 L 563 517 L 125 517 L 125 498" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M 142 535 L 142 583" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M 348 535 L 348 583" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M 550 535 L 550 583" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="44" y="584" width="196" height="84" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="142.0" y="621.0" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">准入与排队</text>
+<text x="142.0" y="645.0" font-size="11.5" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">managers/schedule_policy.py</text>
+<rect x="250" y="584" width="196" height="84" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="348.0" y="621.0" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">前缀缓存</text>
+<text x="348.0" y="645.0" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">mem_cache/</text>
+<rect x="456" y="584" width="188" height="84" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="550.0" y="621.0" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">语法约束</text>
+<text x="550.0" y="645.0" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">constrained/</text>
+<path d="M 451 534 L 451 704" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="44" y="706" width="600" height="62" rx="8" fill="#cbe5d8" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="344.0" y="732.0" font-size="18" fill="#1d1d1f" text-anchor="middle" font-weight="700">TpModelWorker</text>
+<text x="344.0" y="756.0" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">managers/tp_worker.py</text>
+<path d="M 344 768 L 344 800" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="44" y="802" width="600" height="454" rx="8" fill="#f6f7f8" stroke="#a7a7ae" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="60" y="832" font-size="18" fill="#1d1d1f" text-anchor="start" font-weight="700">ModelRunner</text>
+<text x="628" y="832" font-size="14" fill="#5f5f65" text-anchor="end" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">model_executor/</text>
+<text x="60" y="856" font-size="15" fill="#5f5f65" text-anchor="start" font-weight="400">持有模型、注意力后端、采样器和 KV 显存池，驱动 GPU 计算</text>
+<rect x="64" y="876" width="560" height="62" rx="8" fill="#ffd2bd" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="344.0" y="902.0" font-size="18" fill="#1d1d1f" text-anchor="middle" font-weight="700">图执行或逐层执行</text>
+<text x="344.0" y="926.0" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">model_executor/runner/</text>
+<path d="M 204 938 L 204 972" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="64" y="974" width="280" height="84" rx="8" fill="#ffd2bd" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="204.0" y="1011.0" font-size="18" fill="#1d1d1f" text-anchor="middle" font-weight="700">模型</text>
+<text x="204.0" y="1035.0" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">models/ layers/</text>
+<rect x="394" y="974" width="230" height="84" rx="8" fill="#ffd2bd" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="509.0" y="1011.0" font-size="18" fill="#1d1d1f" text-anchor="middle" font-weight="700">采样器</text>
+<text x="509.0" y="1035.0" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">layers/sampler.py sampling/</text>
+<path d="M 344 1016 L 394 1016" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="369" y="1004" font-size="14" fill="#1d1d1f" text-anchor="middle" font-weight="400">分数</text>
+<path d="M 204 1058 L 204 1090" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="64" y="1092" width="280" height="62" rx="8" fill="#ffd2bd" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="204.0" y="1118.0" font-size="18" fill="#1d1d1f" text-anchor="middle" font-weight="700">注意力后端</text>
+<text x="204.0" y="1142.0" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">layers/attention/</text>
+<path d="M 204 1154 L 204 1180" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="64" y="1182" width="560" height="60" rx="8" fill="#ffd2bd" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="344.0" y="1207.0" font-size="18" fill="#1d1d1f" text-anchor="middle" font-weight="700">KV 显存池</text>
+<text x="344.0" y="1231.0" font-size="14" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">mem_cache/</text>
+<text x="509" y="1096" font-size="15" fill="#5f5f65" text-anchor="middle" font-weight="400">前缀缓存登记的槽位</text>
+<text x="509" y="1118" font-size="15" fill="#5f5f65" text-anchor="middle" font-weight="400">指向这里的 KV</text>
+<path d="M 509 1128 L 509 1180" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="690" y="560" width="186" height="150" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<rect x="700" y="545" width="120" height="30" rx="6" fill="#1d1d1f" stroke="#1d1d1f" stroke-width="1.5" />
+<text x="760.0" y="566" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">反分词进程</text>
+<text x="783" y="612" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">Detokenizer</text>
+<text x="783" y="634" font-size="17" fill="#1d1d1f" text-anchor="middle" font-weight="700">Manager</text>
+<text x="783" y="662" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">managers/</text>
+<text x="783" y="681" font-size="11.5" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">detokenizer_manager.py</text>
+<path d="M 628 477 L 760 477 L 760 543" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="772" y="500" font-size="15" fill="#1d1d1f" text-anchor="start" font-weight="400">输出编号</text>
+<text x="772" y="519" font-size="14" fill="#5f5f65" text-anchor="start" font-weight="400">ZMQ</text>
+<path d="M 852 560 L 852 304" fill="none" stroke="#3a3a3c" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="842" y="400" font-size="15" fill="#1d1d1f" text-anchor="end" font-weight="400">文字</text>
+<text x="842" y="420" font-size="14" fill="#5f5f65" text-anchor="end" font-weight="400">ZMQ</text>
+<rect x="690" y="740" width="186" height="220" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="783" y="768" font-size="16" fill="#1d1d1f" text-anchor="middle" font-weight="700">启动时读入</text>
+<text x="783" y="802" font-size="16" fill="#1d1d1f" text-anchor="middle" font-weight="400">启动参数</text>
+<text x="783" y="823" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">arg_groups/</text>
+<text x="783" y="856" font-size="16" fill="#1d1d1f" text-anchor="middle" font-weight="400">模型配置</text>
+<text x="783" y="877" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">configs/</text>
+<text x="783" y="910" font-size="16" fill="#1d1d1f" text-anchor="middle" font-weight="400">权重</text>
+<text x="783" y="931" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">model_loader/</text>
+<rect x="690" y="982" width="186" height="274" rx="8" fill="#ffffff" stroke="#a7a7ae" stroke-width="1.5" />
+<text x="783" y="1010" font-size="16" fill="#1d1d1f" text-anchor="middle" font-weight="700">按需加入</text>
+<text x="783" y="1044" font-size="16" fill="#1d1d1f" text-anchor="middle" font-weight="400">推测解码</text>
+<text x="783" y="1065" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">speculative/</text>
+<text x="783" y="1098" font-size="16" fill="#1d1d1f" text-anchor="middle" font-weight="400">LoRA</text>
+<text x="783" y="1119" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">lora/</text>
+<text x="783" y="1152" font-size="16" fill="#1d1d1f" text-anchor="middle" font-weight="400">多模态</text>
+<text x="783" y="1173" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">multimodal/</text>
+<text x="783" y="1206" font-size="16" fill="#1d1d1f" text-anchor="middle" font-weight="400">多卡通信</text>
+<text x="783" y="1227" font-size="13" fill="#5f5f65" text-anchor="middle" font-weight="400" font-family="'DejaVu Sans Mono','Noto Sans Mono CJK SC',monospace">distributed/</text>
+</svg>

@@ -2,7 +2,7 @@
 
 ::: {.outline}
 1. [认识 SGLang：从大模型推理到第一个请求](chapters/01.md)  
-   <small>大模型、权重与推理；推理为何需要专门的系统；SGLang 的由来；安装与第一个请求；三个进程与一条请求的往返</small>
+   <small>大模型、权重与推理；推理为何需要专门的系统；SGLang 的由来；安装与第一个请求；三个进程与一条请求的往返；总体结构图与源码目录</small>
 2. [一次只写一个 token](chapters/02.md)  
    <small>logits、贪心选择与自回归生成；采样器取最大值；output_ids 的追加与三种停止原因</small>
 3. [从字符串到 token ID](chapters/03.md)  
