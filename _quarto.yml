@@ -64,6 +64,9 @@ book:
         - chapters/29.md
         - chapters/30.md
         - chapters/31.md
+    - part: "分布式与生产"
+      chapters:
+        - chapters/32.md
 
 crossref:
   fig-prefix: 图

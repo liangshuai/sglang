@@ -93,7 +93,7 @@
 ### [第 7 部]{.part-number} 分布式与生产 {.unnumbered .outline-part}
 
 ::: {.outline}
-32. 张量并行与集合通信[待写]{.pending}  
+32. [张量并行与集合通信](chapters/32.md)  
    <small>parallel_state 的进程组；列并行与行并行线性层、词表并行；all-reduce 的位置与 custom all-reduce；TP 对 KV 池容量的影响</small>
 33. 流水线并行、数据并行与 DP Attention[待写]{.pending}  
    <small>SchedulerPPMixin 的微批流水；DataParallelController 的负载均衡；DP Attention：注意力按数据并行、MLP 按张量并行</small>
