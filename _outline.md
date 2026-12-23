@@ -103,7 +103,7 @@
    <small>为什么把 prefill 和 decode 拆到不同实例；PrefillBootstrapQueue、DecodePreallocQueue 与 DecodeTransferQueue；mooncake、nixl 传输后端；失败与重试</small>
 36. [sgl-router：负载均衡与缓存感知路由](chapters/36.md)  
    <small>Rust 实现的路由层；round robin、power of two、cache_aware 等策略；KV 事件与前缀索引；PD 模式下的配对与健康检查</small>
-37. 可观测性：指标、追踪与性能剖析[待写]{.pending}  
+37. [可观测性：指标、追踪与性能剖析](chapters/37.md)  
    <small>metrics_collector 暴露的 Prometheus 指标；每个请求的时间戳；trace 与 profiler；从指标判断瓶颈</small>
 38. 用真实流量验证推理系统[待写]{.pending}  
    <small>负载构造；TTFT、TPOT、吞吐与失败率；过载时各组件的表现；全书读码图</small>
