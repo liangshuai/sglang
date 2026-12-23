@@ -71,6 +71,7 @@ book:
         - chapters/34.md
         - chapters/35.md
         - chapters/36.md
+        - chapters/37.md
 
 crossref:
   fig-prefix: 图

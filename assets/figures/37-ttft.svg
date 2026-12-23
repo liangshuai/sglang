@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 372" font-family="system-ui,'Noto Sans CJK SC',sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3a3a3c"/></marker></defs>
+<rect width="640" height="372" fill="#f6f7f8"/>
+<text x="28" y="43" font-size="24" fill="#1d1d1f" text-anchor="start" font-weight="700">首字用了 500 毫秒</text>
+<text x="28" y="66" font-size="13" fill="#5f5f65" text-anchor="start" font-weight="400">每一段由相邻的两个时间戳相减得到</text>
+<rect x="28" y="130" width="14.015999999999998" height="54" rx="0" fill="#d5dee8" stroke="#a7a7ae"/>
+<rect x="42.016" y="130" width="467.2" height="54" rx="0" fill="#ffd2bd" stroke="#a7a7ae"/>
+<rect x="509.216" y="130" width="93.44" height="54" rx="0" fill="#cbe5d8" stroke="#a7a7ae"/>
+<rect x="602.656" y="130" width="9.344" height="54" rx="0" fill="#e5e5ea" stroke="#a7a7ae"/>
+<text x="275.616" y="162" font-size="14" fill="#1d1d1f" text-anchor="middle" font-weight="700">排队 400</text>
+<text x="555.9359999999999" y="162" font-size="14" fill="#1d1d1f" text-anchor="middle" font-weight="700">预填充 80</text>
+<text x="28" y="114" font-size="12" fill="#1d1d1f" text-anchor="start" font-weight="700">排队前 12</text>
+<text x="612" y="114" font-size="12" fill="#1d1d1f" text-anchor="end" font-weight="700">之后 8</text>
+<text x="28.0" y="204" font-size="12" fill="#5f5f65" text-anchor="start" font-weight="400">收到</text>
+<text x="42.016" y="222" font-size="12" fill="#5f5f65" text-anchor="start" font-weight="400">进入队列</text>
+<text x="509.21599999999995" y="204" font-size="12" fill="#5f5f65" text-anchor="middle" font-weight="400">前向开始</text>
+<text x="612.0" y="204" font-size="12" fill="#5f5f65" text-anchor="end" font-weight="400">首字发出</text>
+<text x="28" y="258" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">排队前：分词、图像预处理、进程间传递</text>
+<text x="28" y="282" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">排队：准入预算、池子大小、调度策略</text>
+<text x="28" y="306" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">预填充：prompt 长度、分块、前缀命中，含块之间的等待</text>
+<text x="28" y="330" font-size="13" fill="#1d1d1f" text-anchor="start" font-weight="400">之后：反分词、流式输出，PD 分离时含 KV 传输</text>
+<text x="28" y="356" font-size="12" fill="#5f5f65" text-anchor="start" font-weight="400">四段加起来等于首字时间；请求被撤回过时不作这样的拆分。</text>
+</svg>
